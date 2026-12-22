@@ -1,0 +1,11 @@
+# DOUBLE CROSS — Slice 1: Hotel Havoc (V13 Upgrade Everywhere Pass)
+
+> **Prototype Status:** Full-featured **Slice 1 (Hotel Havoc)** V13 showcase. Pack all **4 Secret Intel Items** (`[M]`, `[K]`, `[D]`, `[C]`) into the **Master Spy Briefcase** (`[CASE]`), survive the **Final-Minute General Clockwork Phase 2 Overdrive Lockdown**, and board the descending **Neon Escape Chopper** on the Mezzanine Extraction Pad! Final `.glb` art remains unlocked pending joint brother-and-sister approval.
+
+## Key Upgrades in V13 ("Upgrade Everywhere Pass")
+- **Zero-Primitive Faceted Low-Poly Pipeline (`LowPolyMeshKit`):** All world, actor, gadget, trap, guard, boss, and particle geometry uses faceted `ArrayMesh`es with clean UVs & normals, activating `neon_trim.gdshader`, `horizon_scanner_pulse.gdshader`, `horizon_foliage_wind.gdshader`, and `horizon_volumetric_lantern.gdshader` across the hotel while keeping Mobile 2P split-screen lean.
+- **Core Bugfixes & Real Controller Remapping:** Fixed the fatal `MatchManager.add_score` `delta` compile error, fixed broken multi-line strings in `HorizonDevInspector`, removed duplicate class scripts, fixed stationary Sneak-Defuse, fixed wardrobe exit targeting, and wired real `InputMap` joypad device remapping into `HorizonTogetherMatrix`.
+- **Articulated Spies & All 4 3D Disguises:** Added arms, expressive 3D morphing mouths, crooked shades/goggles, emerald cloak & hit-flash shader uniforms, victory dance, and a full **Tiny Tux & Handlebar Mustache** 3D disguise alongside Bellhop and Lamp Stealth palms.
+- **6 Distinct Gadgets:** Extending spring-loaded **Boxing Glove** punch, **Magnetic Briefcase** pulse/yank, **Holo Umbrella** barrier, **Holo Clone** lure, **Inflatable Bounce Suit** super-jump & knockback aura, and moving **RC Decoy Bot**.
+- **Phase 2 Mech-Boss Overdrive & Crimson Lockdown:** Below 50% HP, **General Clockwork** shifts into Phase 2 with faster sweeping lasers, pulsing shockwave rings, and dynamic **LOCKDOWN CRIMSON** lighting.
+- **Smarter Rival AI, 4-Voice Synth & Full Save/Restore:** Staircase verticality navigation, Lamp Stealth near guards, gadget/defuse behavior, polyphonic Web/Mobile-safe procedural synth, live Combo Streak & Action Prompt HUD pills, expanded Main Menu loadout previews, and full save/restore state round-trip.

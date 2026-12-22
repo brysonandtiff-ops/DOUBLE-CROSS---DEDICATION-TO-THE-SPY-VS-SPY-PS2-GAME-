@@ -1,0 +1,13 @@
+# Godot 4
+.godot/
+godot/.godot/
+*.translation
+*.import
+
+# OS & Temp
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+*.swp
+*~

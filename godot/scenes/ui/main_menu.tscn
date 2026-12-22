@@ -1,0 +1,163 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu_controller.gd" id="1_menu"]
+[ext_resource type="Script" path="res://scripts/ui/spy_portrait_widget.gd" id="2_port"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0627451, 0.0823529, 0.133333, 1)
+
+[node name="TopAccentCyan" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 0.5
+offset_bottom = 6.0
+color = Color(0.172549, 0.901961, 1, 1)
+
+[node name="TopAccentMagenta" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.5
+anchor_right = 1.0
+offset_bottom = 6.0
+color = Color(1, 0.184314, 0.65098, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainCard" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(980, 520)
+layout_mode = 2
+
+[node name="Pad" type="MarginContainer" parent="Center/MainCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 26
+
+[node name="VBox" type="VBoxContainer" parent="Center/MainCard/Pad"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="LogoTitle" type="Label" parent="Center/MainCard/Pad/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.172549, 0.901961, 1, 1)
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+text = "DOUBLE CROSS"
+
+[node name="Subtitle" type="Label" parent="Center/MainCard/Pad/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.184314, 0.65098, 1)
+horizontal_alignment = 1
+text = "SLICE 1: HOTEL HAVOC (V13 UPGRADE EVERYWHERE PASS)"
+
+[node name="MatchRow" type="HBoxContainer" parent="Center/MainCard/Pad/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ModeBtn" type="Button" parent="Center/MainCard/Pad/VBox/MatchRow"]
+custom_minimum_size = Vector2(260, 42)
+layout_mode = 2
+text = "MODE: 2P SPY-VS-SPY"
+
+[node name="TimeBtn" type="Button" parent="Center/MainCard/Pad/VBox/MatchRow"]
+custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
+text = "TIME: 3 MIN"
+
+[node name="SplitBtn" type="Button" parent="Center/MainCard/Pad/VBox/MatchRow"]
+custom_minimum_size = Vector2(220, 42)
+layout_mode = 2
+text = "SPLIT: VERTICAL"
+
+[node name="LoadoutRow" type="HBoxContainer" parent="Center/MainCard/Pad/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="P1Box" type="HBoxContainer" parent="Center/MainCard/Pad/VBox/LoadoutRow"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="P1Portrait" type="Control" parent="Center/MainCard/Pad/VBox/LoadoutRow/P1Box"]
+custom_minimum_size = Vector2(72, 82)
+layout_mode = 2
+script = ExtResource("2_port")
+
+[node name="P1Btns" type="VBoxContainer" parent="Center/MainCard/Pad/VBox/LoadoutRow/P1Box"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="P1GadgetBtn" type="Button" parent="Center/MainCard/Pad/VBox/LoadoutRow/P1Box/P1Btns"]
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+text = "P1 Gadget"
+
+[node name="P1OutfitBtn" type="Button" parent="Center/MainCard/Pad/VBox/LoadoutRow/P1Box/P1Btns"]
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+text = "P1 Outfit"
+
+[node name="P2Box" type="HBoxContainer" parent="Center/MainCard/Pad/VBox/LoadoutRow"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="P2Portrait" type="Control" parent="Center/MainCard/Pad/VBox/LoadoutRow/P2Box"]
+custom_minimum_size = Vector2(72, 82)
+layout_mode = 2
+script = ExtResource("2_port")
+
+[node name="P2Btns" type="VBoxContainer" parent="Center/MainCard/Pad/VBox/LoadoutRow/P2Box"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="P2GadgetBtn" type="Button" parent="Center/MainCard/Pad/VBox/LoadoutRow/P2Box/P2Btns"]
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+text = "P2 Gadget"
+
+[node name="P2OutfitBtn" type="Button" parent="Center/MainCard/Pad/VBox/LoadoutRow/P2Box/P2Btns"]
+custom_minimum_size = Vector2(250, 38)
+layout_mode = 2
+text = "P2 Outfit"
+
+[node name="BriefingBox" type="MarginContainer" parent="Center/MainCard/Pad/VBox"]
+layout_mode = 2
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="BriefingText" type="Label" parent="Center/MainCard/Pad/VBox/BriefingBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.91, 0.98, 1)
+text = "MISSION 01 BRIEFING"
+
+[node name="StageRow" type="HBoxContainer" parent="Center/MainCard/Pad/VBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="HotelBtn" type="Button" parent="Center/MainCard/Pad/VBox/StageRow"]
+custom_minimum_size = Vector2(360, 56)
+layout_mode = 2
+text = "DEPLOY TO HOTEL HAVOC"

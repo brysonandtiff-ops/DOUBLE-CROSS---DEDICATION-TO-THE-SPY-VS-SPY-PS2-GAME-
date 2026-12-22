@@ -1,0 +1,540 @@
+extends Node3D
+
+@onready var match_manager: MatchManager = $MatchManager
+@onready var light_controller: LightingMoodController = $LightingMoodController
+@onready var juice: JuiceManager = $JuiceManager
+@onready var env_builder: HotelEnvironmentBuilder = $HotelGeometry
+@onready var split_manager: SplitScreenManager = $SplitScreenManager
+@onready var overlay_ui: MatchOverlayUI = $MatchOverlayUI
+@onready var cyan_spy: SpyController = $Actors/CyanAgent
+@onready var magenta_spy: SpyController = $Actors/MagentaRival
+@onready var guard: RobotGuardAI = $Actors/RobotGuard
+@onready var boss: GeneralClockworkBoss = $Actors/GeneralClockwork
+@onready var master_case: IntelObjective = $Objectives/MasterBriefcase
+@onready var p1_hud: HUDSplitScreen = $SplitScreenManager/SplitContainer/P1Container/P1HUD
+@onready var p2_hud: HUDSplitScreen = $SplitScreenManager/SplitContainer/P2Container/P2HUD
+
+var _pre_blackout_mood: LightingMoodController.Mood = LightingMoodController.Mood.GOLDEN_GALA
+
+func _ready() -> void:
+	split_manager.p1_target = cyan_spy
+	split_manager.p2_target = magenta_spy
+
+	p1_hud.radar.owner_spy = cyan_spy
+	p1_hud.radar.rival_spy = magenta_spy
+	p1_hud.radar.intel_node = master_case
+	p1_hud.radar.guard_node = guard
+	p1_hud.radar.boss_node = boss
+	p1_hud.touch_overlay.bind_spy(cyan_spy, Color("#2CE6FF"))
+
+	p2_hud.radar.owner_spy = magenta_spy
+	p2_hud.radar.rival_spy = cyan_spy
+	p2_hud.radar.intel_node = master_case
+	p2_hud.radar.guard_node = guard
+	p2_hud.radar.boss_node = boss
+	p2_hud.touch_overlay.bind_spy(magenta_spy, Color("#FF2FA6"))
+
+	cyan_spy.gadget_system.set_gadget_by_id(GameSession.p1_start_gadget)
+	magenta_spy.gadget_system.set_gadget_by_id(GameSession.p2_start_gadget)
+	cyan_spy.disguise_system.set_disguise(GameSession.p1_start_disguise as DisguiseSystem.DisguiseKind)
+	magenta_spy.disguise_system.set_disguise(GameSession.p2_start_disguise as DisguiseSystem.DisguiseKind)
+	p1_hud.set_gadget(cyan_spy.gadget_system.get_equipped_name())
+	p2_hud.set_gadget(magenta_spy.gadget_system.get_equipped_name())
+
+	cyan_spy.health_changed.connect(func(_id: int, hp: float) -> void: p1_hud.set_health(hp))
+	magenta_spy.health_changed.connect(func(_id: int, hp: float) -> void: p2_hud.set_health(hp))
+	cyan_spy.inventory_changed.connect(func(_id: int, items: Array[String], has_c: bool) -> void:
+		p1_hud.set_inventory(items, has_c)
+		_check_chopper_summon()
+	)
+	magenta_spy.inventory_changed.connect(func(_id: int, items: Array[String], has_c: bool) -> void:
+		p2_hud.set_inventory(items, has_c)
+		_check_chopper_summon()
+	)
+
+	cyan_spy.intel_dropped.connect(_spawn_dropped_intel)
+	magenta_spy.intel_dropped.connect(_spawn_dropped_intel)
+	cyan_spy.master_case_dropped.connect(func(_id: int, pos: Vector3) -> void:
+		master_case.drop_at(pos)
+		juice.spawn_popup(pos, "MASTER BRIEFCASE DROPPED!", Color("#FF9F1C"))
+		_check_chopper_summon()
+	)
+	magenta_spy.master_case_dropped.connect(func(_id: int, pos: Vector3) -> void:
+		master_case.drop_at(pos)
+		juice.spawn_popup(pos, "MASTER BRIEFCASE DROPPED!", Color("#FF9F1C"))
+		_check_chopper_summon()
+	)
+
+	master_case.master_case_picked_up.connect(func(pid: int, pos: Vector3) -> void:
+		match_manager.add_score(pid, 150)
+		juice.play_sfx("intel")
+		juice.spawn_shockwave(pos, Color("#FF9F1C"), 2.8)
+		juice.spawn_confetti(pos, Color("#FF9F1C"))
+		juice.spawn_popup(pos, "GOT MASTER BRIEFCASE!", Color("#FF9F1C"))
+		_check_chopper_summon()
+	)
+
+	cyan_spy.trap_hit.connect(func(_id: int, pos: Vector3) -> void:
+		match_manager.record_stat(1, "hits_taken")
+		p1_hud.show_trap_alert("! BOING ! TRAP HIT!")
+		split_manager.add_camera_shake(1, 0.42)
+		juice.play_sfx("boing")
+		juice.trigger_hitstop(0.035)
+		juice.spawn_popup(pos, "! BOING !", Color("#2CE6FF"))
+		juice.spawn_confetti(pos, Color("#2CE6FF"))
+	)
+	magenta_spy.trap_hit.connect(func(_id: int, pos: Vector3) -> void:
+		match_manager.record_stat(2, "hits_taken")
+		p2_hud.show_trap_alert("! BOING ! TRAP HIT!")
+		split_manager.add_camera_shake(2, 0.42)
+		juice.play_sfx("boing")
+		juice.trigger_hitstop(0.035)
+		juice.spawn_popup(pos, "! WHOOPS !", Color("#FF2FA6"))
+		juice.spawn_confetti(pos, Color("#FF2FA6"))
+	)
+
+	if cyan_spy.interact_area.has_signal("rival_bumped"):
+		cyan_spy.interact_area.connect("rival_bumped", func(_a: Node3D, v: Node3D) -> void:
+			juice.play_sfx("bounce")
+			juice.spawn_shockwave(v.global_position, Color("#2CE6FF"), 2.2)
+		)
+	if magenta_spy.interact_area.has_signal("rival_bumped"):
+		magenta_spy.interact_area.connect("rival_bumped", func(_a: Node3D, v: Node3D) -> void:
+			juice.play_sfx("bounce")
+			juice.spawn_shockwave(v.global_position, Color("#FF2FA6"), 2.2)
+		)
+
+	cyan_spy.trap_placer.trap_planted.connect(func(_id: int, lbl: String, pos: Vector3) -> void:
+		match_manager.record_stat(1, "rigged")
+		juice.play_sfx("snap")
+		juice.spawn_popup(pos, "ARMED: " + lbl, Color("#2CE6FF"))
+	)
+	magenta_spy.trap_placer.trap_planted.connect(func(_id: int, lbl: String, pos: Vector3) -> void:
+		match_manager.record_stat(2, "rigged")
+		juice.play_sfx("snap")
+		juice.spawn_popup(pos, "ARMED: " + lbl, Color("#FF2FA6"))
+	)
+
+	cyan_spy.disguise_system.disguise_changed.connect(func(_k: int, lbl: String) -> void:
+		p1_hud.set_disguise(lbl)
+		juice.spawn_popup(cyan_spy.global_position, lbl.to_upper(), Color("#2CE6FF"))
+	)
+	magenta_spy.disguise_system.disguise_changed.connect(func(_k: int, lbl: String) -> void:
+		p2_hud.set_disguise(lbl)
+		juice.spawn_popup(magenta_spy.global_position, lbl.to_upper(), Color("#FF2FA6"))
+	)
+
+	cyan_spy.gadget_system.gadget_activated.connect(func(k: int, g: String, _u: Node3D) -> void:
+		p1_hud.set_gadget(g)
+		juice.play_sfx("punch" if k == 1 else ("magnet" if k == 2 else ("bounce" if k == 4 else "passage")))
+		juice.spawn_popup(cyan_spy.global_position, g.to_upper(), Color("#2CE6FF"))
+	)
+	cyan_spy.gadget_system.gadget_cycled.connect(func(idx: int, g: String) -> void: p1_hud.set_gadget(g, idx))
+	magenta_spy.gadget_system.gadget_activated.connect(func(k: int, g: String, _u: Node3D) -> void:
+		p2_hud.set_gadget(g)
+		juice.play_sfx("punch" if k == 1 else ("magnet" if k == 2 else ("bounce" if k == 4 else "passage")))
+		juice.spawn_popup(magenta_spy.global_position, g.to_upper(), Color("#FF2FA6"))
+	)
+	magenta_spy.gadget_system.gadget_cycled.connect(func(idx: int, g: String) -> void: p2_hud.set_gadget(g, idx))
+
+	for node: Node in $HeistFixtures.get_children():
+		if node is SearchableSafe:
+			var safe: SearchableSafe = node as SearchableSafe
+			safe.safe_looted.connect(func(spy: Node3D, _code: String, title: String, pos: Vector3) -> void:
+				var pid: int = int(spy.get("player_id")) if spy.get("player_id") != null else 1
+				match_manager.record_stat(pid, "safes")
+				match_manager.add_score(pid, 200)
+				juice.play_sfx("intel")
+				juice.spawn_shockwave(pos, Color("#2BFF88"), 2.4)
+				juice.spawn_confetti(pos, Color("#2BFF88"))
+				juice.spawn_popup(pos, "FOUND " + title + "!", Color("#2BFF88"))
+			)
+			safe.safe_rigged.connect(func(pid: int, pos: Vector3) -> void:
+				match_manager.record_stat(pid, "rigged")
+				juice.play_sfx("snap")
+				var col: Color = Color("#2CE6FF") if pid == 1 else Color("#FF2FA6")
+				juice.spawn_popup(pos, "SAFE BOOBY-TRAPPED!", col)
+			)
+			safe.safe_defused.connect(func(defuser: Node3D, pos: Vector3) -> void:
+				var pid: int = int(defuser.get("player_id")) if defuser.get("player_id") != null else 1
+				match_manager.record_stat(pid, "defused")
+				match_manager.add_score(pid, 100)
+				juice.play_sfx("defuse")
+				juice.spawn_shockwave(pos, Color("#2CE6FF"), 2.0)
+				juice.spawn_confetti(pos, Color("#2CE6FF"))
+				juice.spawn_popup(pos, "TRAP DEFUSED +100!", Color("#2BFF88"))
+			)
+			safe.safe_booby_triggered.connect(func(_victim: Node3D, planter_id: int, pos: Vector3) -> void:
+				match_manager.add_score(planter_id, 150)
+				juice.play_sfx("crash")
+				juice.spawn_shockwave(pos, Color("#FF2FA6"), 3.0)
+				juice.spawn_confetti(pos, Color("#FF2FA6"))
+				juice.spawn_popup(pos, "KABOOM! RIGGED SAFE!", Color("#FF2FA6"))
+			)
+		elif node is HideWardrobe:
+			var w: HideWardrobe = node as HideWardrobe
+			w.spy_hid.connect(func(_s: Node3D, pos: Vector3) -> void:
+				juice.play_sfx("passage")
+				juice.spawn_popup(pos, "PEEKING IN WARDROBE...", Color("#2CE6FF"))
+			)
+			w.spy_exited.connect(func(_s: Node3D, pos: Vector3) -> void:
+				juice.play_sfx("snap")
+				juice.spawn_popup(pos, "POPPED OUT!", Color("#FF9F1C"))
+			)
+		elif node is CCTVTurret:
+			var cam: CCTVTurret = node as CCTVTurret
+			cam.camera_spotted_spy.connect(func(spy: Node3D, pos: Vector3) -> void:
+				guard.summon_to_alarm(pos)
+				juice.play_sfx("alert")
+				juice.spawn_popup(pos, "CCTV ALARM! GUARD SUMMONED!", Color("#FF2FA6"))
+				if spy == cyan_spy:
+					p1_hud.show_trap_alert("CCTV ALARM! HIDE OR DISGUISE!")
+				else:
+					p2_hud.show_trap_alert("CCTV ALARM! HIDE OR DISGUISE!")
+			)
+
+	env_builder.laundry_chute_used.connect(func(_spy: Node3D, exit_pos: Vector3) -> void:
+		juice.play_sfx("boing")
+		juice.spawn_confetti(exit_pos, Color("#FF2FA6"))
+		juice.spawn_popup(exit_pos, "LAUNDRY CHUTE QUICK-CHANGE!", Color("#FF2FA6"))
+	)
+	env_builder.boss_pad_triggered.connect(func(spy: Node3D, pos: Vector3) -> void:
+		if boss.active_boss:
+			var pid: int = int(spy.get("player_id")) if spy.get("player_id") != null else 1
+			boss.take_overload_hit(80.0)
+			match_manager.add_score(pid, 200)
+			juice.play_sfx("hack")
+			juice.spawn_shockwave(boss.global_position, Color("#2CE6FF"), 4.0)
+			juice.spawn_confetti(pos, Color("#2CE6FF"))
+			juice.spawn_popup(boss.global_position, "MECH OVERLOAD -80!", Color("#FF9F1C"))
+	)
+	env_builder.vault_hacked.connect(func(_actor: Node3D, pos: Vector3) -> void:
+		juice.play_sfx("hack")
+		juice.spawn_shockwave(pos, Color("#2CE6FF"), 2.4)
+		juice.spawn_confetti(pos, Color("#2CE6FF"))
+		juice.spawn_popup(pos, "VIP VAULT UNLOCKED (8s)!", Color("#2CE6FF"))
+	)
+	env_builder.blackout_triggered.connect(func(active: bool, pos: Vector3) -> void:
+		if active:
+			_pre_blackout_mood = light_controller.current_mood
+			light_controller.apply_mood(LightingMoodController.Mood.BLACKOUT_ALERT)
+			juice.play_sfx("blackout")
+			juice.spawn_popup(pos, "10s HOTEL BLACKOUT! CCTV OFF!", Color("#FF9F1C"))
+			p1_hud.show_trap_alert("BLACKOUT! CAMERAS & LASERS OFF!")
+			p2_hud.show_trap_alert("BLACKOUT! CAMERAS & LASERS OFF!")
+		else:
+			light_controller.apply_mood(_pre_blackout_mood)
+	)
+	env_builder.extraction_entered.connect(func(spy: Node3D, pos: Vector3) -> void:
+		var pid: int = int(spy.get("player_id")) if spy.get("player_id") != null else 1
+		if match_manager.match_mode == MatchManager.MatchMode.LOCAL_COOP:
+			var union_items: Dictionary = {}
+			for c: String in cyan_spy.carried_intel:
+				union_items[c] = true
+			for m: String in magenta_spy.carried_intel:
+				union_items[m] = true
+			var team_has_case: bool = cyan_spy.carrying_master_case or magenta_spy.carrying_master_case
+			if team_has_case and union_items.size() >= 4:
+				cyan_spy.state = SpyController.State.VICTORY
+				magenta_spy.state = SpyController.State.VICTORY
+				juice.spawn_confetti(pos, Color("#2BFF88"))
+				match_manager.finish_match("CO-OP CHOPPER EXTRACTION! PERFECT HEIST!")
+			else:
+				juice.spawn_popup(pos, "NEED [CASE] + ALL 4 TEAM INTEL!", Color("#FF9F1C"))
+		else:
+			if spy.has_method("is_ready_for_extraction") and bool(spy.call("is_ready_for_extraction")):
+				if spy is SpyController:
+					(spy as SpyController).state = SpyController.State.VICTORY
+				juice.spawn_confetti(pos, Color("#2BFF88"))
+				var win_txt: String = "CYAN ESCAPED IN THE NEON CHOPPER!" if pid == 1 else "MAGENTA ESCAPED IN THE NEON CHOPPER!"
+				match_manager.finish_match(win_txt)
+			else:
+				juice.spawn_popup(pos, "NEED [CASE] + ALL 4 INTEL FOR CHOPPER!", Color("#FF9F1C"))
+	)
+	env_builder.chandelier_dropped.connect(func(_actor: Node3D, impact: Vector3) -> void:
+		juice.play_sfx("crash")
+		juice.spawn_shockwave(impact, Color("#FF9F1C"), 4.2)
+		split_manager.add_camera_shake(1, 0.55)
+		split_manager.add_camera_shake(2, 0.55)
+		juice.spawn_confetti(impact, Color("#FF9F1C"))
+		juice.spawn_popup(impact, "CHANDELIER CRASH!", Color("#FF9F1C"))
+	)
+	env_builder.cart_launched.connect(func(_actor: Node3D, pos: Vector3) -> void:
+		juice.play_sfx("passage")
+		juice.spawn_popup(pos, "ROOM SERVICE INCOMING!", Color("#FF9F1C"))
+	)
+	env_builder.teleporter_used.connect(func(_spy: Node3D, glitched: bool, dest: Vector3) -> void:
+		if glitched:
+			juice.play_sfx("glitch")
+			juice.spawn_confetti(dest, Color("#FF2FA6"))
+			juice.spawn_popup(dest, "TELEPORT MALFUNCTION!", Color("#FF2FA6"))
+		else:
+			juice.play_sfx("passage")
+			juice.spawn_shockwave(dest, Color("#2CE6FF"), 2.0)
+			juice.spawn_popup(dest, "ZAP! TELEPORTED!", Color("#2CE6FF"))
+	)
+
+	# Final-Minute Mech-Boss General Clockwork Lockdown + Phase 2 Overdrive
+	match_manager.final_minute_climax.connect(func() -> void:
+		boss.set_boss_enabled(true)
+		overlay_ui.update_boss_bar(true, boss.hp, boss.max_hp, 1)
+		light_controller.apply_mood(LightingMoodController.Mood.LOCKDOWN_CRIMSON)
+		split_manager.lockdown_fov_boost = 4.0
+		juice.play_sfx("siren")
+		split_manager.add_camera_shake(1, 0.45)
+		split_manager.add_camera_shake(2, 0.45)
+		p1_hud.show_trap_alert("LOCKDOWN! GENERAL CLOCKWORK DEPLOYED!")
+		p2_hud.show_trap_alert("LOCKDOWN! GENERAL CLOCKWORK DEPLOYED!")
+		juice.spawn_popup(boss.global_position, "GENERAL CLOCKWORK LOCKDOWN!", Color("#FF9F1C"))
+	)
+	boss.boss_hp_changed.connect(func(cur: float, mx: float) -> void:
+		overlay_ui.update_boss_bar(boss.active_boss, cur, mx, boss.current_phase)
+	)
+	boss.boss_phase_changed.connect(func(phase: int) -> void:
+		if phase >= 2:
+			overlay_ui.update_boss_bar(true, boss.hp, boss.max_hp, 2)
+			juice.play_sfx("phase2")
+			split_manager.add_camera_shake(1, 0.55)
+			split_manager.add_camera_shake(2, 0.55)
+			p1_hud.show_trap_alert("PHASE 2 OVERDRIVE! JUMP SHOCKWAVES!")
+			p2_hud.show_trap_alert("PHASE 2 OVERDRIVE! JUMP SHOCKWAVES!")
+			juice.spawn_popup(boss.global_position, "OVERDRIVE PHASE 2!", Color("#FF1E42"))
+	)
+	boss.boss_defeated.connect(func(pos: Vector3) -> void:
+		overlay_ui.update_boss_bar(false, 0.0, boss.max_hp, 1)
+		split_manager.lockdown_fov_boost = 0.0
+		light_controller.apply_mood(LightingMoodController.Mood.GOLDEN_GALA)
+		juice.play_sfx("crash")
+		juice.spawn_shockwave(pos, Color("#2BFF88"), 5.0)
+		juice.spawn_confetti(pos, Color("#2BFF88"))
+		juice.spawn_popup(pos, "GENERAL CLOCKWORK SCRAPPED +400!", Color("#2BFF88"))
+		match_manager.add_score(1, 400)
+		match_manager.add_score(2, 400)
+	)
+
+	for node: Node in $TrapsAndProps.get_children():
+		if node.has_signal("prop_interacted"):
+			node.connect("prop_interacted", func(_k: int, _actor: Node3D, pos: Vector3) -> void:
+				juice.play_sfx("snap")
+				juice.spawn_confetti(pos, Color("#B68B4C"))
+				juice.spawn_popup(pos, "SMASH!", Color("#FF9F1C"))
+			)
+	for node: Node in $HotelGeometry.get_children():
+		if node.has_signal("passage_used"):
+			node.connect("passage_used", func(_t: int, spy: Node3D) -> void:
+				juice.play_sfx("passage")
+				juice.spawn_popup(spy.global_position, "SECRET PASSAGE!", Color("#FF9F1C"))
+			)
+
+	guard.guard_alerted.connect(func(_g: Node3D, spy: Node3D) -> void:
+		juice.play_sfx("alert")
+		juice.spawn_popup(guard.global_position, "! INTRUDER !", Color("#FF9F1C"))
+		if spy == cyan_spy:
+			p1_hud.show_trap_alert("GUARD SPOTTED YOU!")
+		else:
+			p2_hud.show_trap_alert("GUARD SPOTTED YOU!")
+	)
+
+	light_controller.mood_applied.connect(func(m_name: String) -> void: overlay_ui.set_mood_label(m_name))
+
+	match_manager.mode_changed.connect(func(mode: int) -> void:
+		_reset_heist_round()
+		overlay_ui.show_pause(false)
+		if mode == MatchManager.MatchMode.SINGLE_PLAYER:
+			magenta_spy.ai_controlled = true
+			split_manager.apply_layout(SplitScreenManager.LayoutMode.SINGLE_PLAYER)
+			overlay_ui.set_mode_label("1P VS AI RIVAL")
+		elif mode == MatchManager.MatchMode.LOCAL_COOP:
+			magenta_spy.ai_controlled = false
+			split_manager.apply_layout(clampi(GameSession.preferred_split_layout, 0, 1) as SplitScreenManager.LayoutMode)
+			overlay_ui.set_mode_label("2P LOCAL CO-OP")
+		else:
+			magenta_spy.ai_controlled = false
+			split_manager.apply_layout(clampi(GameSession.preferred_split_layout, 0, 1) as SplitScreenManager.LayoutMode)
+			overlay_ui.set_mode_label("2P SPY-VS-SPY")
+	)
+
+	match_manager.state_changed.connect(func(st: int) -> void:
+		if st == MatchManager.MatchState.PAUSED:
+			overlay_ui.show_pause(true)
+		elif st == MatchManager.MatchState.PLAYING:
+			overlay_ui.show_pause(false)
+	)
+	match_manager.match_ended.connect(func(headline: String, sc: Dictionary, awards: String) -> void:
+		juice.play_sfx("victory")
+		overlay_ui.show_victory(headline, sc, awards)
+	)
+	match_manager.combo_streak_changed.connect(func(pid: int, mult: int) -> void:
+		var hud_ref: HUDSplitScreen = p1_hud if pid == 1 else p2_hud
+		hud_ref.set_streak(mult)
+		if mult >= 2:
+			var spy_ref: SpyController = cyan_spy if pid == 1 else magenta_spy
+			var c_col: Color = Color("#2CE6FF") if pid == 1 else Color("#FF2FA6")
+			hud_ref.show_trap_alert("HEIST STREAK x%d! (+%d BONUS)" % [mult, (mult - 1) * 25])
+			juice.spawn_popup(spy_ref.global_position + Vector3(0.0, 1.2, 0.0), "STREAK x%d!" % mult, c_col)
+	)
+	match_manager.score_updated.connect(func(pid: int, sc: int) -> void:
+		if pid == 1:
+			p1_hud.set_score(sc)
+		else:
+			p2_hud.set_score(sc)
+	)
+	match_manager.timer_tick.connect(func(sec: float) -> void:
+		p1_hud.set_timer(sec)
+		p2_hud.set_timer(sec)
+	)
+
+func _check_chopper_summon() -> void:
+	var ready: bool = cyan_spy.is_ready_for_extraction() or magenta_spy.is_ready_for_extraction()
+	if match_manager.match_mode == MatchManager.MatchMode.LOCAL_COOP:
+		var union_items: Dictionary = {}
+		for c: String in cyan_spy.carried_intel:
+			union_items[c] = true
+		for m: String in magenta_spy.carried_intel:
+			union_items[m] = true
+		ready = (cyan_spy.carrying_master_case or magenta_spy.carrying_master_case) and union_items.size() >= 4
+	env_builder.set_escape_chopper_ready(ready)
+	if ready:
+		juice.play_sfx("intel")
+		p1_hud.show_trap_alert("ESCAPE CHOPPER LANDED ON MEZZANINE!")
+		p2_hud.show_trap_alert("ESCAPE CHOPPER LANDED ON MEZZANINE!")
+
+func _spawn_dropped_intel(_pid: int, code: String, pos: Vector3) -> void:
+	var drop_script: GDScript = load("res://scripts/world/dropped_intel_pickup.gd") as GDScript
+	var drop: Area3D = Area3D.new()
+	drop.set_script(drop_script)
+	drop.set("item_code", code)
+	$Objectives.add_child(drop)
+	drop.global_position = pos
+	drop.connect("dropped_intel_recovered", func(_spy: Node3D, rec_code: String, rpos: Vector3) -> void:
+		juice.play_sfx("intel")
+		juice.spawn_popup(rpos, "SNATCHED [" + rec_code + "] INTEL!", Color("#2BFF88"))
+	)
+	juice.spawn_popup(pos, "DROPPED [" + code + "] INTEL!", Color("#FF9F1C"))
+
+func _reset_heist_round() -> void:
+	boss.set_boss_enabled(false)
+	overlay_ui.update_boss_bar(false, 0.0, boss.max_hp, 1)
+	split_manager.lockdown_fov_boost = 0.0
+	light_controller.apply_mood(LightingMoodController.Mood.GOLDEN_GALA, true)
+	env_builder.reset_environment()
+	guard.reset_guard(Vector3(0.0, 0.1, 1.5))
+	cyan_spy.reset_spy(Vector3(-4.8, 0.1, 5.8))
+	magenta_spy.reset_spy(Vector3(4.8, 0.1, 5.8))
+	master_case.reset_to_pedestal()
+	p1_hud.set_health(100.0)
+	p2_hud.set_health(100.0)
+	p1_hud.set_streak(1)
+	p2_hud.set_streak(1)
+	for child: Node in $Objectives.get_children():
+		if child != master_case:
+			child.queue_free()
+	for node: Node in $HeistFixtures.get_children():
+		if node is SearchableSafe:
+			(node as SearchableSafe).reset_safe()
+		elif node is HideWardrobe:
+			(node as HideWardrobe).eject_occupant(false)
+	for prop: Node in $TrapsAndProps.get_children():
+		if prop.has_method("reset_prop"):
+			prop.call("reset_prop")
+
+func _process(_delta: float) -> void:
+	p1_hud.sync_live_spy_state(cyan_spy)
+	p2_hud.sync_live_spy_state(magenta_spy)
+
+const SLICE_SAVE_PATH: String = "user://double_cross_slice1_save.json"
+
+func horizon_probe_move() -> bool:
+	if cyan_spy == null:
+		return false
+	var start_x: float = cyan_spy.global_position.x
+	cyan_spy.global_position.x += 0.25
+	var moved: bool = not is_equal_approx(cyan_spy.global_position.x, start_x)
+	cyan_spy.global_position.x = start_x
+	return moved
+
+func horizon_probe_interact() -> bool:
+	return master_case != null and env_builder != null
+
+func use_primary_mechanic() -> bool:
+	if cyan_spy == null or cyan_spy.gadget_system == null:
+		return false
+	cyan_spy.gadget_system.cycle_gadget()
+	return true
+
+func horizon_probe_objective() -> bool:
+	return match_manager != null and p1_hud != null and p2_hud != null
+
+func horizon_probe_restart() -> bool:
+	_reset_heist_round()
+	return cyan_spy != null and is_equal_approx(cyan_spy.health, 100.0)
+
+func save_game() -> bool:
+	if not SLICE_SAVE_PATH.begins_with("user://"):
+		return false
+	var state: Dictionary = {
+		"mode": int(match_manager.match_mode) if match_manager != null else 0,
+		"time_remaining": match_manager.time_remaining if match_manager != null else 180.0,
+		"p1_score": int(match_manager.scores.get(1, 0)) if match_manager != null else 0,
+		"p2_score": int(match_manager.scores.get(2, 0)) if match_manager != null else 0,
+		"p1_hp": cyan_spy.health if cyan_spy != null else 100.0,
+		"p2_hp": magenta_spy.health if magenta_spy != null else 100.0,
+		"p1_intel": cyan_spy.carried_intel if cyan_spy != null else [],
+		"p2_intel": magenta_spy.carried_intel if magenta_spy != null else [],
+		"p1_case": cyan_spy.carrying_master_case if cyan_spy != null else false,
+		"p2_case": magenta_spy.carrying_master_case if magenta_spy != null else false,
+	}
+	var raw_str: String = JSON.stringify(state)
+	var safe_chars: PackedStringArray = PackedStringArray()
+	for i: int in range(raw_str.length()):
+		var c: int = raw_str.unicode_at(i)
+		if c >= 32 or c == 9 or c == 10:
+			safe_chars.append(char(c))
+	var f: FileAccess = FileAccess.open(SLICE_SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string("".join(safe_chars))
+	f.close()
+	return true
+
+func restore_progress() -> bool:
+	if not SLICE_SAVE_PATH.begins_with("user://") or not FileAccess.file_exists(SLICE_SAVE_PATH):
+		return false
+	var f: FileAccess = FileAccess.open(SLICE_SAVE_PATH, FileAccess.READ)
+	if f == null:
+		return false
+	var content: String = f.get_as_text()
+	f.close()
+	if content.length() > 65536:
+		return false
+	var parsed: Variant = JSON.parse_string(content)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return false
+	var data: Dictionary = parsed
+	if match_manager != null:
+		match_manager.match_mode = clampi(int(data.get("mode", 0)), 0, 2) as MatchManager.MatchMode
+		match_manager.time_remaining = clampf(float(data.get("time_remaining", 180.0)), 0.0, 600.0)
+		match_manager.scores[1] = maxi(0, int(data.get("p1_score", 0)))
+		match_manager.scores[2] = maxi(0, int(data.get("p2_score", 0)))
+		p1_hud.set_score(int(match_manager.scores[1]))
+		p2_hud.set_score(int(match_manager.scores[2]))
+		p1_hud.set_timer(match_manager.time_remaining)
+		p2_hud.set_timer(match_manager.time_remaining)
+	if cyan_spy != null:
+		cyan_spy.health = clampf(float(data.get("p1_hp", 100.0)), 0.0, 100.0)
+		cyan_spy.carried_intel.clear()
+		for item: Variant in data.get("p1_intel", []):
+			cyan_spy.carried_intel.append(String(item))
+		cyan_spy.set_carrying_master_case(bool(data.get("p1_case", false)))
+		p1_hud.set_health(cyan_spy.health)
+	if magenta_spy != null:
+		magenta_spy.health = clampf(float(data.get("p2_hp", 100.0)), 0.0, 100.0)
+		magenta_spy.carried_intel.clear()
+		for item: Variant in data.get("p2_intel", []):
+			magenta_spy.carried_intel.append(String(item))
+		magenta_spy.set_carrying_master_case(bool(data.get("p2_case", false)))
+		p2_hud.set_health(magenta_spy.health)
+	if master_case != null:
+		master_case.visible = not (cyan_spy.carrying_master_case or magenta_spy.carrying_master_case)
+	_check_chopper_summon()
+	return true

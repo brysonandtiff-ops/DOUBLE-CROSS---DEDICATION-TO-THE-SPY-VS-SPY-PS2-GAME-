@@ -1,0 +1,50 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/spy_controller.gd" id="1_ctrl"]
+[ext_resource type="Script" path="res://scripts/actors/spy_visual_builder.gd" id="2_vis"]
+[ext_resource type="Script" path="res://scripts/actors/spy_animator.gd" id="3_anim"]
+[ext_resource type="Script" path="res://scripts/actors/expression_rig.gd" id="4_expr"]
+[ext_resource type="Script" path="res://scripts/actors/gadget_system.gd" id="5_gadg"]
+[ext_resource type="Script" path="res://scripts/actors/disguise_system.gd" id="6_disg"]
+[ext_resource type="Script" path="res://scripts/actors/rival_interaction.gd" id="7_riv"]
+[ext_resource type="Script" path="res://scripts/ai/rival_ai_driver.gd" id="8_ai"]
+[ext_resource type="Script" path="res://scripts/actors/player_trap_placer.gd" id="9_plcr"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_spy"]
+radius = 0.36
+height = 3.2
+
+[node name="SpyActor" type="CharacterBody3D"]
+script = ExtResource("1_ctrl")
+
+[node name="BodyCollider" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("CapsuleShape3D_spy")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+script = ExtResource("2_vis")
+
+[node name="SpyAnimator" type="Node" parent="."]
+script = ExtResource("3_anim")
+
+[node name="ExpressionRig" type="Node" parent="."]
+script = ExtResource("4_expr")
+
+[node name="GadgetSystem" type="Node" parent="."]
+script = ExtResource("5_gadg")
+
+[node name="PlayerTrapPlacer" type="Node" parent="."]
+script = ExtResource("9_plcr")
+
+[node name="DisguiseSystem" type="Node" parent="."]
+script = ExtResource("6_disg")
+
+[node name="RivalAIDriver" type="Node" parent="."]
+script = ExtResource("8_ai")
+
+[node name="RivalInteraction" type="Area3D" parent="."]
+script = ExtResource("7_riv")
+
+[node name="InteractCollider" type="CollisionShape3D" parent="RivalInteraction"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+shape = SubResource("CapsuleShape3D_spy")

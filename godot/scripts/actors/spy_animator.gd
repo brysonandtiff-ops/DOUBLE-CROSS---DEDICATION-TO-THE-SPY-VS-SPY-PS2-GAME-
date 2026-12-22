@@ -1,0 +1,132 @@
+extends Node
+class_name SpyAnimator
+## Procedural slapstick spy animator: swings stilt legs & arms, pops fedora,
+## morphs 3D mouth per ExpressionRig, bobs Master Briefcase, inflates Bounce Suit,
+## and celebrates with a victory dance.
+
+var visual_root: SpyVisualBuilder
+var hat_node: Node3D
+var dizzy_stars: Node3D
+
+var _base_scale: Vector3 = Vector3.ONE
+var _base_hat_pos: Vector3 = Vector3.ZERO
+var _time: float = 0.0
+var _hat_pop_height: float = 0.0
+var _squash_offset: float = 0.0
+
+func bind_builder(builder: SpyVisualBuilder) -> void:
+	visual_root = builder
+	hat_node = builder.hat_node
+	dizzy_stars = builder.dizzy_stars_node
+	_base_scale = visual_root.scale
+	if hat_node != null:
+		_base_hat_pos = hat_node.position
+
+func trigger_land_squash() -> void:
+	_squash_offset = 0.28
+
+func _process(delta: float) -> void:
+	_time += delta
+	if visual_root == null:
+		return
+	_squash_offset = move_toward(_squash_offset, 0.0, delta * 1.9)
+
+	var body: Node = get_parent()
+	var state_val: int = int(body.get("state")) if body != null and body.get("state") != null else 0
+	var bounce_on: bool = float(body.get("bounce_suit_timer")) > 0.0 if body != null and body.get("bounce_suit_timer") != null else false
+	var carrying_case: bool = bool(body.get("carrying_master_case")) if body != null and body.get("carrying_master_case") != null else false
+	var leg_angle: float = 0.0
+	var arm_angle: float = 0.0
+	var torso_sway: float = 0.0
+
+	match state_val:
+		1: # SNEAK
+			visual_root.rotation.x = deg_to_rad(15.0)
+			visual_root.rotation.z = lerpf(visual_root.rotation.z, 0.0, delta * 8.0)
+			visual_root.position.y = absf(sin(_time * 6.5)) * 0.14
+			leg_angle = sin(_time * 6.5) * 0.44
+			arm_angle = -sin(_time * 6.5) * 0.30
+			torso_sway = sin(_time * 6.5) * 0.06
+			_hat_pop_height = lerpf(_hat_pop_height, 0.0, delta * 8.0)
+			if dizzy_stars != null:
+				dizzy_stars.visible = false
+		2: # RUN
+			visual_root.rotation.x = deg_to_rad(9.0)
+			visual_root.rotation.z = lerpf(visual_root.rotation.z, 0.0, delta * 8.0)
+			visual_root.position.y = absf(sin(_time * 13.5)) * 0.24
+			leg_angle = sin(_time * 13.5) * 0.72
+			arm_angle = -sin(_time * 13.5) * 0.62
+			torso_sway = sin(_time * 13.5) * 0.09
+			_hat_pop_height = lerpf(_hat_pop_height, 0.05, delta * 8.0)
+			if dizzy_stars != null:
+				dizzy_stars.visible = false
+		3: # FALL / JUMP
+			visual_root.rotation.x = lerpf(visual_root.rotation.x, 0.0, delta * 8.0)
+			leg_angle = sin(_time * 18.0) * 0.78
+			arm_angle = -0.85
+			_hat_pop_height = lerpf(_hat_pop_height, 0.48, delta * 11.0)
+			if dizzy_stars != null:
+				dizzy_stars.visible = false
+		4: # STUNNED
+			visual_root.rotation.z = sin(_time * 19.0) * 0.20
+			leg_angle = sin(_time * 15.0) * 0.35
+			arm_angle = sin(_time * 16.0) * 0.90
+			_hat_pop_height = lerpf(_hat_pop_height, 0.62, delta * 12.0)
+			if dizzy_stars != null:
+				dizzy_stars.visible = true
+				dizzy_stars.rotation.y += delta * 5.2
+		5: # VICTORY dance!
+			visual_root.position.y = absf(sin(_time * 9.0)) * 0.42
+			visual_root.rotation.z = sin(_time * 4.5) * 0.14
+			leg_angle = sin(_time * 9.0) * 0.35
+			arm_angle = -2.2 + sin(_time * 11.0) * 0.35
+			_hat_pop_height = absf(sin(_time * 9.0)) * 0.35
+			if dizzy_stars != null:
+				dizzy_stars.visible = false
+		_: # IDLE
+			visual_root.rotation = visual_root.rotation.lerp(Vector3.ZERO, delta * 9.0)
+			visual_root.position.y = lerpf(visual_root.position.y, sin(_time * 2.4) * 0.03, delta * 9.0)
+			_hat_pop_height = lerpf(_hat_pop_height, 0.0, delta * 9.0)
+			if dizzy_stars != null:
+				dizzy_stars.visible = false
+
+	if visual_root.left_leg_pivot != null and visual_root.right_leg_pivot != null:
+		visual_root.left_leg_pivot.rotation.x = lerpf(visual_root.left_leg_pivot.rotation.x, leg_angle, delta * 14.0)
+		visual_root.right_leg_pivot.rotation.x = lerpf(visual_root.right_leg_pivot.rotation.x, -leg_angle, delta * 14.0)
+
+	if visual_root.left_arm_pivot != null and visual_root.right_arm_pivot != null:
+		visual_root.left_arm_pivot.rotation.x = lerpf(visual_root.left_arm_pivot.rotation.x, arm_angle, delta * 14.0)
+		var right_target: float = -0.35 if carrying_case else -arm_angle
+		visual_root.right_arm_pivot.rotation.x = lerpf(visual_root.right_arm_pivot.rotation.x, right_target, delta * 14.0)
+
+	if visual_root.torso_node != null:
+		visual_root.torso_node.rotation.y = lerpf(visual_root.torso_node.rotation.y, torso_sway, delta * 10.0)
+
+	if visual_root.carried_case_node != null and visual_root.carried_case_node.visible:
+		visual_root.carried_case_node.rotation.z = sin(_time * 5.0) * 0.08
+
+	if visual_root.bounce_aura_node != null:
+		visual_root.bounce_aura_node.visible = bounce_on
+		if bounce_on:
+			var s_pulse: float = 1.0 + sin(_time * 12.0) * 0.12
+			visual_root.bounce_aura_node.scale = Vector3(s_pulse, 1.0 / s_pulse, s_pulse)
+
+	# Morph expressive 3D mouth from ExpressionRig
+	if visual_root.mouth_node != null and body != null:
+		var erig: Node = body.get_node_or_null("ExpressionRig")
+		var expr_id: int = int(erig.get("current_expression")) if erig != null and erig.get("current_expression") != null else 0
+		var target_m_scale: Vector3 = Vector3(1.0, 1.0, 1.0)
+		match expr_id:
+			1: target_m_scale = Vector3(0.75, 0.7, 1.0) # SNEAKY
+			2: target_m_scale = Vector3(0.65, 2.3, 1.2) # PANIC O-mouth
+			3: target_m_scale = Vector3(1.35, 1.15, 1.0) # SMUG grin
+			6: target_m_scale = Vector3(1.2, 1.8, 1.2) # DIZZY
+		visual_root.mouth_node.scale = visual_root.mouth_node.scale.lerp(target_m_scale, delta * 12.0)
+
+	var sq: Vector3 = Vector3(1.0 + _squash_offset, 1.0 - _squash_offset * 0.85, 1.0 + _squash_offset)
+	if state_val == 3:
+		sq = Vector3(0.88, 1.16, 0.88)
+	visual_root.scale = visual_root.scale.lerp(_base_scale * sq, delta * 14.0)
+
+	if hat_node != null:
+		hat_node.position = _base_hat_pos + Vector3(0.0, _hat_pop_height, 0.0)

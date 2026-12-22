@@ -1,0 +1,25 @@
+{
+  "version": "slice_1_v13_upgrade_everywhere_pass",
+  "style_ref": "@neon_low_poly_spies",
+  "status": "PROTOTYPE_PENDING_JOINT_ART_APPROVAL",
+  "heist_requirements": [
+    "Master Spy Briefcase [CASE]",
+    "M: Microfilm",
+    "K: Vault Keycard",
+    "D: Decoder Ring",
+    "C: Launch Codes"
+  ],
+  "v13_upgrades": [
+    "consolidated_git_repo_and_duplicate_script_cleanup",
+    "match_manager_combo_streak_delta_bugfix_and_streak_awards",
+    "horizon_inspector_string_fixes_and_real_inputmap_joypad_remapping",
+    "zero_primitive_lowpoly_mesh_kit_arraymesh_and_all_5_horizon_shaders",
+    "tiny_tux_3d_disguise_articulated_arms_mouth_and_cloak_hitflash_shader",
+    "six_distinct_gadgets_including_extending_glove_and_rc_decoy_bot",
+    "stationary_sneak_defuse_fix_and_contextual_hud_action_prompts",
+    "general_clockwork_phase_2_overdrive_shockwaves_and_crimson_lockdown",
+    "upgraded_rival_ai_verticality_stealth_gadget_and_intercept",
+    "four_voice_polyphonic_synth_and_full_save_restore_roundtrip",
+    "upgraded_main_menu_portraits_time_split_and_independent_loadouts"
+  ]
+}

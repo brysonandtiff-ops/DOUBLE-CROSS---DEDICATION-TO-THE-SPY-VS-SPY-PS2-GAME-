@@ -1,0 +1,311 @@
+{
+  "engine_version": "DOUBLE-CROSS-V13-UPGRADE-EVERYWHERE-PASS",
+  "file_count": 61,
+  "files": [
+    {
+      "bytes": 2308,
+      "path": "README.md",
+      "sha256": "de3abb7f5fba231ce839c304d8e77e25ad5e7501ba6e8290d9802644a9afa057"
+    },
+    {
+      "bytes": 16785,
+      "path": "addons/sire_horizon_inspector/horizon_dev_inspector.gd",
+      "sha256": "2a7eaf963441f890642ca62b0beef95e70c9cd363647ebce341635c8ad8a59e6"
+    },
+    {
+      "bytes": 4383,
+      "path": "addons/sire_horizon_inspector/horizon_together_matrix.gd",
+      "sha256": "4a6df185ad001cb746b3da4d48d32b0140c09d02ddc208cab0ea2468d71af991"
+    },
+    {
+      "bytes": 318,
+      "path": "addons/sire_horizon_inspector/plugin.cfg",
+      "sha256": "0960801d4c47da8f855c705814530a89be8e6cf0df383be1a84903b4eaa9abae"
+    },
+    {
+      "bytes": 453,
+      "path": "addons/sire_horizon_inspector/plugin.gd",
+      "sha256": "35c1c1c0201f76b93fcfdd4891f678be0edbf6768e5ac709f7cad9b0a0f618d7"
+    },
+    {
+      "bytes": 271,
+      "path": "addons/sire_recorder/plugin.cfg",
+      "sha256": "e03a8f47e792aca41a4a08b86d5c02797ee59a07255ee50b2657781677a04425"
+    },
+    {
+      "bytes": 442,
+      "path": "addons/sire_recorder/sire_plugin.gd",
+      "sha256": "38dd8d76403e7a0451719a43a728994c48571974000a354348293efb5bbbe927"
+    },
+    {
+      "bytes": 11808,
+      "path": "addons/sire_recorder/sire_walkthrough_driver.gd",
+      "sha256": "2f22d63d6cfd67d98e145e45e8251c486530c686da8bc3f90201e411cd8a85a8"
+    },
+    {
+      "bytes": 1093,
+      "path": "data/model_assembly_config.json",
+      "sha256": "4c8236424b865db71ef6d349fa2324d168b005dadef4a7510bc44e769f5aafee"
+    },
+    {
+      "bytes": 16342,
+      "path": "project.godot",
+      "sha256": "fdc98ccf7f38d6d57eb8a07c9263b0918b3d7a51d43f5e76ec119314970ebbae"
+    },
+    {
+      "bytes": 2005,
+      "path": "scenes/actors/spy_actor.tscn",
+      "sha256": "8aad540caed90fdfa49196601dbf208c6c1516fb8bede4209965fcaad8d5302d"
+    },
+    {
+      "bytes": 26565,
+      "path": "scenes/main/hotel_slice_main.tscn",
+      "sha256": "3e345ba133ed39b647cc2e854e623d0858324bb23310cb3e85d95e9dbf82f357"
+    },
+    {
+      "bytes": 5190,
+      "path": "scenes/ui/main_menu.tscn",
+      "sha256": "3d8165bd2875899420988a66d262a1b3082fd88b2c3751ee3360f97c61b56eae"
+    },
+    {
+      "bytes": 1434,
+      "path": "scripts/actors/disguise_system.gd",
+      "sha256": "9ce9ba1c627f19ae3015fb6e4fa753d4ee69256863f870464f37681b30700229"
+    },
+    {
+      "bytes": 354,
+      "path": "scripts/actors/expression_rig.gd",
+      "sha256": "31ee3061815f4042a4033377892147c6a7b6cc04549c7639fad6a10669538f75"
+    },
+    {
+      "bytes": 9472,
+      "path": "scripts/actors/gadget_system.gd",
+      "sha256": "3f03717ec91d03370323cb20dbf37cb810923fc00ae6808872a868d1f667926f"
+    },
+    {
+      "bytes": 2340,
+      "path": "scripts/actors/player_trap_placer.gd",
+      "sha256": "466439a991ec9982db22d362ff0d185d445e96ba8fc5a55d2b5c814bd0a2ad6c"
+    },
+    {
+      "bytes": 964,
+      "path": "scripts/actors/rival_interaction.gd",
+      "sha256": "ef51933feab9ea846853dfcf300fd1f201c85bf8c800d006ee84d6b06ccf4b5c"
+    },
+    {
+      "bytes": 5775,
+      "path": "scripts/actors/spy_animator.gd",
+      "sha256": "2dea6f3b9408b5b957bc372b400c07a8815ca0be0ef1c728d66fec692c7dfafa"
+    },
+    {
+      "bytes": 9538,
+      "path": "scripts/actors/spy_controller.gd",
+      "sha256": "943e186b5ff5f95e0d2959306427494094b55820a8907bead2abdb933912c649"
+    },
+    {
+      "bytes": 12086,
+      "path": "scripts/actors/spy_visual_builder.gd",
+      "sha256": "65b4f6f121de6dbedb86149c94a27afdcb78355db87ed95d2418563ec10da088"
+    },
+    {
+      "bytes": 5487,
+      "path": "scripts/ai/general_clockwork_boss.gd",
+      "sha256": "7e33daf483651c06b7e61a029737db3f2a601a4b3c87e86b825b7ba4881bee89"
+    },
+    {
+      "bytes": 3674,
+      "path": "scripts/ai/rival_ai_driver.gd",
+      "sha256": "23905bb895479f67094e26ee245696e09f7bc436a27b80bbe79a6922ee5a547a"
+    },
+    {
+      "bytes": 6490,
+      "path": "scripts/ai/robot_guard_ai.gd",
+      "sha256": "5f02052cae8d888a66f740cd636b3d61ea4c92c79925a02acba7a648ae32327e"
+    },
+    {
+      "bytes": 753,
+      "path": "scripts/core/game_session.gd",
+      "sha256": "f44fce60fade9326be5e0b791d923c9005deb9fa48ce2074e8592de679ecf82f"
+    },
+    {
+      "bytes": 6936,
+      "path": "scripts/core/juice_manager.gd",
+      "sha256": "b4727b8fe7eecf51e1ce93faeeecb67b2fcfab4e426f76ba3b4f5b7f010fa80a"
+    },
+    {
+      "bytes": 4812,
+      "path": "scripts/core/lighting_mood_controller.gd",
+      "sha256": "ccf3b042f13ff2772e3881f4d8c1926c4d993540401f57a77241ecd65fb6af72"
+    },
+    {
+      "bytes": 10636,
+      "path": "scripts/core/lowpoly_mesh_kit.gd",
+      "sha256": "bb544521b2cded6e8c1398d0eb09ee915cceca15792792981a0e167d41e5c342"
+    },
+    {
+      "bytes": 6132,
+      "path": "scripts/core/match_manager.gd",
+      "sha256": "0d2f4f5beefd9e7a24294fb6b9dc5839b5247ebb400c50685042fa6f61bb275f"
+    },
+    {
+      "bytes": 3283,
+      "path": "scripts/core/split_screen_manager.gd",
+      "sha256": "33ecbfe207ae4ba246528e583f55bc68ccd0953b2ff738c19b0b78f83e0afa63"
+    },
+    {
+      "bytes": 23730,
+      "path": "scripts/main/hotel_slice_director.gd",
+      "sha256": "6086898cc9173130d07153fbd33166066eef356ba966cc5aefb2baf799b94f79"
+    },
+    {
+      "bytes": 2806,
+      "path": "scripts/tools/screenshot_test_runner.gd",
+      "sha256": "2827f74b121c0f62837cca94de54c122bd4f7b646a07615bc6c917137541890a"
+    },
+    {
+      "bytes": 3738,
+      "path": "scripts/ui/gadget_dock_widget.gd",
+      "sha256": "f68f7d967d532cbf217644e51ffe09a63c7f4b06054285ed0aabf675b8c8de45"
+    },
+    {
+      "bytes": 2736,
+      "path": "scripts/ui/heist_slots_widget.gd",
+      "sha256": "7a44f08422a00db34033a720322dccb07797a37867b86cc0eeb66c7ae8c31d2f"
+    },
+    {
+      "bytes": 6760,
+      "path": "scripts/ui/hud_split_screen.gd",
+      "sha256": "7d53982ce48ac42f41d3a893d268a6aa51e9d7744e944baf744e4a607f344c00"
+    },
+    {
+      "bytes": 4476,
+      "path": "scripts/ui/main_menu_controller.gd",
+      "sha256": "df4a5cf1e3ef038932595fa0deebefe1fd7bba22dc8067a2d6af53bbf014f0ae"
+    },
+    {
+      "bytes": 3589,
+      "path": "scripts/ui/match_overlay_ui.gd",
+      "sha256": "f10619c3e1815f409721c9531b8dcf79c65159766fae5c71364efd767d2fd228"
+    },
+    {
+      "bytes": 5421,
+      "path": "scripts/ui/minimap_radar.gd",
+      "sha256": "21f2b4e334ee1b38b2fd0057ebf6b66e19b3e6c08fbd900bebb8a3746c71c144"
+    },
+    {
+      "bytes": 2859,
+      "path": "scripts/ui/radial_gadget_wheel.gd",
+      "sha256": "a22e5dd1cedb55cbd1c0ff2e7672073b92c29512f5f947f6581fbdabc86a4b07"
+    },
+    {
+      "bytes": 1440,
+      "path": "scripts/ui/segmented_hp_bar.gd",
+      "sha256": "2f1521f0ac5ddc364bb071f4dc3f4da38737950829f0670b6c3fb1193a615277"
+    },
+    {
+      "bytes": 3490,
+      "path": "scripts/ui/spy_portrait_widget.gd",
+      "sha256": "94f473caceb81ed0f71c45878e9f70cffbcf6d72db29bd3c11aa64bb90d334bd"
+    },
+    {
+      "bytes": 2649,
+      "path": "scripts/ui/touch_controls_overlay.gd",
+      "sha256": "8fed61bc5dad4377fd20a93f4790e9bc059457b2175423054e71e03f40efd473"
+    },
+    {
+      "bytes": 2511,
+      "path": "scripts/world/cctv_turret.gd",
+      "sha256": "09c2c83170b4e548cb72ac88ce1fe789778078a59d58654be724ead12e505af2"
+    },
+    {
+      "bytes": 643,
+      "path": "scripts/world/chain_trap.gd",
+      "sha256": "b121810f321638f7e92f7e5eaeecc70a34233ee26e827b8eab41ee465f06ef8b"
+    },
+    {
+      "bytes": 1265,
+      "path": "scripts/world/dropped_intel_pickup.gd",
+      "sha256": "c77aa9df6498c89db1a73faa76df4aedf8009ddf673c6fdfedf80275d6276969"
+    },
+    {
+      "bytes": 2678,
+      "path": "scripts/world/hide_wardrobe.gd",
+      "sha256": "e3d4bc6d28724ea9541be4fd6b0ece85426c0583565fb00753a227cb9c4439b0"
+    },
+    {
+      "bytes": 24632,
+      "path": "scripts/world/hotel_environment_builder.gd",
+      "sha256": "c7c3d113234a8025aba7363507dff4b6a7d50cd35c8256def40f5d17962c59ad"
+    },
+    {
+      "bytes": 1966,
+      "path": "scripts/world/intel_objective.gd",
+      "sha256": "7264c8dfb641706ce55a9fc238a839d603a63a201327d621bbca27d673aab9ef"
+    },
+    {
+      "bytes": 2113,
+      "path": "scripts/world/interactive_prop.gd",
+      "sha256": "9ef0238b94559ef4006f2b3110f4aba083467844597f393807fc14809d801ff5"
+    },
+    {
+      "bytes": 4596,
+      "path": "scripts/world/searchable_safe.gd",
+      "sha256": "61967956659c8b907a5401237604a8c4a15e4f719b0e43f2aaf21e35c487b52f"
+    },
+    {
+      "bytes": 1408,
+      "path": "scripts/world/secret_door.gd",
+      "sha256": "7c4c06332f334946fab753c8c466022bb525f7cc62c882bb8f9c059ca58899a0"
+    },
+    {
+      "bytes": 2747,
+      "path": "scripts/world/trap_base.gd",
+      "sha256": "3c9649eb407e181b4412f2e2a14400b89ca49fd1d07c73187742231287757879"
+    },
+    {
+      "bytes": 1022,
+      "path": "shaders/horizon_foliage_wind.gdshader",
+      "sha256": "38e4a322253f2a3a9641ae9b1854c3455bb136c09b35b127b61f77612a8e6f06"
+    },
+    {
+      "bytes": 966,
+      "path": "shaders/horizon_orm_advanced.gdshader",
+      "sha256": "266e78c874c7400ec84107358b0964451361eb897a454c44aa63ef0a1002b177"
+    },
+    {
+      "bytes": 844,
+      "path": "shaders/horizon_pbr_standard.gdshader",
+      "sha256": "93afa396394fab469c4e23653ccaad697f5213b34b10292291efd055a2ebefbb"
+    },
+    {
+      "bytes": 673,
+      "path": "shaders/horizon_scanner_pulse.gdshader",
+      "sha256": "5c1d49c7cd407f017babf01d011d35fbaddf547cda6feb9f23f2b1d9afc29c2f"
+    },
+    {
+      "bytes": 782,
+      "path": "shaders/horizon_volumetric_lantern.gdshader",
+      "sha256": "c158817b4629da9b2c55965d22ce18f145a37b5b14b1cc2f1e6d15eb97c1562a"
+    },
+    {
+      "bytes": 1060,
+      "path": "shaders/neon_trim.gdshader",
+      "sha256": "5b14f8e49fb0ccf3a6e99c3b69ac03c39a29b3adf96a4daea2f91f27a562eaad"
+    },
+    {
+      "bytes": 2163,
+      "path": "sire_walkthrough.json",
+      "sha256": "d6561e0d7fef5794e48abd7d3460f10c23fdab203752a3a5d27924af74ba3db5"
+    },
+    {
+      "bytes": 8661,
+      "path": "tests/run_upgrade_verification.gd",
+      "sha256": "92edaa1f9035958578c42e9c89557c1ca68a429eeb248c7c60e684d228f9f26f"
+    },
+    {
+      "bytes": 1477,
+      "path": "tools/sire_godot_aaa_import.gd",
+      "sha256": "7d6f7bc53a1a8e4466d4652c63bd76ddcbedffa15cdbc77bee0d44bc7396e0f7"
+    }
+  ]
+}
