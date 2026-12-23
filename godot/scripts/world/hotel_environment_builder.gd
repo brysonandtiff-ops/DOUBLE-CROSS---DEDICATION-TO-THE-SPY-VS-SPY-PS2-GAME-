@@ -1,9 +1,10 @@
 extends Node3D
 class_name HotelEnvironmentBuilder
-## DOUBLE CROSS V14 Multi-Venue Environment Builder.
+## DOUBLE CROSS V15 Multi-Venue Environment Builder.
 ## Builds all 5 Playable Chapters with 100% procedural ArrayMesh via LowPolyMeshKit,
 ## stylized PBR/ORM textures activating ALL 5/5 canonical HORIZON shaders in-scene,
-## unique backdrops, interactive set-pieces, extraction vehicles, and Secret Dossiers.
+## 3D overhead Venue Marquee Sign, Atrium Medallion, Spy Espresso Recovery Bar,
+## unique interactive stage set-pieces, extraction vehicles, and Secret Dossiers.
 
 var active_stage_id: int = 0
 var elevator_platform: AnimatableBody3D
@@ -31,7 +32,14 @@ var _chopper_tween: Tween
 var _animated_props: Array[Dictionary] = []
 var _parallax_nodes: Array[Node3D] = []
 var _hazard_timer: float = 4.2
+var _espresso_ready: bool = true
+var _espresso_timer: float = 0.0
+var _espresso_cup: MeshInstance3D
+var _piano_cooldown: float = 0.0
+var _brake_cooldown: float = 0.0
 var _dossier_pickup: SecretDossierPickup
+
+const ESPRESSO_POS: Vector3 = Vector3(6.6, 0.0, -1.2)
 
 signal stage_built(stage_id: int, venue_name: String)
 signal vault_hacked(actor: Node3D, world_pos: Vector3)
@@ -44,6 +52,10 @@ signal boss_pad_triggered(spy: Node3D, world_pos: Vector3)
 signal extraction_entered(spy: Node3D, world_pos: Vector3)
 signal bumper_bounced(spy: Node3D, world_pos: Vector3)
 signal dossier_collected(spy: Node3D, lore_id: String, lore_title: String, world_pos: Vector3)
+signal espresso_collected(spy: Node3D, world_pos: Vector3)
+signal piano_played(spy: Node3D, world_pos: Vector3)
+signal vent_boosted(spy: Node3D, world_pos: Vector3)
+signal train_brake_pulled(actor: Node3D, world_pos: Vector3)
 
 func _ready() -> void:
 	_stage_dynamic_root = Node3D.new()
@@ -59,6 +71,9 @@ func build_stage(stage_id: int) -> void:
 	_clear_dynamic_stage()
 	_apply_shell_materials(pal)
 	_build_shared_core(ch, pal)
+	_build_venue_marquee(ch, pal)
+	_build_atrium_medallion(pal)
+	_build_espresso_bar(ESPRESSO_POS, pal)
 
 	match active_stage_id:
 		0: _build_hotel_havoc_area(pal)
@@ -92,6 +107,11 @@ func _clear_dynamic_stage() -> void:
 	_animated_props.clear()
 	_parallax_nodes.clear()
 	_dossier_pickup = null
+	_espresso_cup = null
+	_espresso_ready = true
+	_espresso_timer = 0.0
+	_piano_cooldown = 0.0
+	_brake_cooldown = 0.0
 	_hazard_timer = 4.2
 
 	if _stage_dynamic_root != null:
@@ -106,10 +126,10 @@ func _apply_shell_materials(pal: Dictionary) -> void:
 	var col_trim_a: Color = Color(String(pal["trim_a"]))
 
 	var floor_tex: ImageTexture = LowPolyMeshKit.make_checker_texture(col_fa, col_fb, 8) if active_stage_id != 1 and active_stage_id != 3 else LowPolyMeshKit.make_stripe_texture(col_fa, col_fb, 8)
-	var floor_mat: ShaderMaterial = LowPolyMeshKit.make_pbr_material(floor_tex, Color.WHITE, 0.72, 0.10)
+	var floor_mat: ShaderMaterial = LowPolyMeshKit.make_pbr_material(floor_tex, Color.WHITE, 0.70, 0.12)
 
 	var wall_tex: ImageTexture = LowPolyMeshKit.make_checker_texture(col_wall, col_wall.lightened(0.10), 4)
-	var wall_mat: ShaderMaterial = LowPolyMeshKit.make_orm_material(wall_tex, 0.90, 0.65, 0.22, col_trim_a, 0.08)
+	var wall_mat: ShaderMaterial = LowPolyMeshKit.make_orm_material(wall_tex, 0.90, 0.65, 0.22, col_trim_a, 0.09)
 
 	var floor_mi: MeshInstance3D = get_node_or_null("LobbyFloor/MeshInstance3D") as MeshInstance3D
 	if floor_mi != null:
@@ -125,6 +145,12 @@ func reset_environment() -> void:
 	_cart_vel = Vector3.ZERO
 	_teleporter_cooldown.clear()
 	_hazard_timer = 4.2
+	_espresso_ready = true
+	_espresso_timer = 0.0
+	_piano_cooldown = 0.0
+	_brake_cooldown = 0.0
+	if _espresso_cup != null:
+		_espresso_cup.visible = true
 	if _vip_laser_gate != null:
 		_vip_laser_gate.position.y = 3.85
 	if _chandelier_mesh != null:
@@ -153,6 +179,19 @@ func set_escape_chopper_ready(ready_flag: bool) -> void:
 		_chopper_tween.tween_property(_escape_chopper, "position:y", 3.45, 0.95).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _physics_process(delta: float) -> void:
+	if _piano_cooldown > 0.0:
+		_piano_cooldown = maxf(0.0, _piano_cooldown - delta)
+	if _brake_cooldown > 0.0:
+		_brake_cooldown = maxf(0.0, _brake_cooldown - delta)
+	if not _espresso_ready:
+		_espresso_timer -= delta
+		if _espresso_timer <= 0.0:
+			_espresso_ready = true
+			if _espresso_cup != null:
+				_espresso_cup.visible = true
+	elif _espresso_cup != null:
+		_espresso_cup.rotation.y += delta * 2.2
+
 	if elevator_platform != null:
 		_elev_time += delta * 1.15
 		var t: float = 0.5 - 0.5 * cos(_elev_time)
@@ -175,7 +214,6 @@ func _physics_process(delta: float) -> void:
 			"z": node.rotation.z += delta * spd
 			_: node.rotation.y += delta * spd
 
-	# Scrolling parallax night spires for Stage 2 (Neon Orient Express)
 	for pnode: Node3D in _parallax_nodes:
 		if not is_instance_valid(pnode):
 			continue
@@ -183,7 +221,6 @@ func _physics_process(delta: float) -> void:
 		if pnode.position.x < -19.0:
 			pnode.position.x += 38.0
 
-	# Periodic Tesla Overload warning ring for Stage 1 (Clockwork Underlab)
 	if active_stage_id == 1:
 		_hazard_timer -= delta
 		if _hazard_timer <= 0.0:
@@ -283,6 +320,75 @@ func _add_visual_box(sz: Vector3, pos: Vector3, mat: Material, parent: Node3D = 
 	host.add_child(mi)
 	return mi
 
+# ---------- V15: OVERHEAD 3D MARQUEE SIGN, ATRIUM MEDALLION & ESPRESSO BAR ----------
+func _build_venue_marquee(ch: Dictionary, pal: Dictionary) -> void:
+	var marquee: Node3D = Node3D.new()
+	marquee.name = "StageMarqueeSign"
+	marquee.position = Vector3(0.0, 6.2, -8.5)
+	var backing: StandardMaterial3D = _make_mat("#0B101A", 0.5, "", 0.0, 0.5)
+	var trim_a: StandardMaterial3D = _make_mat(String(pal["trim_a"]), 0.25, String(pal["trim_a"]), 2.2)
+	var trim_b: StandardMaterial3D = _make_mat(String(pal["trim_b"]), 0.25, String(pal["trim_b"]), 2.2)
+	_add_visual_box(Vector3(9.4, 1.35, 0.35), Vector3.ZERO, backing, marquee)
+	_add_visual_box(Vector3(9.6, 0.12, 0.42), Vector3(0.0, 0.72, 0.0), trim_a, marquee)
+	_add_visual_box(Vector3(9.6, 0.12, 0.42), Vector3(0.0, -0.72, 0.0), trim_b, marquee)
+	var lbl: Label3D = Label3D.new()
+	lbl.text = "%s • %s" % [String(ch["code"]), String(ch["title"])]
+	lbl.modulate = Color("#FFD080")
+	lbl.outline_modulate = Color("#080B12")
+	lbl.outline_size = 10
+	lbl.font_size = 46
+	lbl.pixel_size = 0.015
+	lbl.position = Vector3(0.0, 0.0, 0.26)
+	marquee.add_child(lbl)
+	_stage_dynamic_root.add_child(marquee)
+
+func _build_atrium_medallion(pal: Dictionary) -> void:
+	var med: Node3D = Node3D.new()
+	med.name = "AtriumMedallion"
+	med.position = Vector3(0.0, 0.06, 2.2)
+	var scan_mat: ShaderMaterial = LowPolyMeshKit.make_shader_material(
+		"res://shaders/horizon_scanner_pulse.gdshader",
+		{"pulse_color": Color(String(pal["trim_a"])), "pulse_speed": 2.0, "fresnel_power": 1.6}
+	)
+	var ring: MeshInstance3D = MeshInstance3D.new()
+	ring.mesh = LowPolyMeshKit.make_ring(2.15, 2.48, 18, scan_mat)
+	med.add_child(ring)
+	var inner: MeshInstance3D = MeshInstance3D.new()
+	inner.mesh = LowPolyMeshKit.make_ring(1.25, 1.48, 12, _make_mat(String(pal["accent"]), 0.35, "", 0.0, 0.7))
+	med.add_child(inner)
+	_stage_dynamic_root.add_child(med)
+	_animated_props.append({"node": med, "axis": "y", "speed": 0.45})
+
+func _build_espresso_bar(pos: Vector3, pal: Dictionary) -> void:
+	var bar: Area3D = Area3D.new()
+	bar.name = "SpyEspressoBar"
+	bar.position = pos
+	var wood: StandardMaterial3D = _make_mat("#3D271C", 0.78)
+	var brass: StandardMaterial3D = _make_mat(String(pal["accent"]), 0.35, "", 0.0, 0.6)
+	var em: StandardMaterial3D = _make_mat("#2BFF88", 0.22, "#2BFF88", 2.4)
+	_add_visual_box(Vector3(2.0, 1.05, 1.0), Vector3(0.0, 0.525, 0.0), wood, bar)
+	_add_visual_box(Vector3(2.1, 0.10, 1.1), Vector3(0.0, 1.06, 0.0), brass, bar)
+	_espresso_cup = MeshInstance3D.new()
+	_espresso_cup.mesh = LowPolyMeshKit.make_tapered_prism(0.24, 0.30, 0.42, 8, em)
+	_espresso_cup.position = Vector3(0.0, 1.38, 0.0)
+	bar.add_child(_espresso_cup)
+	var cs: CollisionShape3D = CollisionShape3D.new()
+	var sph: SphereShape3D = SphereShape3D.new()
+	sph.radius = 1.45
+	cs.shape = sph
+	bar.add_child(cs)
+	_add_signifier(bar, "ESPRESSO +35 HP", Vector3(0.0, 2.05, 0.0), Color("#2BFF88"))
+	bar.body_entered.connect(func(b: Node3D) -> void:
+		if _espresso_ready and b.is_in_group("spies") and b.has_method("heal_spy"):
+			_espresso_ready = false
+			_espresso_timer = 16.0
+			if _espresso_cup != null:
+				_espresso_cup.visible = false
+			b.call("heal_spy", 35.0, 4.5)
+			emit_signal("espresso_collected", b, bar.global_position)
+	)
+	_stage_dynamic_root.add_child(bar)
+
 func _build_shared_core(ch: Dictionary, pal: Dictionary) -> void:
 	var wall_col: String = String(pal["wall"])
 	var trim_a_hex: String = String(pal["trim_a"])
@@ -315,18 +421,15 @@ func _build_shared_core(ch: Dictionary, pal: Dictionary) -> void:
 		{"pulse_color": Color(trim_b_hex), "pulse_speed": 2.9, "fresnel_power": 2.0}
 	)
 
-	# Perimeter Walls & Runner Carpet
 	_add_static_box(Vector3(0.5, 5.4, 18.0), Vector3(-12.0, 2.7, 0.0), wall_mat)
 	_add_static_box(Vector3(0.5, 5.4, 18.0), Vector3(12.0, 2.7, 0.0), wall_mat)
 	_add_static_box(Vector3(24.0, 0.9, 0.5), Vector3(0.0, 0.45, 9.0), wall_mat)
 	_add_static_box(Vector3(10.0, 0.04, 14.0), Vector3(0.0, 0.02, 0.5), carpet_mat)
 	_add_static_box(Vector3(10.3, 0.02, 14.3), Vector3(0.0, 0.01, 0.5), accent_mat)
 
-	# Glowing Wainscot Trim Strips
 	_add_static_box(Vector3(0.08, 0.12, 17.6), Vector3(-11.72, 1.45, 0.0), trim_a)
 	_add_static_box(Vector3(0.08, 0.12, 17.6), Vector3(11.72, 1.45, 0.0), trim_b)
 
-	# Upper Mezzanine Balcony + Neon Edge + VIP Laser Vault
 	_add_static_box(Vector3(20.6, 0.35, 5.2), Vector3(-1.4, 2.6, -6.2), wall_mat)
 	_add_static_box(Vector3(20.6, 0.09, 0.12), Vector3(-1.4, 2.66, -3.56), trim_a)
 	_add_static_box(Vector3(8.4, 0.95, 0.16), Vector3(-7.5, 3.25, -3.65), accent_mat)
@@ -335,14 +438,12 @@ func _build_shared_core(ch: Dictionary, pal: Dictionary) -> void:
 	_add_static_box(Vector3(0.32, 2.5, 3.2), Vector3(2.3, 3.95, -7.1), accent_mat)
 	_vip_laser_gate = _add_static_box(Vector3(4.3, 2.2, 0.16), Vector3(0.0, 3.85, -5.5), trim_b)
 
-	# Grand Central Staircase with Neon Runners
 	_add_static_box(Vector3(3.4, 0.3, 5.6), Vector3(0.0, 1.3, -1.2), carpet_mat, Vector3(-28.0, 0.0, 0.0))
 	_add_static_box(Vector3(0.18, 0.8, 5.6), Vector3(-1.75, 1.65, -1.2), accent_mat, Vector3(-28.0, 0.0, 0.0))
 	_add_static_box(Vector3(0.18, 0.8, 5.6), Vector3(1.75, 1.65, -1.2), accent_mat, Vector3(-28.0, 0.0, 0.0))
 	_add_static_box(Vector3(0.09, 0.09, 5.6), Vector3(-1.52, 1.48, -1.2), trim_a, Vector3(-28.0, 0.0, 0.0))
 	_add_static_box(Vector3(0.09, 0.09, 5.6), Vector3(1.52, 1.48, -1.2), trim_b, Vector3(-28.0, 0.0, 0.0))
 
-	# West Reception Console + Hack Terminal
 	_add_static_box(Vector3(3.8, 1.15, 1.3), Vector3(-6.2, 0.575, -1.2), wood_dark)
 	_add_static_box(Vector3(3.86, 0.10, 1.36), Vector3(-6.2, 1.16, -1.2), accent_mat)
 	_add_static_box(Vector3(3.6, 0.08, 0.08), Vector3(-6.2, 0.65, -0.52), trim_b)
@@ -357,12 +458,13 @@ func _build_shared_core(ch: Dictionary, pal: Dictionary) -> void:
 	_build_room_service_cart(_cart_start_pos, accent_mat, amber_glow)
 	_build_teleporter_pair(Vector3(-9.8, 0.06, 6.8), Vector3(6.8, 2.82, -6.8), scan_a, scan_b)
 
-# ---------- STAGE 0: HOTEL HAVOC (ART DECO + CITY SKYLINE) ----------
+# ---------- STAGE 0: HOTEL HAVOC (ART DECO + SKYLINE + GRAND NEON PIANO) ----------
 func _build_hotel_havoc_area(pal: Dictionary) -> void:
 	var wall_mat: StandardMaterial3D = _make_mat(String(pal["wall"]), 0.90)
 	var brass: StandardMaterial3D = _make_mat(String(pal["accent"]), 0.38, "", 0.0, 0.55)
 	var cyan: StandardMaterial3D = _make_mat("#2CE6FF", 0.25, "#2CE6FF", 2.0)
 	var mag: StandardMaterial3D = _make_mat("#FF2FA6", 0.25, "#FF2FA6", 2.0)
+	var white_keys: StandardMaterial3D = _make_mat("#F0F6FF", 0.4, "#2CE6FF", 0.5)
 	var wind_palm: ShaderMaterial = LowPolyMeshKit.make_shader_material(
 		"res://shaders/horizon_foliage_wind.gdshader",
 		{"albedo_tint": Color("#24A876"), "wind_strength": 0.11, "wind_speed": 1.9}
@@ -370,11 +472,29 @@ func _build_hotel_havoc_area(pal: Dictionary) -> void:
 
 	for px: float in [-5.2, 5.2]:
 		_build_fluted_pillar(Vector3(px, 2.5, 3.2), wall_mat, brass, cyan if px < 0.0 else mag)
-
 	for palm_pos: Vector3 in [Vector3(-9.8, 0.0, -0.5), Vector3(9.8, 0.0, -0.5), Vector3(-10.2, 0.0, 7.2), Vector3(10.2, 0.0, 7.2)]:
 		_build_lobby_palm(palm_pos, brass, wind_palm)
 
-	# Glowing North Skyline Towers behind glass horizon
+	# Interactive Grand Neon Piano lure prop
+	var piano: Area3D = Area3D.new()
+	piano.name = "GrandNeonPiano"
+	piano.position = Vector3(-8.2, 0.0, 4.2)
+	_add_visual_box(Vector3(1.9, 1.0, 1.2), Vector3(0.0, 0.5, 0.0), _make_mat("#121826", 0.35), piano)
+	_add_visual_box(Vector3(1.7, 0.14, 0.35), Vector3(0.0, 0.88, 0.58), white_keys, piano)
+	_add_visual_box(Vector3(1.95, 0.08, 1.25), Vector3(0.0, 1.03, 0.0), mag, piano)
+	var pcs: CollisionShape3D = CollisionShape3D.new()
+	var psph: SphereShape3D = SphereShape3D.new()
+	psph.radius = 1.45
+	pcs.shape = psph
+	piano.add_child(pcs)
+	_add_signifier(piano, "PIANO LURE!", Vector3(0.0, 1.65, 0.0), Color("#2CE6FF"))
+	piano.body_entered.connect(func(b: Node3D) -> void:
+		if b.is_in_group("spies") and _piano_cooldown <= 0.0:
+			_piano_cooldown = 4.0
+			emit_signal("piano_played", b, piano.global_position)
+	)
+	_stage_dynamic_root.add_child(piano)
+
 	var heights: Array[float] = [8.5, 12.2, 9.8, 14.0, 10.5, 7.8, 11.4]
 	for i: int in range(heights.size()):
 		var tx: float = -12.0 + float(i) * 4.0
@@ -382,7 +502,7 @@ func _build_hotel_havoc_area(pal: Dictionary) -> void:
 		_add_visual_box(Vector3(2.8, th, 1.4), Vector3(tx, th * 0.5 - 1.5, -13.5), _make_mat("#0F1726", 0.85))
 		_add_visual_box(Vector3(2.9, 0.22, 1.5), Vector3(tx, th - 1.8, -13.5), cyan if i % 2 == 0 else mag)
 
-# ---------- STAGE 1: CLOCKWORK UNDERLAB (REACTOR + TESLA COILS) ----------
+# ---------- STAGE 1: CLOCKWORK UNDERLAB (REACTOR + TESLA + CRYO-VENT PAD) ----------
 func _build_underlab_area(pal: Dictionary) -> void:
 	var steel: StandardMaterial3D = _make_mat(String(pal["accent"]), 0.42, "", 0.0, 0.72)
 	var cyan: StandardMaterial3D = _make_mat("#00E5FF", 0.25, "#00E5FF", 2.3)
@@ -396,7 +516,6 @@ func _build_underlab_area(pal: Dictionary) -> void:
 		{"pulse_color": Color(0.0, 0.90, 1.0, 0.85), "pulse_speed": 4.2, "fresnel_power": 1.6}
 	)
 
-	# 4 Glowing Cryo-Vat Containment Tubes
 	for vp: Vector3 in [Vector3(-10.2, 1.8, -1.8), Vector3(10.2, 1.8, -1.8), Vector3(-10.2, 1.8, 4.2), Vector3(10.2, 1.8, 4.2)]:
 		var vat: MeshInstance3D = MeshInstance3D.new()
 		vat.mesh = LowPolyMeshKit.make_tapered_prism(0.55, 0.55, 3.4, 8, core_scan)
@@ -405,7 +524,6 @@ func _build_underlab_area(pal: Dictionary) -> void:
 		_add_visual_box(Vector3(1.3, 0.35, 1.3), vp + Vector3(0, -1.65, 0), steel)
 		_add_visual_box(Vector3(1.3, 0.35, 1.3), vp + Vector3(0, 1.65, 0), steel)
 
-	# 2 Periodic Tesla Coils
 	for tx: float in [-7.6, 7.6]:
 		var coil: MeshInstance3D = MeshInstance3D.new()
 		coil.mesh = LowPolyMeshKit.make_tapered_prism(0.32, 0.16, 2.5, 6, steel)
@@ -417,7 +535,27 @@ func _build_underlab_area(pal: Dictionary) -> void:
 		_stage_dynamic_root.add_child(orb)
 		_add_signifier(orb, "TESLA!", Vector3(0, 0.85, 0), Color("#00E5FF"))
 
-	# Giant Spinning Reactor Core Ring above Atrium
+	# Interactive Cryo-Vent Launch Pad to Mezzanine
+	var vent: Area3D = Area3D.new()
+	vent.name = "CryoVentPad"
+	vent.position = Vector3(-7.6, 0.08, -2.5)
+	var vm: MeshInstance3D = MeshInstance3D.new()
+	vm.mesh = LowPolyMeshKit.make_tapered_prism(1.0, 0.9, 0.16, 10, core_scan)
+	vent.add_child(vm)
+	var vcs: CollisionShape3D = CollisionShape3D.new()
+	var vsph: SphereShape3D = SphereShape3D.new()
+	vsph.radius = 1.05
+	vcs.shape = vsph
+	vent.add_child(vcs)
+	_add_signifier(vent, "VENT BOOST ▲", Vector3(0.0, 0.95, 0.0), Color("#00E5FF"))
+	vent.body_entered.connect(func(b: Node3D) -> void:
+		if b.is_in_group("spies") and b is CharacterBody3D:
+			var cb: CharacterBody3D = b as CharacterBody3D
+			cb.velocity.y = 14.2
+			emit_signal("vent_boosted", cb, vent.global_position)
+	)
+	_stage_dynamic_root.add_child(vent)
+
 	var reactor: MeshInstance3D = MeshInstance3D.new()
 	reactor.mesh = LowPolyMeshKit.make_ring(2.1, 2.9, 14, amber)
 	reactor.position = Vector3(0.0, 6.2, -10.5)
@@ -425,31 +563,51 @@ func _build_underlab_area(pal: Dictionary) -> void:
 	_stage_dynamic_root.add_child(reactor)
 	_animated_props.append({"node": reactor, "axis": "z", "speed": 1.4})
 
-	# Bio-dome moss fronds to keep foliage shader live on every stage
 	_build_lobby_palm(Vector3(-9.6, 0.0, 7.4), steel, wind_moss)
 	_build_lobby_palm(Vector3(9.6, 0.0, 7.4), steel, wind_moss)
 
-# ---------- STAGE 2: NEON ORIENT EXPRESS (SCROLLING NIGHT SPIRES) ----------
+# ---------- STAGE 2: NEON ORIENT EXPRESS (PARALLAX + EMERGENCY BRAKE LEVER) ----------
 func _build_orient_express_area(pal: Dictionary) -> void:
 	var brass: StandardMaterial3D = _make_mat(String(pal["accent"]), 0.35, "", 0.0, 0.62)
 	var gold: StandardMaterial3D = _make_mat("#FFD080", 0.28, "#FFD080", 2.0)
 	var mag: StandardMaterial3D = _make_mat("#FF2FA6", 0.28, "#FF2FA6", 2.0)
+	var red_mat: StandardMaterial3D = _make_mat("#FF3B30", 0.25, "#FF3B30", 2.3)
 	var wood: StandardMaterial3D = _make_mat("#3B1E1A", 0.78)
 	var wind_plant: ShaderMaterial = LowPolyMeshKit.make_shader_material(
 		"res://shaders/horizon_foliage_wind.gdshader",
 		{"albedo_tint": Color("#2EBD78"), "wind_strength": 0.14, "wind_speed": 3.8}
 	)
 
-	# Overhead Luxury Rail-Car Arches
 	for ax: float in [-8.0, -2.5, 2.5, 8.0]:
 		_add_visual_box(Vector3(0.45, 5.4, 0.55), Vector3(ax, 2.7, 8.6), wood)
 		_add_visual_box(Vector3(0.55, 0.35, 17.6), Vector3(ax, 5.45, 0.0), brass)
 
-	# Glowing Table Lanterns
 	for lx: float in [-5.2, 5.2]:
 		_build_fluted_pillar(Vector3(lx, 2.5, 3.2), wood, brass, gold)
 
-	# 12 Racing Parallax Night-Spires & Track Posts outside North Window
+	# Interactive Emergency Brake Lever
+	var brake: Area3D = Area3D.new()
+	brake.name = "EmergencyBrakeLever"
+	brake.position = Vector3(8.2, 0.0, 3.6)
+	_add_visual_box(Vector3(0.7, 0.6, 0.7), Vector3(0.0, 0.3, 0.0), brass, brake)
+	var lever: MeshInstance3D = _add_visual_box(Vector3(0.14, 1.15, 0.14), Vector3(0.0, 1.0, 0.0), red_mat, brake, Vector3(0, 0, -22))
+	var bcs: CollisionShape3D = CollisionShape3D.new()
+	var bsph: SphereShape3D = SphereShape3D.new()
+	bsph.radius = 1.25
+	bcs.shape = bsph
+	brake.add_child(bcs)
+	_add_signifier(lever, "BRAKE JOLT!", Vector3(0.0, 0.95, 0.0), Color("#FF3B30"))
+	brake.body_entered.connect(func(b: Node3D) -> void:
+		if b.is_in_group("spies") and _brake_cooldown <= 0.0:
+			_brake_cooldown = 10.0
+			for other: Node in get_tree().get_nodes_in_group("spies"):
+				var sp: Node3D = other as Node3D
+				if sp != null and sp != b and not bool(sp.get("is_sneaking_input")) and sp.has_method("apply_trap_stun"):
+					sp.call("apply_trap_stun", 1.1, Vector3(-9.0, 5.5, 0.0), 12.0)
+			emit_signal("train_brake_pulled", b, brake.global_position)
+	)
+	_stage_dynamic_root.add_child(brake)
+
 	for i: int in range(12):
 		var spire: Node3D = Node3D.new()
 		spire.position = Vector3(-18.0 + float(i) * 3.2, 0.0, -12.6 - float(i % 2) * 2.2)
@@ -462,7 +620,7 @@ func _build_orient_express_area(pal: Dictionary) -> void:
 	_build_lobby_palm(Vector3(-9.8, 0.0, -0.5), brass, wind_plant)
 	_build_lobby_palm(Vector3(9.8, 0.0, -0.5), brass, wind_plant)
 
-# ---------- STAGE 3: FUNHOUSE MIRAGE (FERRIS WHEEL + CARNIVAL BUMPERS) ----------
+# ---------- STAGE 3: FUNHOUSE MIRAGE (FERRIS WHEEL + CAROUSEL + BUMPERS) ----------
 func _build_carnival_area(pal: Dictionary) -> void:
 	var cyan: StandardMaterial3D = _make_mat("#2CE6FF", 0.25, "#2CE6FF", 2.2)
 	var yellow: StandardMaterial3D = _make_mat("#FFE066", 0.25, "#FFE066", 2.1)
@@ -472,7 +630,6 @@ func _build_carnival_area(pal: Dictionary) -> void:
 		{"albedo_tint": Color("#FF4FB8"), "wind_strength": 0.16, "wind_speed": 3.0}
 	)
 
-	# Giant Rotating Neon Ferris Wheel Backdrop
 	var wheel_pivot: Node3D = Node3D.new()
 	wheel_pivot.position = Vector3(0.0, 6.4, -12.8)
 	var rim: MeshInstance3D = MeshInstance3D.new()
@@ -488,7 +645,14 @@ func _build_carnival_area(pal: Dictionary) -> void:
 	_stage_dynamic_root.add_child(wheel_pivot)
 	_animated_props.append({"node": wheel_pivot, "axis": "z", "speed": 0.55})
 
-	# 2 Interactive Carnival Bumper Bounce Pillars (zero-damage sky-high bounce!)
+	# Rotating Central Neon Carousel Ring
+	var carousel: MeshInstance3D = MeshInstance3D.new()
+	carousel.name = "NeonCarouselRing"
+	carousel.mesh = LowPolyMeshKit.make_ring(2.8, 3.3, 16, yellow)
+	carousel.position = Vector3(0.0, 0.10, 2.2)
+	_stage_dynamic_root.add_child(carousel)
+	_animated_props.append({"node": carousel, "axis": "y", "speed": -1.2})
+
 	for bx: float in [-5.8, 5.8]:
 		var bumper: Area3D = Area3D.new()
 		bumper.name = "CarnivalBumper"
@@ -506,7 +670,7 @@ func _build_carnival_area(pal: Dictionary) -> void:
 		sph.radius = 1.25
 		cs.shape = sph
 		bumper.add_child(cs)
-		_add_signifier(bumper, "BOUNCE!", Vector3(0.0, 2.35, 0.0), Color("#FFE066"))
+		_add_signifier(bumper, "BOUNCE +25!", Vector3(0.0, 2.35, 0.0), Color("#FFE066"))
 		bumper.body_entered.connect(func(b: Node3D) -> void:
 			if b.is_in_group("spies") and b is CharacterBody3D:
 				var cb: CharacterBody3D = b as CharacterBody3D
@@ -516,15 +680,15 @@ func _build_carnival_area(pal: Dictionary) -> void:
 		)
 		_stage_dynamic_root.add_child(bumper)
 
-	# Festive swaying carnival palm banners
 	for pp: Vector3 in [Vector3(-9.8, 0.0, -0.5), Vector3(9.8, 0.0, -0.5)]:
 		_build_lobby_palm(pp, yellow, wind_ribbon)
 
-# ---------- STAGE 4: AEGIS SKY-VAULT HQ (HOLO GLOBE + MONOLITHS) ----------
+# ---------- STAGE 4: AEGIS SKY-VAULT HQ (HOLO GLOBE + ORBITAL LASER SWEEP) ----------
 func _build_skyvault_hq_area(pal: Dictionary) -> void:
 	var obsidian: StandardMaterial3D = _make_mat("#0B0F18", 0.35, "", 0.0, 0.65)
 	var gold: StandardMaterial3D = _make_mat(String(pal["accent"]), 0.30, "#F5C542", 1.1, 0.80)
 	var cyan: StandardMaterial3D = _make_mat("#2CE6FF", 0.25, "#2CE6FF", 2.2)
+	var laser_mat: StandardMaterial3D = _make_mat("#FF3B30", 0.2, "#FF3B30", 2.8)
 	var globe_scan: ShaderMaterial = LowPolyMeshKit.make_shader_material(
 		"res://shaders/horizon_scanner_pulse.gdshader",
 		{"pulse_color": Color(0.17, 0.90, 1.0, 0.72), "pulse_speed": 2.4, "fresnel_power": 1.6}
@@ -534,7 +698,6 @@ func _build_skyvault_hq_area(pal: Dictionary) -> void:
 		{"albedo_tint": Color("#2CE6FF"), "wind_strength": 0.07, "wind_speed": 2.0}
 	)
 
-	# Giant Rotating Holographic Spy Globe
 	var globe: MeshInstance3D = MeshInstance3D.new()
 	globe.mesh = LowPolyMeshKit.make_octa_sphere(2.8, 5.6, 5, 10, globe_scan)
 	globe.position = Vector3(0.0, 6.2, -11.4)
@@ -548,7 +711,28 @@ func _build_skyvault_hq_area(pal: Dictionary) -> void:
 	_stage_dynamic_root.add_child(orbit_ring)
 	_animated_props.append({"node": orbit_ring, "axis": "y", "speed": -1.1})
 
-	# Gold-trimmed Server Vault Monoliths
+	# Interactive Jumpable/Dashable Orbital Floor Laser Sweep
+	var sweep_pivot: Node3D = Node3D.new()
+	sweep_pivot.name = "OrbitalLaserSweep"
+	sweep_pivot.position = Vector3(0.0, 0.45, 2.2)
+	var bar_area: Area3D = Area3D.new()
+	bar_area.position = Vector3(3.2, 0.0, 0.0)
+	var bmesh: MeshInstance3D = MeshInstance3D.new()
+	bmesh.mesh = LowPolyMeshKit.make_box(Vector3(5.8, 0.14, 0.14), laser_mat)
+	bar_area.add_child(bmesh)
+	var bcs: CollisionShape3D = CollisionShape3D.new()
+	var bbs: BoxShape3D = BoxShape3D.new()
+	bbs.size = Vector3(5.8, 0.45, 0.28)
+	bcs.shape = bbs
+	bar_area.add_child(bcs)
+	bar_area.body_entered.connect(func(b: Node3D) -> void:
+		if b.is_in_group("spies") and b.has_method("apply_trap_stun"):
+			b.call("apply_trap_stun", 0.9, Vector3(0.0, 6.8, 0.0), 15.0)
+	)
+	sweep_pivot.add_child(bar_area)
+	_stage_dynamic_root.add_child(sweep_pivot)
+	_animated_props.append({"node": sweep_pivot, "axis": "y", "speed": 0.95})
+
 	for mx: float in [-5.2, 5.2]:
 		_build_fluted_pillar(Vector3(mx, 2.5, 3.2), obsidian, gold, cyan)
 	for sx: float in [-10.0, 10.0]:
@@ -623,7 +807,6 @@ func _build_laundry_chute(top_pos: Vector3, basket_pos: Vector3, mag_mat: Materi
 	_stage_dynamic_root.add_child(chute)
 
 	_add_static_box(Vector3(1.3, 0.55, 1.3), basket_pos + Vector3(0, 0.25, 0), brass_mat)
-
 	chute.body_entered.connect(func(b: Node3D) -> void:
 		if b.is_in_group("spies"):
 			b.global_position = basket_pos + Vector3(0, 0.65, 0)
@@ -685,12 +868,10 @@ func _build_extraction_pad(pos: Vector3, scan_emerald: Material, emerald_mat: Ma
 	_extract_ring.mesh = LowPolyMeshKit.make_ring(0.95, 1.55, 16, scan_emerald)
 	_extract_ring.position.y = 0.05
 	extraction_pad.add_child(_extract_ring)
-
 	var h_bar: MeshInstance3D = MeshInstance3D.new()
 	h_bar.mesh = LowPolyMeshKit.make_box(Vector3(0.85, 0.04, 0.14), emerald_mat)
 	h_bar.position.y = 0.03
 	extraction_pad.add_child(h_bar)
-
 	var col: CollisionShape3D = CollisionShape3D.new()
 	var sph: SphereShape3D = SphereShape3D.new()
 	sph.radius = 1.45
@@ -713,7 +894,7 @@ func _build_extraction_vehicle(stage_id: int, pos: Vector3, pal: Dictionary) -> 
 	_escape_chopper.visible = false
 
 	match stage_id:
-		1: # Escape Drill-Pod
+		1:
 			var pod: MeshInstance3D = MeshInstance3D.new()
 			pod.mesh = LowPolyMeshKit.make_tapered_prism(0.85, 0.55, 2.2, 8, brass_mat)
 			_escape_chopper.add_child(pod)
@@ -721,7 +902,7 @@ func _build_extraction_vehicle(stage_id: int, pos: Vector3, pal: Dictionary) -> 
 			_chopper_rotor.mesh = LowPolyMeshKit.make_tapered_prism(0.18, 0.85, 0.9, 6, emerald_mat)
 			_chopper_rotor.position.y = -1.3
 			_escape_chopper.add_child(_chopper_rotor)
-		3: # Spy Hot-Air Balloon
+		3:
 			var basket: MeshInstance3D = MeshInstance3D.new()
 			basket.mesh = LowPolyMeshKit.make_box(Vector3(1.1, 0.75, 1.1), brass_mat)
 			_escape_chopper.add_child(basket)
@@ -729,7 +910,7 @@ func _build_extraction_vehicle(stage_id: int, pos: Vector3, pal: Dictionary) -> 
 			env.mesh = LowPolyMeshKit.make_octa_sphere(1.5, 2.4, 5, 10, cyan_mat)
 			env.position.y = 2.0
 			_escape_chopper.add_child(env)
-		4: # Delta-Wing Stealth Extraction Jet
+		4:
 			var body: MeshInstance3D = MeshInstance3D.new()
 			body.mesh = LowPolyMeshKit.make_box(Vector3(1.2, 0.45, 3.0), brass_mat)
 			_escape_chopper.add_child(body)
@@ -737,7 +918,7 @@ func _build_extraction_vehicle(stage_id: int, pos: Vector3, pal: Dictionary) -> 
 			wing.mesh = LowPolyMeshKit.make_tapered_prism(2.1, 0.2, 0.14, 3, emerald_mat)
 			wing.position.y = 0.08
 			_escape_chopper.add_child(wing)
-		_: # Neon Escape Chopper (Hotel & Orient Express Aero-Hook rig)
+		_:
 			var cabin: MeshInstance3D = MeshInstance3D.new()
 			cabin.mesh = LowPolyMeshKit.make_box(Vector3(1.55, 0.95, 2.25), brass_mat)
 			_escape_chopper.add_child(cabin)
@@ -764,7 +945,6 @@ func _build_extraction_vehicle(stage_id: int, pos: Vector3, pal: Dictionary) -> 
 func _build_moving_elevator(pos: Vector3, brass: Material, neon_cyan: Material) -> void:
 	_add_static_box(Vector3(0.18, 5.4, 0.18), Vector3(pos.x - 1.2, 2.7, pos.z - 1.2), brass)
 	_add_static_box(Vector3(0.18, 5.4, 0.18), Vector3(pos.x + 1.2, 2.7, pos.z - 1.2), brass)
-
 	elevator_platform = AnimatableBody3D.new()
 	elevator_platform.position = pos
 	var plat_mesh: MeshInstance3D = MeshInstance3D.new()

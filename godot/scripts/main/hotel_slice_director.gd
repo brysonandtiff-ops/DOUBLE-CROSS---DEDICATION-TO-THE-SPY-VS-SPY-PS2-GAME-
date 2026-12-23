@@ -221,10 +221,33 @@ func _ready() -> void:
 		juice.spawn_confetti(exit_pos, Color("#FF2FA6"))
 		juice.spawn_popup(exit_pos, "LAUNDRY CHUTE QUICK-CHANGE!", Color("#FF2FA6"))
 	)
-	env_builder.bumper_bounced.connect(func(_spy: Node3D, pos: Vector3) -> void:
+	env_builder.bumper_bounced.connect(func(spy: Node3D, pos: Vector3) -> void:
+		var pid: int = int(spy.get("player_id")) if spy.get("player_id") != null else 1
+		match_manager.add_score(pid, 25)
 		juice.play_sfx("bumper")
 		juice.spawn_shockwave(pos, Color("#FFE066"), 2.8)
-		juice.spawn_popup(pos, "CARNIVAL BOING!", Color("#FFE066"))
+		juice.spawn_popup(pos, "CARNIVAL BOING +25!", Color("#FFE066"))
+	)
+	env_builder.espresso_collected.connect(func(_spy: Node3D, pos: Vector3) -> void:
+		juice.play_sfx("intel")
+		juice.spawn_shockwave(pos, Color("#2BFF88"), 2.6)
+		juice.spawn_popup(pos, "ESPRESSO +35 HP & BOOST!", Color("#2BFF88"))
+	)
+	env_builder.piano_played.connect(func(_spy: Node3D, pos: Vector3) -> void:
+		guard.summon_to_alarm(pos)
+		juice.play_sfx("dossier")
+		juice.spawn_popup(pos, "JAZZ LURE! GUARD DISTRACTED!", Color("#2CE6FF"))
+	)
+	env_builder.vent_boosted.connect(func(_spy: Node3D, pos: Vector3) -> void:
+		juice.play_sfx("bounce")
+		juice.spawn_shockwave(pos, Color("#00E5FF"), 2.4)
+		juice.spawn_popup(pos, "CRYO-VENT BOOST!", Color("#00E5FF"))
+	)
+	env_builder.train_brake_pulled.connect(func(_actor: Node3D, pos: Vector3) -> void:
+		split_manager.add_camera_shake(1, 0.5)
+		split_manager.add_camera_shake(2, 0.5)
+		juice.play_sfx("crash")
+		juice.spawn_popup(pos, "EMERGENCY BRAKE JOLT!", Color("#FF3B30"))
 	)
 	env_builder.dossier_collected.connect(func(spy: Node3D, lore_id: String, lore_title: String, pos: Vector3) -> void:
 		var pid: int = int(spy.get("player_id")) if spy.get("player_id") != null else 1
@@ -487,6 +510,8 @@ func load_stage(stage_id: int, play_intro: bool = false) -> void:
 			Callable(),
 			GameSession.selected_stage
 		)
+	elif story_comm != null:
+		story_comm.close_sequence()
 
 func _on_match_ended(headline: String, sc: Dictionary, awards: String) -> void:
 	juice.play_sfx("victory")
@@ -569,7 +594,43 @@ func _reset_heist_round() -> void:
 		if prop.has_method("reset_prop"):
 			prop.call("reset_prop")
 
+func advance_to_next_chapter() -> bool:
+	if GameSession.next_campaign_stage():
+		load_stage(GameSession.selected_stage, true)
+		return true
+	return false
+
+func _update_spy_objective_arrow(spy: SpyController) -> void:
+	if spy == null or spy.visual_builder == null:
+		return
+	if spy.is_ready_for_extraction():
+		spy.visual_builder.point_objective_arrow(Vector3(-5.8, 2.82, -6.4), Color("#2BFF88"))
+		return
+	if not spy.carrying_master_case and master_case != null and master_case.visible:
+		spy.visual_builder.point_objective_arrow(master_case.global_position, Color("#FF9F1C"))
+		return
+	var best_pos: Vector3 = Vector3.ZERO
+	var best_d: float = 99999.0
+	for s: Node in get_tree().get_nodes_in_group("searchable_safes"):
+		var sn: Node3D = s as Node3D
+		if sn != null and bool(sn.get("has_intel")):
+			var d: float = spy.global_position.distance_squared_to(sn.global_position)
+			if d < best_d:
+				best_d = d
+				best_pos = sn.global_position
+	if best_d < 99999.0:
+		spy.visual_builder.point_objective_arrow(best_pos, Color("#FFD080"))
+	else:
+		spy.visual_builder.point_objective_arrow(Vector3(-5.8, 2.82, -6.4), Color("#2BFF88"))
+
+func _exit_tree() -> void:
+	LowPolyMeshKit.clear_caches()
+
 func _process(_delta: float) -> void:
+	if match_manager != null and match_manager.state == MatchManager.MatchState.VICTORY and GameSession.story_campaign_active:
+		if Input.is_action_just_pressed("ui_accept"):
+			advance_to_next_chapter()
+			return
 	if InputMap.has_action("toggle_music") and Input.is_action_just_pressed("toggle_music"):
 		var on: bool = juice.toggle_music()
 		p1_hud.show_trap_alert("MUSIC: ON" if on else "MUSIC: OFF")
@@ -577,6 +638,8 @@ func _process(_delta: float) -> void:
 		var next_s: int = (GameSession.selected_stage + 1) % StoryCampaignData.CHAPTERS.size()
 		load_stage(next_s, false)
 		p1_hud.show_trap_alert("STAGE: %s" % String(_active_chapter["title"]))
+	_update_spy_objective_arrow(cyan_spy)
+	_update_spy_objective_arrow(magenta_spy)
 	p1_hud.sync_live_spy_state(cyan_spy)
 	p2_hud.sync_live_spy_state(magenta_spy)
 

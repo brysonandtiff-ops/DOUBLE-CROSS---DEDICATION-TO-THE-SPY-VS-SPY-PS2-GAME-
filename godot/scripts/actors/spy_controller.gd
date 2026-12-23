@@ -17,6 +17,7 @@ var bounce_suit_timer: float = 0.0
 var dash_timer: float = 0.0
 var dash_invuln_timer: float = 0.0
 var dash_cooldown: float = 0.0
+var speed_boost_timer: float = 0.0
 var _dash_dir: Vector3 = Vector3.FORWARD
 
 var ai_controlled: bool = false
@@ -111,6 +112,7 @@ func reset_spy(spawn_pos: Vector3) -> void:
 	dash_timer = 0.0
 	dash_invuln_timer = 0.0
 	dash_cooldown = 0.0
+	speed_boost_timer = 0.0
 	is_sneaking_input = false
 	touch_move_override = Vector2.ZERO
 	touch_sneak_override = false
@@ -122,6 +124,15 @@ func reset_spy(spawn_pos: Vector3) -> void:
 	if visual_builder != null:
 		visual_builder.set_cloak_visual(disguise_system.is_radar_cloaked())
 	emit_signal("health_changed", player_id, health)
+
+func heal_spy(amount: float, boost_sec: float = 0.0) -> void:
+	health = clampf(health + amount, 0.0, 100.0)
+	if boost_sec > 0.0:
+		speed_boost_timer = maxf(speed_boost_timer, boost_sec)
+	emit_signal("health_changed", player_id, health)
+
+func get_dash_cooldown_ratio() -> float:
+	return clampf(dash_cooldown / 1.6, 0.0, 1.0)
 
 func trigger_jump_action() -> void:
 	_jump_buffer = 0.14
@@ -165,6 +176,8 @@ func _physics_process(delta: float) -> void:
 		dash_invuln_timer = maxf(0.0, dash_invuln_timer - delta)
 	if dash_cooldown > 0.0:
 		dash_cooldown = maxf(0.0, dash_cooldown - delta)
+	if speed_boost_timer > 0.0:
+		speed_boost_timer = maxf(0.0, speed_boost_timer - delta)
 
 	if hidden_in_wardrobe:
 		velocity = Vector3.ZERO
@@ -245,7 +258,8 @@ func _physics_process(delta: float) -> void:
 
 	is_sneaking_input = sneaking
 
-	var speed: float = sneak_speed if sneaking else walk_speed
+	var boost_mult: float = 1.35 if speed_boost_timer > 0.0 else 1.0
+	var speed: float = (sneak_speed if sneaking else walk_speed) * boost_mult
 	var dir: Vector3 = Vector3(input_vec.x, 0.0, input_vec.y).normalized()
 	if dir != Vector3.ZERO:
 		velocity.x = move_toward(velocity.x, dir.x * speed, 34.0 * delta)

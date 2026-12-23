@@ -127,6 +127,8 @@ func sync_live_spy_state(spy: SpyController) -> void:
 	gadget_dock.stealth_hidden = cloaked
 	gadget_dock.gadget_id = spy.gadget_system.get_equipped_id()
 	gadget_dock.cooldown_ratio = spy.gadget_system.get_cooldown_ratio()
+	gadget_dock.dash_cooldown_ratio = spy.get_dash_cooldown_ratio()
+	gadget_dock.speed_boost_active = (spy.speed_boost_timer > 0.0)
 	gadget_dock.shield_active = spy.gadget_system.shield_active
 
 	var prompt_txt: String = spy.get_nearby_prompt()

@@ -3,7 +3,7 @@
 config_version=5
 
 [application]
-config/name="DOUBLE CROSS — V14: 5-Chapter Story & All Visual Playgrounds"
+config/name="DOUBLE CROSS — V15: Grand Spycraft Edition (5 Playgrounds + Story + Visual Proof)"
 run/main_scene="res://scenes/main/hotel_slice_main.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
 

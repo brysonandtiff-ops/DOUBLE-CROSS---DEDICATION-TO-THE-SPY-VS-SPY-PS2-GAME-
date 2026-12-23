@@ -7,6 +7,10 @@ class_name LowPolyMeshKit
 static var _shader_cache: Dictionary = {}
 static var _tex_cache: Dictionary = {}
 
+static func clear_caches() -> void:
+	_shader_cache.clear()
+	_tex_cache.clear()
+
 static func make_shader_material(shader_path: String, params: Dictionary = {}) -> ShaderMaterial:
 	var sh: Shader = _shader_cache.get(shader_path, null) as Shader
 	if sh == null:

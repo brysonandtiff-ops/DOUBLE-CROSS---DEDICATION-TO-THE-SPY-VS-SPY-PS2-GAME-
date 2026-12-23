@@ -1,9 +1,10 @@
 extends SceneTree
-## Automated headless verification suite for DOUBLE CROSS V14
-## (All 5 Visual Areas, Gameplay, Dash, Trap-Reclaim, Story Campaign & 5/5 HORIZON Shaders).
+## Automated OpenGL3 / Headless Verification Suite for DOUBLE CROSS V15
+## Writes structured JSON evidence to user://v15_verification_report.json (or --report-out=<path>).
 
 var _passed: int = 0
 var _failed: int = 0
+var _results: Array[Dictionary] = []
 
 func _assert_ok(label: String, condition: bool, detail: String = "") -> void:
 	if condition:
@@ -12,11 +13,16 @@ func _assert_ok(label: String, condition: bool, detail: String = "") -> void:
 	else:
 		_failed += 1
 		print("[FAIL] ", label, (" :: " + detail) if detail != "" else "")
+	_results.append({
+		"name": label,
+		"status": "PASS" if condition else "FAIL",
+		"detail": detail,
+	})
 
 func _collect_active_shader_paths(node: Node, out_set: Dictionary) -> void:
 	if node is MeshInstance3D:
 		var mi: MeshInstance3D = node as MeshInstance3D
-		if mi.mesh != null:
+		if mi.mesh != null and (mi.mesh is ArrayMesh or mi.mesh is PrimitiveMesh) and mi.mesh.get_rid().is_valid():
 			for si: int in range(mi.mesh.get_surface_count()):
 				var mat: Material = mi.get_active_material(si)
 				if mat is ShaderMaterial:
@@ -30,7 +36,7 @@ func _init() -> void:
 	call_deferred("_run_all")
 
 func _run_all() -> void:
-	print("=== DOUBLE CROSS V14 VERIFICATION START ===")
+	print("=== DOUBLE CROSS V15 VERIFICATION START ===")
 
 	var packed: PackedScene = load("res://scenes/main/hotel_slice_main.tscn") as PackedScene
 	_assert_ok("Load hotel_slice_main.tscn", packed != null)
@@ -83,7 +89,7 @@ func _run_all() -> void:
 	_assert_ok("StoryCampaignData 5 chapters + save/lore round-trip",
 		chapters_ok and int(c_cleared.get("2", {}).get("stars", 0)) == 3 and c_lore.has("lore_express_ticket"))
 
-	# 3. All 5 Playable Visual Areas load cleanly with 0 PrimitiveMesh & ALL 5/5 canonical HORIZON shaders live!
+	# 3. All 5 Playable Visual Areas: 0 PrimitiveMesh, 5/5 HORIZON shaders, Marquee, Medallion, Espresso Bar & unique set-pieces
 	var required_shaders: Array[String] = [
 		"res://shaders/horizon_pbr_standard.gdshader",
 		"res://shaders/horizon_orm_advanced.gdshader",
@@ -91,8 +97,17 @@ func _run_all() -> void:
 		"res://shaders/horizon_scanner_pulse.gdshader",
 		"res://shaders/horizon_volumetric_lantern.gdshader",
 	]
+	var stage_setpieces: Array[String] = [
+		"GrandNeonPiano",
+		"CryoVentPad",
+		"EmergencyBrakeLever",
+		"CarnivalBumper",
+		"OrbitalLaserSweep",
+	]
 	var all_stages_clean: bool = true
-	var shader_fail_detail: String = ""
+	var setpieces_ok: bool = true
+	var stage_fail_detail: String = ""
+	var stage_metrics_list: Array[Dictionary] = []
 	for sid: int in range(5):
 		scene.call("load_stage", sid, false)
 		await process_frame
@@ -101,15 +116,29 @@ func _run_all() -> void:
 		var p_cnt: int = int(rep_s.get("primitive_meshes", -1))
 		var active_sh: Dictionary = {}
 		_collect_active_shader_paths(scene, active_sh)
+		stage_metrics_list.append({
+			"stage_id": sid,
+			"array_meshes": int(rep_s.get("array_or_glb_meshes", 0)),
+			"primitive_meshes": p_cnt,
+			"shader_materials": int(rep_s.get("custom_shaders", 0)),
+			"active_horizon_shaders": active_sh.size(),
+		})
 		for rsh: String in required_shaders:
 			if not active_sh.has(rsh):
 				all_stages_clean = false
-				shader_fail_detail = "stage=%d missing %s" % [sid, rsh]
+				stage_fail_detail = "stage=%d missing %s" % [sid, rsh]
 		if p_cnt != 0:
 			all_stages_clean = false
-			shader_fail_detail = "stage=%d prim_meshes=%d" % [sid, p_cnt]
-	_assert_ok("All 5 visual stages load with 0 PrimitiveMesh & 5/5 live HORIZON shaders",
-		all_stages_clean, shader_fail_detail)
+			stage_fail_detail = "stage=%d prim_meshes=%d" % [sid, p_cnt]
+		if env_b.find_child("StageMarqueeSign", true, false) == null \
+				or env_b.find_child("AtriumMedallion", true, false) == null \
+				or env_b.find_child("SpyEspressoBar", true, false) == null \
+				or env_b.find_child(stage_setpieces[sid], true, false) == null:
+			setpieces_ok = false
+			stage_fail_detail = "stage=%d missing marquee/medallion/espresso/%s" % [sid, stage_setpieces[sid]]
+
+	_assert_ok("All 5 visual stages load with 0 PrimitiveMesh & 5/5 live HORIZON shaders", all_stages_clean, stage_fail_detail)
+	_assert_ok("All 5 stages include Marquee, Medallion, Espresso Bar & unique set-piece", setpieces_ok, stage_fail_detail)
 
 	# 4. Chapter 5 Overlord Boss scaling (320 HP) & Phase 2/Defeat
 	var phase2_fired: Array[bool] = [false]
@@ -125,35 +154,56 @@ func _run_all() -> void:
 	boss.take_overload_hit(170.0)
 	boss.take_overload_hit(160.0)
 	_assert_ok("Chapter 5 Boss 320 HP, Phase 2 overdrive & defeat",
-		ch5_hp_ok and phase2_fired[0] and defeated_fired[0] and not boss.active_boss,
-		"max_hp=%.1f p2=%s def=%s" % [boss.max_hp, str(phase2_fired[0]), str(defeated_fired[0])])
+		ch5_hp_ok and phase2_fired[0] and defeated_fired[0] and not boss.active_boss)
 
-	# 5. Secret Dossier pickup unlocks lore & awards +250 score
+	# 5. Story Campaign advance_to_next_chapter() CH 01 -> CH 02
 	scene.call("load_stage", 0, false)
 	await process_frame
+	var gs: Node = root.get_node_or_null("/root/GameSession")
+	if gs != null:
+		gs.set("story_campaign_active", true)
+	var adv_ok: bool = bool(scene.call("advance_to_next_chapter"))
+	var next_stage: int = int(gs.get("selected_stage")) if gs != null else -1
+	_assert_ok("Story Campaign advance_to_next_chapter() CH 01 -> CH 02",
+		gs != null and adv_ok and next_stage == 1)
+	if gs != null:
+		gs.set("story_campaign_active", false)
+
+	# 6. Spy Espresso heal + speed boost & 3D Objective Waypoint Arrow
+	scene.call("load_stage", 0, false)
+	await process_frame
+	cyan.reset_spy(Vector3(-4.8, 0.1, 5.8))
+	cyan.health = 50.0
+	cyan.heal_spy(35.0, 4.5)
+	cyan.visual_builder.point_objective_arrow(Vector3(0.0, 0.1, 6.2), Color("#FF9F1C"))
+	_assert_ok("Spy Espresso heal +35 HP & speed boost timer",
+		is_equal_approx(cyan.health, 85.0) and cyan.speed_boost_timer > 4.0)
+	_assert_ok("3D Objective Waypoint Arrow exists & aims at target",
+		cyan.visual_builder.objective_arrow != null and cyan.visual_builder.objective_arrow.visible)
+
+	# 7. Secret Dossier pickup unlocks lore & awards +250 score
 	match_mgr.start_match(MatchManager.MatchMode.VERSUS_SPLIT_SCREEN)
 	var dossier: SecretDossierPickup = env_b.find_child("SecretDossierPickup", true, false) as SecretDossierPickup
 	var d_ok: bool = dossier != null and dossier.collect(cyan)
 	_assert_ok("SecretDossierPickup collects & awards +250 PTS",
-		d_ok and int(match_mgr.scores[1]) == 250,
-		"d_ok=%s score=%d" % [str(d_ok), int(match_mgr.scores[1])])
+		d_ok and int(match_mgr.scores[1]) == 250)
 
-	# 6. MatchManager combo streak bonus math
+	# 8. MatchManager combo streak bonus math
 	match_mgr.start_match(MatchManager.MatchMode.VERSUS_SPLIT_SCREEN)
-	match_mgr.add_score(1, 100) # x1 -> 100
-	match_mgr.add_score(1, 100) # x2 -> 225
-	match_mgr.add_score(1, 100) # x3 -> 375
+	match_mgr.add_score(1, 100)
+	match_mgr.add_score(1, 100)
+	match_mgr.add_score(1, 100)
 	_assert_ok("MatchManager combo streak x1->x2->x3 bonus math",
 		int(match_mgr.combo_streaks[1]) == 3 and int(match_mgr.scores[1]) == 375)
 
-	# 7. Spy Dash / Dive-Roll invulnerability frames
+	# 9. Spy Dash / Dive-Roll invulnerability frames
 	cyan.reset_spy(Vector3(-4.0, 0.1, 4.0))
 	var dashed: bool = cyan.trigger_dash_action(Vector3(1.0, 0.0, 0.0))
-	cyan.apply_trap_stun(1.2, Vector3.UP * 8.0, 25.0) # blocked by dash i-frames!
+	cyan.apply_trap_stun(1.2, Vector3.UP * 8.0, 25.0)
 	_assert_ok("Spy Dash sets i-frames & blocks trap damage",
 		dashed and cyan.dash_invuln_timer > 0.0 and is_equal_approx(cyan.health, 100.0))
 
-	# 8. Sneak-Reclaim floor trap counterplay
+	# 10. Sneak-Reclaim floor trap counterplay
 	var reclaimed_flag: Array[bool] = [false]
 	if banana_trap != null:
 		banana_trap.armed = true
@@ -164,7 +214,7 @@ func _run_all() -> void:
 	else:
 		_assert_ok("TrapBase Sneak-Reclaim disarms & emits signal", false, "missing HoloBanana")
 
-	# 9. Stationary Sneak-Defuse vs non-sneak booby trap
+	# 11. Stationary Sneak-Defuse vs non-sneak booby trap
 	safe.reset_safe()
 	cyan.reset_spy(Vector3(-8.5, 0.1, -0.8))
 	safe.rig_booby_trap(2)
@@ -178,10 +228,9 @@ func _run_all() -> void:
 	cyan.is_sneaking_input = false
 	cyan.state = SpyController.State.IDLE
 	safe.interact(cyan)
-	_assert_ok("Stationary Sneak-Defuse & non-sneak booby damage",
-		defuse_ok and cyan.health < 100.0)
+	_assert_ok("Stationary Sneak-Defuse & non-sneak booby damage", defuse_ok and cyan.health < 100.0)
 
-	# 10. All 6 gadgets + Disguises (incl. Tiny Tux, Bellhop, Lamp) + 3D brows/chevron
+	# 12. All 6 gadgets + Disguises + brows/chevron + ACES/Bloom/Fog
 	var all_gadgets_ok: bool = true
 	var rc_spawned: bool = false
 	for gid: int in range(6):
@@ -197,6 +246,13 @@ func _run_all() -> void:
 	_assert_ok("All 6 gadgets + RC Decoy Bot + brows/chevron",
 		all_gadgets_ok and rc_spawned and cyan.visual_builder.left_brow != null and cyan.visual_builder.marker_chevron != null)
 
+	var wenv: WorldEnvironment = scene.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	_assert_ok("Post-FX ACES tonemap, glow bloom & fog enabled",
+		wenv != null and wenv.environment != null
+		and wenv.environment.tonemap_mode == Environment.TONE_MAPPER_ACES
+		and wenv.environment.glow_enabled
+		and wenv.environment.fog_enabled)
+
 	cyan.disguise_system.set_disguise(DisguiseSystem.DisguiseKind.TINY_TUX)
 	var tux_ok: bool = cyan.visual_builder.tiny_tux_node.visible
 	cyan.disguise_system.set_disguise(DisguiseSystem.DisguiseKind.OVERLOADED_BELLHOP)
@@ -205,7 +261,7 @@ func _run_all() -> void:
 	var lamp_ok: bool = cyan.visual_builder.lamp_disguise_node.visible
 	_assert_ok("DisguiseSystem toggles Tiny Tux, Bellhop, Lamp", tux_ok and bell_ok and lamp_ok)
 
-	# 11. Save/Restore round-trip + Together Matrix remapping incl. dash
+	# 13. Save/Restore + Together Matrix remapping
 	cyan.reset_spy(Vector3(-4.8, 0.1, 5.8))
 	magenta.reset_spy(Vector3(4.8, 0.1, 5.8))
 	match_mgr.start_match(MatchManager.MatchMode.LOCAL_COOP)
@@ -228,7 +284,7 @@ func _run_all() -> void:
 	var d_after: int = together.get_action_joypad_device("p1_dash")
 	_assert_ok("HorizonTogetherMatrix remaps p1_dash on Pair A & swap", d_before == 2 and d_after == 5)
 
-	# 12. HorizonInspector 9/9 audit
+	# 14. HorizonInspector 9/9 audit
 	var report: Dictionary = inspector.run_automated_slice_verification()
 	var sm: Dictionary = report.get("scene_metrics", {})
 	var passed_9: int = int(report.get("playable_slice_passed", 0))
@@ -242,5 +298,26 @@ func _run_all() -> void:
 	_assert_ok("HorizonInspector 9/9 slice pass", passed_9 == 9)
 	_assert_ok("Zero PrimitiveMesh nodes remain", int(sm.get("primitive_meshes", -1)) == 0)
 
-	print("=== V14 VERIFICATION SUMMARY: %d PASSED, %d FAILED ===" % [_passed, _failed])
+	# Write structured JSON proof report
+	var out_path: String = "user://v15_verification_report.json"
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--report-out="):
+			out_path = a.substr("--report-out=".length())
+	var payload: Dictionary = {
+		"schema": "double_cross.v15_verification_report",
+		"godot_version": Engine.get_version_info().get("string", "4.3"),
+		"video_adapter": RenderingServer.get_video_adapter_name(),
+		"passed": _passed,
+		"failed": _failed,
+		"stage_metrics": stage_metrics_list,
+		"horizon_slice_metrics": sm,
+		"tests": _results,
+	}
+	var f: FileAccess = FileAccess.open(out_path, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(payload, "\t") + "\n")
+		f.close()
+		print("[REPORT SAVED] ", out_path)
+
+	print("=== V15 VERIFICATION SUMMARY: %d PASSED, %d FAILED ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

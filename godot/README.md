@@ -1,14 +1,14 @@
-# DOUBLE CROSS — V14: 5-Chapter Story & All Visual Playgrounds
+# DOUBLE CROSS — V15: Grand Spycraft Edition
 
-> **Prototype Status:** Full **5-Chapter Story Campaign (*Operation: Prism Heist*)** with 5 distinct playable visual playgrounds, all 5/5 canonical HORIZON shaders bound in-scene, Spy Dash, Sneak-Reclaim, adaptive spy-jazz music, and a persistent Dossier Codex. Final `.glb` art remains unlocked pending joint creator approval.
+> **Prototype Status:** Full **5-Chapter Story Campaign (*Operation: Prism Heist*)** with ACES tonemapping, neon bloom, atmospheric depth fog, 5 distinct visual playgrounds with unique interactive set-pieces, Spy Espresso Bar, orbiting 3D objective waypoint arrows, Spy Dash, Sneak-Reclaim, adaptive spy-jazz music, Dossier Codex, and real OpenGL3 visual & telemetry proof in [`docs/proof/`](../docs/proof/).
 
-## Key Upgrades in V14
-- **All 5 Distinct Playable Visual Areas** (switch anytime with `]` or from the Main Menu):
-  1. **CH 01: Hotel Havoc** — Art Deco fluted pillars, neon skyline backdrop, swaying palms, brass chandelier & **Neon Escape Chopper**.
-  2. **CH 02: Clockwork Underlab** — Hazard-striped lab, glowing Cryo-Vats, spinning Reactor Core, periodic Tesla Overload rings & **Escape Drill-Pod**.
-  3. **CH 03: Neon Orient Express** — Mahogany/brass train arches, 12 scrolling parallax night spires & **Rooftop Aero-Hook**.
-  4. **CH 04: Funhouse Mirage** — Rotating neon Ferris Wheel backdrop, interactive bounce **Carnival Bumpers** & **Spy Hot-Air Balloon**.
-  5. **CH 05: Aegis Sky-Vault HQ** — Obsidian/gold cyber grid, rotating Holographic Spy Globe, monolith vaults & **Delta-Wing Stealth Extraction Jet**.
-- **All 5/5 Canonical HORIZON Shaders Live In-Scene:** Procedural stylized checkerboard/stripe PBR (`horizon_pbr_standard`) & ORM (`horizon_orm_advanced`) textures join `horizon_foliage_wind`, `horizon_scanner_pulse`, and `horizon_volumetric_lantern` — with `0` `PrimitiveMesh` nodes across all 5 stages.
-- **Story Campaign, Radio Banter & Dossier Codex:** `StoryCampaignData` + `StoryCommUI` add chapter intro/outro briefings, live mid-match spy radio banter (Q-Byte, Cyan, Magenta, Clockwork), collectible **Secret Lore Dossiers** (`+250 PTS`), cast bios, and persistent chapter star ratings (`user://double_cross_campaign.json`).
-- **Gameplay, Characters & Audio:** Expressive 3D **eyebrows** & floating overhead P1/P2 chevrons, **Spy Dash / Dive-Roll** (`X` / `;` / Touch `DSH`) with invulnerability frames & afterimage ghosts, **Sneak-Reclaim** (`Shift + F/.`) on floor traps (`+75 PTS`), 2nd patrol **Mezzanine Hover-Drone** on Ch 2–5, **Golden Overlord Crown** for General Clockwork Mk.II, and toggleable (`[N]`) adaptive spy-jazz walking bassline music!
+## Key Upgrades in V15
+- **Post-FX Polish & Visual Craft:** Enabled **ACES tonemapping**, tasteful **neon bloom glow**, and stage-matched **atmospheric depth fog**; added 3D overhead **Venue Marquee Signs** and rotating **Atrium Medallions** on every chapter.
+- **5 Playable Visual Playgrounds & Stage-Unique Set-Pieces** (switch anytime with `]`):
+  1. **CH 01 — Hotel Havoc:** Fluted Art Deco pillars, neon skyline, swaying palms, **Grand Neon Piano lure**, brass chandelier & **Neon Escape Chopper**.
+  2. **CH 02 — Clockwork Underlab:** Hazard-striped lab, Cryo-Vats, Reactor Core, Tesla warning rings, **Cryo-Vent Launch Pad** & **Escape Drill-Pod**.
+  3. **CH 03 — Neon Orient Express:** Rail-car arches, 12 scrolling parallax night spires, **Emergency Brake Lever jolt** & **Rooftop Aero-Hook**.
+  4. **CH 04 — Funhouse Mirage:** Rotating neon Ferris Wheel, rotating central **Neon Carousel Ring**, zero-damage **Carnival Bumpers (+25 Style)** & **Spy Hot-Air Balloon**.
+  5. **CH 05 — Aegis Sky-Vault HQ:** Obsidian/gold cyber grid, rotating Holographic Spy Globe, **Orbital Floor Laser Sweep**, **Golden Overlord Mk.II (320 HP)** & **Delta-Wing Stealth Extraction Jet**.
+- **Spy Espresso Bar, Waypoint Arrows & HUD:** Heal **`+35 HP`** & trigger **`4.5s +35%` speed boost** at the Espresso Bar; orbiting 3D **Objective Waypoint Arrows** point to the next Safe, Briefcase, or Extraction Pad; live **`[X/;] DASH`** & **`⚡ BOOST`** HUD pills + radar **Dossier**/**Espresso** markers; `[Enter]` advances straight to the next Story Campaign chapter on Victory.
+- **Real Proof Included:** See [`docs/proof/V15_PROOF_REPORT.md`](../docs/proof/V15_PROOF_REPORT.md) and [`docs/proof/v15_visual_proof_sheet.png`](../docs/proof/v15_visual_proof_sheet.png).

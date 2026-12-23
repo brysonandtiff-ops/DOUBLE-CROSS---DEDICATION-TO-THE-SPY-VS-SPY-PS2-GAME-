@@ -1,0 +1,155 @@
+{
+	"display_server": "X11",
+	"elapsed_sec": 11.55,
+	"game_name": "DOUBLE CROSS — V15: Grand Spycraft Edition",
+	"gates": {
+		"fold_mobile_proof": "NOT RUN",
+		"hardware_gpu_proof": "NOT RUN (software/headless renderer)",
+		"orphan_node_hygiene": "PASS",
+		"walkthrough_execution": "PASS",
+		"xbox_console_proof": "NOT RUN"
+	},
+	"godot_version": "4.3-stable (official)",
+	"hardware_gpu_verified": false,
+	"is_software_renderer": true,
+	"movie_maker_active": false,
+	"os": "Linux",
+	"screenshots": [
+		{
+			"name": "01_vertical_split_vector_hud",
+			"path": "/tmp/sire_v15_out/frames/01_vertical_split_vector_hud.png"
+		},
+		{
+			"name": "02_radial_gadget_wheel_and_disguise",
+			"path": "/tmp/sire_v15_out/frames/02_radial_gadget_wheel_and_disguise.png"
+		},
+		{
+			"name": "03_horizontal_split_and_gadget",
+			"path": "/tmp/sire_v15_out/frames/03_horizontal_split_and_gadget.png"
+		},
+		{
+			"name": "04_general_clockwork_boss_lockdown",
+			"path": "/tmp/sire_v15_out/frames/04_general_clockwork_boss_lockdown.png"
+		}
+	],
+	"sire_schema": "SIRE_WALKTHROUGH_RECEIPT_V1",
+	"steps": [
+		{
+			"index": 0,
+			"label": "Boot 2P Vertical Split-Screen HUD",
+			"note": "Waited 0.90s",
+			"status": "PASS",
+			"type": "wait"
+		},
+		{
+			"index": 1,
+			"label": "screenshot",
+			"note": "Saved 01_vertical_split_vector_hud.png",
+			"status": "PASS",
+			"type": "screenshot"
+		},
+		{
+			"index": 2,
+			"label": "Cyan Agent Lobby Advance",
+			"note": "Holding action 'p1_up'",
+			"status": "PASS",
+			"type": "hold_action"
+		},
+		{
+			"index": 3,
+			"label": "Spy Dash Afterimage",
+			"note": "Tapped 'p1_dash'",
+			"status": "PASS",
+			"type": "tap_action"
+		},
+		{
+			"index": 4,
+			"label": "Cycle Spy Disguise",
+			"note": "Tapped 'p1_cycle_disguise'",
+			"status": "PASS",
+			"type": "tap_action"
+		},
+		{
+			"index": 5,
+			"label": "Flash Radial Gadget Wheel",
+			"note": "Tapped 'p1_cycle_gadget'",
+			"status": "PASS",
+			"type": "tap_action"
+		},
+		{
+			"index": 6,
+			"label": "screenshot",
+			"note": "Saved 02_radial_gadget_wheel_and_disguise.png",
+			"status": "PASS",
+			"type": "screenshot"
+		},
+		{
+			"index": 7,
+			"label": "Deploy Active Spy Gadget",
+			"note": "Tapped 'p1_gadget'",
+			"status": "PASS",
+			"type": "tap_action"
+		},
+		{
+			"index": 8,
+			"label": "Switch to Horizontal Split-Screen",
+			"note": "Tapped 'toggle_split_mode'",
+			"status": "PASS",
+			"type": "tap_action"
+		},
+		{
+			"index": 9,
+			"label": "screenshot",
+			"note": "Saved 03_horizontal_split_and_gadget.png",
+			"status": "PASS",
+			"type": "screenshot"
+		},
+		{
+			"index": 10,
+			"label": "Move to Microfilm Safe",
+			"note": "Moved player to (-8.5, 0.2, -0.8)",
+			"status": "PASS",
+			"type": "teleport_player"
+		},
+		{
+			"index": 11,
+			"label": "Loot Safe & Trigger Heist Combo Streak",
+			"note": "Tapped 'p1_interact'",
+			"status": "PASS",
+			"type": "tap_action"
+		},
+		{
+			"index": 12,
+			"label": "Trigger General Clockwork Lockdown Climax",
+			"note": "Tapped 'trigger_boss_lockdown'",
+			"status": "PASS",
+			"type": "tap_action"
+		},
+		{
+			"index": 13,
+			"label": "screenshot",
+			"note": "Saved 04_general_clockwork_boss_lockdown.png",
+			"status": "PASS",
+			"type": "screenshot"
+		},
+		{
+			"index": 14,
+			"label": "Run 9-Step One Playable Slice Verification",
+			"note": "HorizonInspector.run_automated_slice_verification() -> { \"schema\": \"sire.horizon.runtime_inspector_report.v1\", \"standard\": \"SIRE-STD-V1\", \"project_name\": \"DOUBLE CROSS — V15: Grand Spycraft Edition (5 Playgrounds + Story + Visual Proof)\", \"godot_version\": \"4.3-stable (official)\", \"timestamp_unix\": 1798037695.02075, \"active_tier\": \"FOLD_SAFE\", \"fps_observed\": 6, \"frame_ms_observed\": 166.67, \"draw_calls\": 2071, \"primitives_in_frame\": 40032, \"video_mem_mb\": 33.47, \"scene_metrics\": { \"total_nodes\": 601, \"mesh_instances\": 259, \"array_or_glb_meshes\": 259, \"primitive_meshes\": 0, \"collision_shapes\": 68, \"custom_shaders\": 61, \"canonical_shaders_on_disk\": 5 }, \"together_mode_detected\": true, \"connected_joypads\": 0, \"playable_slice_passed\": 9, \"playable_slice_total\": 9, \"playable_slice_steps\": { \"START_GAME\": true, \"ENTER_LEVEL\": true, \"MOVE\": true, \"INTERACT\": true, \"USE_PRIMARY_MECHANIC\": true, \"COMPLETE_OBJECTIVE\": true, \"SAVE\": true, \"RESTART\": true, \"RESTORE_PROGRESS\": true }, \"hardware_fold_gate\": \"NOT_RUN_UNLESS_ON_PHYSICAL_FOLD\", \"stage_12_gold\": \"HOLD\" }",
+			"status": "PASS",
+			"type": "call_autoload"
+		}
+	],
+	"telemetry": {
+		"max_draw_calls": 2080,
+		"max_primitives": 40446,
+		"median_fps": 5,
+		"min_fps": 1,
+		"orphan_nodes": 0,
+		"p1_low_fps": 1,
+		"peak_static_mem_mib": 47.5,
+		"peak_vram_mib": 33.5,
+		"samples": 27
+	},
+	"video_adapter": "llvmpipe (LLVM 20.1.2, 256 bits)"
+}

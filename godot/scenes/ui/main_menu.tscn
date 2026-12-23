@@ -70,7 +70,7 @@ text = "DOUBLE CROSS"
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.184314, 0.65098, 1)
 horizontal_alignment = 1
-text = "OPERATION: PRISM HEIST — V14 (5 VISUAL PLAYGROUNDS + STORY CAMPAIGN)"
+text = "OPERATION: PRISM HEIST — V15 (GRAND SPYCRAFT EDITION + 5 PLAYGROUNDS)"
 
 [node name="MatchRow" type="HBoxContainer" parent="Center/MainCard/Pad/VBox"]
 layout_mode = 2

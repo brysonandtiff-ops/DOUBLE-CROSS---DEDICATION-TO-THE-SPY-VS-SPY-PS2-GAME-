@@ -35,6 +35,14 @@ background_color = Color(0.06, 0.08, 0.13, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.1, 0.13, 0.2, 1)
 ambient_light_energy = 0.48
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.14
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_light_color = Color(0.09, 0.12, 0.2, 1)
+fog_density = 0.011
 
 [sub_resource type="StandardMaterial3D" id="Mat_NavyFloor"]
 albedo_color = Color(0.102, 0.133, 0.2, 1)
@@ -653,7 +661,7 @@ theme_override_constants/margin_bottom = 16
 
 [node name="HelpText" type="Label" parent="MatchOverlayUI/HelpDrawer/Pad"]
 layout_mode = 2
-text = "DOUBLE CROSS V14 — CONTROLS & STORY GUIDE  (Press [H] to Close)
+text = "DOUBLE CROSS V15 — CONTROLS & STORY GUIDE  (Press [H] to Close)
 
 • P1 CYAN:  Move [WASD]  Jump [Space]  Dash [X]  Sneak [Shift]  Use/Hide [F]  Rig [T]  Gadget [E]  Wheel [C]  Outfit [Q]
 • P2 MAGENTA:  Move [Arrows]  Jump [Enter]  Dash [;]  Sneak [Ctrl]  Use/Hide [.]  Rig [B]  Gadget [/]  Wheel [M]  Outfit [,]

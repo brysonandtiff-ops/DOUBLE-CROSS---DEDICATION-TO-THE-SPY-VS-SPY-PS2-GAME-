@@ -27,7 +27,9 @@ var face_mesh: MeshInstance3D
 var left_brow: MeshInstance3D
 var right_brow: MeshInstance3D
 var marker_chevron: MeshInstance3D
+var objective_arrow: Node3D
 
+var _obj_arrow_mat: StandardMaterial3D
 var _coat_mat: ShaderMaterial
 var _cloak_target: float = 0.0
 var _cloak_current: float = 0.0
@@ -38,6 +40,22 @@ func set_cloak_visual(cloaked: bool) -> void:
 
 func trigger_hit_flash() -> void:
 	_hit_flash = 1.0
+
+func point_objective_arrow(target_world_pos: Vector3, col: Color) -> void:
+	if objective_arrow == null:
+		return
+	var diff: Vector3 = target_world_pos - global_position
+	diff.y = 0.0
+	if diff.length_squared() < 2.25:
+		objective_arrow.visible = false
+		return
+	var dir: Vector3 = diff.normalized()
+	objective_arrow.visible = true
+	objective_arrow.global_position = global_position + Vector3(0.0, 2.05, 0.0) + dir * 1.15
+	objective_arrow.look_at(objective_arrow.global_position + dir, Vector3.UP)
+	if _obj_arrow_mat != null:
+		_obj_arrow_mat.albedo_color = col
+		_obj_arrow_mat.emission = col
 
 func spawn_dash_ghost(world_parent: Node) -> void:
 	if world_parent == null:
@@ -229,6 +247,20 @@ func build_visuals(neon_shader: Shader) -> void:
 	marker_chevron.rotation.x = deg_to_rad(180.0)
 	marker_chevron.position = Vector3(0.0, 0.82, 0.0)
 	head_pivot.add_child(marker_chevron)
+
+	# Orbiting 3D Objective Waypoint Arrow
+	_obj_arrow_mat = StandardMaterial3D.new()
+	_obj_arrow_mat.albedo_color = Color("#FF9F1C")
+	_obj_arrow_mat.emission_enabled = true
+	_obj_arrow_mat.emission = Color("#FF9F1C")
+	_obj_arrow_mat.emission_energy_multiplier = 2.4
+	objective_arrow = Node3D.new()
+	var tip: MeshInstance3D = MeshInstance3D.new()
+	tip.mesh = LowPolyMeshKit.make_tapered_prism(0.18, 0.02, 0.44, 4, _obj_arrow_mat)
+	tip.rotation.x = deg_to_rad(-90.0)
+	objective_arrow.add_child(tip)
+	objective_arrow.visible = false
+	add_child(objective_arrow)
 
 	# Dizzy Stars
 	dizzy_stars_node = Node3D.new()

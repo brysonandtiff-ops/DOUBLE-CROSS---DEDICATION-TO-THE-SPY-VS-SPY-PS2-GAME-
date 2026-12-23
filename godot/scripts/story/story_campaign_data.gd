@@ -1,6 +1,6 @@
 extends RefCounted
 class_name StoryCampaignData
-## DOUBLE CROSS V14 — "Operation: Prism Heist" 5-Chapter Story Campaign,
+## DOUBLE CROSS V15 — "Operation: Prism Heist" 5-Chapter Story Campaign,
 ## Cast Bios, Dynamic Spy Radio Banter, and Persistent Progress Save/Load.
 
 const CAMPAIGN_SAVE_PATH: String = "user://double_cross_campaign.json"

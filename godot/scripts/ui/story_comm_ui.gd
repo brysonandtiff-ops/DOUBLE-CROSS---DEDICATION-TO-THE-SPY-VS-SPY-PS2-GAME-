@@ -161,7 +161,7 @@ func _is_automated_run() -> bool:
 	if DisplayServer.get_name() == "headless":
 		return true
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	return ("--sire-record" in args) or ("--horizon-test" in args) or ("--screenshots" in args)
+	return ("--sire-record" in args) or ("--horizon-test" in args) or ("--screenshots" in args) or ("--v15-proof-capture" in args)
 
 func show_sequence(title: String, beats: Array, on_complete: Callable = Callable(), chapter_idx: int = 0) -> void:
 	if beats.is_empty():

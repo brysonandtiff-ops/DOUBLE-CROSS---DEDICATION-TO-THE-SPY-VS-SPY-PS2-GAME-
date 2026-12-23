@@ -1,7 +1,7 @@
 {
-  "game_name": "DOUBLE CROSS — V14: 5-Chapter Story & All Visual Playgrounds",
+  "game_name": "DOUBLE CROSS — V15: Grand Spycraft Edition",
   "mode": "scenario_steps",
-  "notes": "14-step hands-free heist movie & screenshot walkthrough for DOUBLE CROSS V14.",
+  "notes": "15-step hands-free OpenGL3 heist movie & screenshot walkthrough for DOUBLE CROSS V15.",
   "steps": [
     { "type": "wait", "seconds": 0.9, "label": "Boot 2P Vertical Split-Screen HUD" },
     { "type": "screenshot", "name": "01_vertical_split_vector_hud" },

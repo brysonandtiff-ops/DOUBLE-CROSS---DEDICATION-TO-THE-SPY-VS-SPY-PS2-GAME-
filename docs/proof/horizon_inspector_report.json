@@ -1,0 +1,39 @@
+{
+	"active_tier": "FOLD_SAFE",
+	"connected_joypads": 0,
+	"draw_calls": 0,
+	"fps_observed": 1,
+	"frame_ms_observed": 1000,
+	"godot_version": "4.3-stable (official)",
+	"hardware_fold_gate": "NOT_RUN_UNLESS_ON_PHYSICAL_FOLD",
+	"playable_slice_passed": 9,
+	"playable_slice_steps": {
+		"COMPLETE_OBJECTIVE": true,
+		"ENTER_LEVEL": true,
+		"INTERACT": true,
+		"MOVE": true,
+		"RESTART": true,
+		"RESTORE_PROGRESS": true,
+		"SAVE": true,
+		"START_GAME": true,
+		"USE_PRIMARY_MECHANIC": true
+	},
+	"playable_slice_total": 9,
+	"primitives_in_frame": 0,
+	"project_name": "DOUBLE CROSS — V15: Grand Spycraft Edition (5 Playgrounds + Story + Visual Proof)",
+	"scene_metrics": {
+		"array_or_glb_meshes": 259,
+		"canonical_shaders_on_disk": 5,
+		"collision_shapes": 68,
+		"custom_shaders": 61,
+		"mesh_instances": 259,
+		"primitive_meshes": 0,
+		"total_nodes": 600
+	},
+	"schema": "sire.horizon.runtime_inspector_report.v1",
+	"stage_12_gold": "HOLD",
+	"standard": "SIRE-STD-V1",
+	"timestamp_unix": 1798037681.38161,
+	"together_mode_detected": true,
+	"video_mem_mb": 19.64
+}

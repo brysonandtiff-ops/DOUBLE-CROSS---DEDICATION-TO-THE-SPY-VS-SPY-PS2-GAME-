@@ -1,0 +1,165 @@
+{
+	"failed": 0,
+	"godot_version": "4.3-stable (official)",
+	"horizon_slice_metrics": {
+		"array_or_glb_meshes": 271,
+		"canonical_shaders_on_disk": 5,
+		"collision_shapes": 69,
+		"custom_shaders": 69,
+		"mesh_instances": 271,
+		"primitive_meshes": 0,
+		"total_nodes": 653
+	},
+	"passed": 22,
+	"schema": "double_cross.v15_verification_report",
+	"stage_metrics": [
+		{
+			"active_horizon_shaders": 6,
+			"array_meshes": 259,
+			"primitive_meshes": 0,
+			"shader_materials": 61,
+			"stage_id": 0
+		},
+		{
+			"active_horizon_shaders": 6,
+			"array_meshes": 237,
+			"primitive_meshes": 0,
+			"shader_materials": 54,
+			"stage_id": 1
+		},
+		{
+			"active_horizon_shaders": 6,
+			"array_meshes": 262,
+			"primitive_meshes": 0,
+			"shader_materials": 49,
+			"stage_id": 2
+		},
+		{
+			"active_horizon_shaders": 6,
+			"array_meshes": 233,
+			"primitive_meshes": 0,
+			"shader_materials": 49,
+			"stage_id": 3
+		},
+		{
+			"active_horizon_shaders": 6,
+			"array_meshes": 234,
+			"primitive_meshes": 0,
+			"shader_materials": 50,
+			"stage_id": 4
+		}
+	],
+	"tests": [
+		{
+			"detail": "",
+			"name": "Load hotel_slice_main.tscn",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "Load main_menu.tscn",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "MainMenu has StageBtn, CodexBtn, CodexModal & portraits",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "StoryCampaignData 5 chapters + save/lore round-trip",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "All 5 visual stages load with 0 PrimitiveMesh & 5/5 live HORIZON shaders",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "All 5 stages include Marquee, Medallion, Espresso Bar & unique set-piece",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "Chapter 5 Boss 320 HP, Phase 2 overdrive & defeat",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "Story Campaign advance_to_next_chapter() CH 01 -> CH 02",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "Spy Espresso heal +35 HP & speed boost timer",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "3D Objective Waypoint Arrow exists & aims at target",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "SecretDossierPickup collects & awards +250 PTS",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "MatchManager combo streak x1->x2->x3 bonus math",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "Spy Dash sets i-frames & blocks trap damage",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "TrapBase Sneak-Reclaim disarms & emits signal",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "Stationary Sneak-Defuse & non-sneak booby damage",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "All 6 gadgets + RC Decoy Bot + brows/chevron",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "Post-FX ACES tonemap, glow bloom & fog enabled",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "DisguiseSystem toggles Tiny Tux, Bellhop, Lamp",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "save_game() + restore_progress() round-trip",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "HorizonTogetherMatrix remaps p1_dash on Pair A & swap",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "HorizonInspector 9/9 slice pass",
+			"status": "PASS"
+		},
+		{
+			"detail": "",
+			"name": "Zero PrimitiveMesh nodes remain",
+			"status": "PASS"
+		}
+	],
+	"video_adapter": "llvmpipe (LLVM 20.1.2, 256 bits)"
+}

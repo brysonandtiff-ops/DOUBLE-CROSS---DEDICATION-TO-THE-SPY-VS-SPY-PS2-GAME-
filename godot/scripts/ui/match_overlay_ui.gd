@@ -86,7 +86,7 @@ func update_boss_bar(visible_flag: bool, cur_hp: float = 240.0, max_hp: float = 
 		boss_bar.accent_color = Color("#FF5E1A")
 
 func _refresh_banner() -> void:
-	top_banner.text = "DOUBLE CROSS V14  •  %s   |   %s   |   %s   |   [N] Music  []] Stage  [H] Help" % [_stage_text, _mode_text, _mood_text]
+	top_banner.text = "DOUBLE CROSS V15  •  %s   |   %s   |   %s   |   [N] Music  []] Stage  [H] Help" % [_stage_text, _mode_text, _mood_text]
 
 func show_pause(paused: bool) -> void:
 	center_card.visible = paused

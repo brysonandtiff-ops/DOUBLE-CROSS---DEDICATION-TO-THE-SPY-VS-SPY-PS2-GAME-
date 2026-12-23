@@ -8,7 +8,17 @@ var _running_suite: bool = false
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute("user://screenshots")
-	if "--screenshots" in OS.get_cmdline_user_args():
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if "--v15-proof-capture" in args:
+		var out_dir: String = ProjectSettings.globalize_path("user://v15_proof")
+		for a: String in args:
+			if a.begins_with("--proof-out="):
+				out_dir = a.substr("--proof-out=".length())
+		var cap: V15ProofCapture = V15ProofCapture.new()
+		get_parent().add_child.call_deferred(cap)
+		cap.run_capture.call_deferred(get_parent(), out_dir)
+		return
+	if "--screenshots" in args:
 		call_deferred("run_full_suite")
 
 func _process(_delta: float) -> void:

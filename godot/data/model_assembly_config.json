@@ -1,23 +1,22 @@
 {
-  "version": "v14_all_visual_areas_gameplay_story",
+  "version": "v15_grand_spycraft_edition",
   "style_ref": "@neon_low_poly_spies",
   "status": "PROTOTYPE_PENDING_JOINT_ART_APPROVAL",
   "chapters": [
-    "CH 01: Hotel Havoc (Neon Escape Chopper)",
-    "CH 02: Clockwork Underlab (Escape Drill-Pod)",
-    "CH 03: Neon Orient Express (Rooftop Aero-Hook)",
-    "CH 04: Funhouse Mirage (Spy Hot-Air Balloon)",
-    "CH 05: Aegis Sky-Vault HQ (Stealth Extraction Jet)"
+    "CH 01: Hotel Havoc (Grand Neon Piano + Neon Escape Chopper)",
+    "CH 02: Clockwork Underlab (Cryo-Vent Boost + Tesla Coils + Escape Drill-Pod)",
+    "CH 03: Neon Orient Express (Emergency Brake Lever + Parallax Spires + Rooftop Aero-Hook)",
+    "CH 04: Funhouse Mirage (Carousel + Carnival Bumpers + Ferris Wheel + Spy Hot-Air Balloon)",
+    "CH 05: Aegis Sky-Vault HQ (Orbital Floor Laser + Holo Globe + Golden Overlord Mk.II + Stealth Jet)"
   ],
-  "v14_upgrades": [
-    "five_distinct_playable_visual_areas_with_unique_backdrops_and_extraction_vehicles",
-    "procedural_stylized_pbr_and_orm_textures_binding_all_5_of_5_horizon_shaders_in_scene",
-    "operation_prism_heist_5_chapter_story_campaign_intro_outro_and_live_radio_banter",
-    "collectible_secret_lore_dossiers_and_main_menu_codex_with_chapter_stars",
-    "spy_dash_dive_roll_with_invulnerability_frames_and_afterimage_ghosts",
-    "sneak_reclaim_floor_trap_counterplay_and_touch_dsh_button",
-    "expressive_3d_eyebrows_and_floating_p1_p2_overhead_chevrons",
-    "chapter_2_to_5_mezzanine_hover_drone_and_chapter_5_golden_overlord_boss_crown",
-    "adaptive_spy_jazz_walking_bassline_music_synth_with_lockdown_intensity"
+  "v15_upgrades": [
+    "aces_tonemapping_neon_bloom_glow_and_atmospheric_depth_fog",
+    "overhead_3d_venue_marquee_signs_and_atrium_medallion_on_all_5_stages",
+    "spy_espresso_recovery_bar_plus_35_hp_and_35_percent_speed_boost",
+    "stage_unique_interactive_setpieces_piano_cryovent_brake_carousel_orbitallaser",
+    "orbiting_3d_objective_waypoint_arrow_on_both_spies",
+    "dash_readiness_and_boost_hud_pills_plus_radar_dossier_and_espresso_icons",
+    "enter_to_advance_story_campaign_and_ai_dash_espresso_dossier_priorities",
+    "real_opengl3_6_screenshot_visual_proof_suite_and_sire_evidence_receipts"
   ]
 }

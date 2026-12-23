@@ -203,10 +203,11 @@ func _walk_node(node: Node, counts: Dictionary) -> void:
 				counts["primitive_meshes"] = int(counts["primitive_meshes"]) + 1
 			else:
 				counts["array_or_glb_meshes"] = int(counts["array_or_glb_meshes"]) + 1
-			for s_idx: int in range(mi.mesh.get_surface_count()):
-				var mat: Material = mi.get_active_material(s_idx)
-				if mat is ShaderMaterial:
-					counts["custom_shaders"] = int(counts["custom_shaders"]) + 1
+			if (mi.mesh is ArrayMesh or mi.mesh is PrimitiveMesh) and mi.mesh.get_rid().is_valid():
+				for s_idx: int in range(mi.mesh.get_surface_count()):
+					var mat: Material = mi.get_active_material(s_idx)
+					if mat is ShaderMaterial:
+						counts["custom_shaders"] = int(counts["custom_shaders"]) + 1
 	elif node is CollisionShape3D:
 		counts["collision_shapes"] = int(counts["collision_shapes"]) + 1
 	for child: Node in node.get_children():

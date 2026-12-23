@@ -20,36 +20,44 @@ const MOOD_NAMES: Dictionary = {
 
 const MOOD_PRESETS: Dictionary = {
 	Mood.DAYLIGHT_STEALTH: {
-		"bg": Color("#1E3346"),
-		"ambient": Color("#7AA2BF"),
-		"ambient_energy": 0.80,
-		"key_color": Color("#E3F6FF"),
+		"bg": Color("#0B1624"),
+		"ambient": Color("#334E68"),
+		"ambient_energy": 0.68,
+		"key_color": Color("#CFEFFF"),
 		"key_energy": 1.18,
-		"fill_energy": 1.0,
+		"fill_energy": 1.25,
+		"fog": Color("#0F1D2E"),
+		"fog_density": 0.008,
 	},
 	Mood.GOLDEN_GALA: {
-		"bg": Color("#1C1514"),
-		"ambient": Color("#5A4234"),
-		"ambient_energy": 0.72,
+		"bg": Color("#110D12"),
+		"ambient": Color("#382820"),
+		"ambient_energy": 0.66,
 		"key_color": Color("#FFD080"),
-		"key_energy": 1.26,
-		"fill_energy": 1.35,
+		"key_energy": 1.28,
+		"fill_energy": 1.45,
+		"fog": Color("#1A1314"),
+		"fog_density": 0.009,
 	},
 	Mood.BLACKOUT_ALERT: {
-		"bg": Color("#090C14"),
-		"ambient": Color("#121826"),
-		"ambient_energy": 0.25,
-		"key_color": Color("#7898FF"),
-		"key_energy": 0.35,
-		"fill_energy": 0.20,
+		"bg": Color("#0B101C"),
+		"ambient": Color("#1A2438"),
+		"ambient_energy": 0.42,
+		"key_color": Color("#88A8FF"),
+		"key_energy": 0.62,
+		"fill_energy": 1.15,
+		"fog": Color("#0C1220"),
+		"fog_density": 0.014,
 	},
 	Mood.LOCKDOWN_CRIMSON: {
-		"bg": Color("#1D0B10"),
-		"ambient": Color("#4A141E"),
-		"ambient_energy": 0.42,
-		"key_color": Color("#FF6A4D"),
-		"key_energy": 0.95,
-		"fill_energy": 1.85,
+		"bg": Color("#240D13"),
+		"ambient": Color("#5C1924"),
+		"ambient_energy": 0.56,
+		"key_color": Color("#FF7052"),
+		"key_energy": 1.10,
+		"fill_energy": 1.95,
+		"fog": Color("#2B0E14"),
+		"fog_density": 0.013,
 	},
 }
 
@@ -68,8 +76,8 @@ func _spawn_lobby_accent_lights() -> void:
 		var omni: OmniLight3D = OmniLight3D.new()
 		omni.position = cfg["pos"]
 		omni.light_color = cfg["col"]
-		omni.light_energy = 1.35
-		omni.omni_range = 11.5
+		omni.light_energy = 1.45
+		omni.omni_range = 13.0
 		omni.shadow_enabled = false
 		add_child(omni)
 		_accent_lights.append(omni)
@@ -83,7 +91,7 @@ func _process(delta: float) -> void:
 		var p: float = 0.65 + 0.35 * absf(sin(_pulse_time))
 		for l: OmniLight3D in _accent_lights:
 			l.light_color = Color("#FF3B30").lerp(Color("#FF9F1C"), p)
-			l.light_energy = 1.2 + p * 0.9
+			l.light_energy = 1.3 + p * 0.9
 
 func apply_mood(mood: Mood, instant: bool = false) -> void:
 	current_mood = mood
@@ -98,12 +106,22 @@ func apply_mood(mood: Mood, instant: bool = false) -> void:
 		key_light.shadow_enabled = true
 		key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 
+	if world_env != null and world_env.environment != null:
+		world_env.environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+		world_env.environment.glow_enabled = true
+		world_env.environment.glow_intensity = 0.60
+		world_env.environment.glow_bloom = 0.14
+		world_env.environment.glow_hdr_threshold = 1.0
+		world_env.environment.fog_enabled = true
+
 	var fill_e: float = float(preset["fill_energy"])
 	if instant or not is_inside_tree():
 		if world_env != null and world_env.environment != null:
 			world_env.environment.background_color = preset["bg"]
 			world_env.environment.ambient_light_color = preset["ambient"]
 			world_env.environment.ambient_light_energy = float(preset["ambient_energy"])
+			world_env.environment.fog_light_color = preset["fog"]
+			world_env.environment.fog_density = float(preset["fog_density"])
 		if key_light != null:
 			key_light.light_color = preset["key_color"]
 			key_light.light_energy = float(preset["key_energy"])
@@ -119,6 +137,8 @@ func apply_mood(mood: Mood, instant: bool = false) -> void:
 			_tween.tween_property(world_env.environment, "background_color", preset["bg"], 0.45)
 			_tween.tween_property(world_env.environment, "ambient_light_color", preset["ambient"], 0.45)
 			_tween.tween_property(world_env.environment, "ambient_light_energy", float(preset["ambient_energy"]), 0.45)
+			_tween.tween_property(world_env.environment, "fog_light_color", preset["fog"], 0.45)
+			_tween.tween_property(world_env.environment, "fog_density", float(preset["fog_density"]), 0.45)
 		if key_light != null:
 			_tween.tween_property(key_light, "light_color", preset["key_color"], 0.45)
 			_tween.tween_property(key_light, "light_energy", float(preset["key_energy"]), 0.45)

@@ -68,6 +68,19 @@ func _draw() -> void:
 			var dp: Vector2 = _world_to_radar(inod.global_position)
 			draw_circle(dp, 2.8, Color("#2BFF88"))
 
+	# Secret Lore Dossier (pulsing gold diamond)
+	for dos: Node in get_tree().get_nodes_in_group("secret_dossiers"):
+		var dn: Node3D = dos as Node3D
+		if dn != null and dn.visible:
+			var dpt: Vector2 = _world_to_radar(dn.global_position)
+			var dd: PackedVector2Array = PackedVector2Array([dpt + Vector2(0, -4), dpt + Vector2(4, 0), dpt + Vector2(0, 4), dpt + Vector2(-4, 0)])
+			draw_colored_polygon(dd, Color("#FFD080"))
+
+	# Spy Espresso Bar (emerald + cross)
+	var ep: Vector2 = _world_to_radar(HotelEnvironmentBuilder.ESPRESSO_POS)
+	draw_line(ep + Vector2(-3.5, 0), ep + Vector2(3.5, 0), Color("#2BFF88"), 1.8)
+	draw_line(ep + Vector2(0, -3.5), ep + Vector2(0, 3.5), Color("#2BFF88"), 1.8)
+
 	# Master Briefcase (amber diamond)
 	var nearest_dist: float = -1.0
 	if intel_node != null and intel_node.visible:

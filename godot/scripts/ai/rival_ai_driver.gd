@@ -1,7 +1,8 @@
 extends Node
 class_name RivalAIDriver
-## Upgraded AI rival: navigates mezzanine via Grand Staircase, uses gadgets,
-## toggles Lamp Stealth near the guard, sneak-defuses rigged safes, and intercepts briefcase carrier!
+## V15 AI rival: navigates mezzanine via Grand Staircase, uses gadgets & Spy Dash,
+## detours for Espresso when low HP, hunts Secret Dossiers, toggles Lamp Stealth near guard,
+## sneak-defuses rigged safes, and intercepts briefcase carrier!
 
 @export var enabled: bool = false
 var ai_sneaking: bool = false
@@ -19,12 +20,14 @@ func compute_ai_move(spy: CharacterBody3D, delta: float) -> Vector2:
 	_trap_timer -= delta
 	_gadget_timer -= delta
 
-	# Stealth toggle when guard is close
 	var near_guard: bool = false
 	for g: Node in get_tree().get_nodes_in_group("guards"):
 		var gn: Node3D = g as Node3D
-		if gn != null and gn.global_position.distance_to(spy.global_position) < 5.2:
+		if gn != null and gn.visible and gn.global_position.distance_to(spy.global_position) < 5.2:
 			near_guard = true
+			if gn.global_position.distance_to(spy.global_position) < 3.2 and spy.has_method("trigger_dash_action"):
+				var away: Vector3 = (spy.global_position - gn.global_position).normalized()
+				spy.call("trigger_dash_action", away)
 			break
 	var disg: Node = spy.get_node_or_null("DisguiseSystem")
 	if disg != null and disg.has_method("set_disguise"):
@@ -33,14 +36,12 @@ func compute_ai_move(spy: CharacterBody3D, delta: float) -> Vector2:
 		elif not near_guard and int(disg.get("current_disguise")) == 3:
 			disg.call("set_disguise", 0)
 
-	# Plant sabotage traps periodically
 	if _trap_timer <= 0.0:
 		_trap_timer = 5.0
 		var placer: Node = spy.get_node_or_null("PlayerTrapPlacer")
 		if placer != null and placer.has_method("plant_trap"):
 			placer.call("plant_trap", spy)
 
-	# Opportunistic gadget usage
 	if _gadget_timer <= 0.0:
 		_gadget_timer = 4.5
 		var gs: Node = spy.get_node_or_null("GadgetSystem")
@@ -51,7 +52,6 @@ func compute_ai_move(spy: CharacterBody3D, delta: float) -> Vector2:
 		_retarget_timer = 0.45
 		_goal_pos = _pick_best_target(spy)
 
-	# Staircase verticality routing (lobby -> mezzanine)
 	var nav_pos: Vector3 = _goal_pos
 	if spy.global_position.y < 1.5 and _goal_pos.y > 1.8:
 		if absf(spy.global_position.x) > 1.8 or spy.global_position.z > 2.2:
@@ -59,7 +59,6 @@ func compute_ai_move(spy: CharacterBody3D, delta: float) -> Vector2:
 		else:
 			nav_pos = Vector3(0.0, 2.8, -4.4)
 
-	# Sneak when approaching a rival-rigged safe
 	ai_sneaking = false
 	var my_pid: int = int(spy.get("player_id")) if spy.get("player_id") != null else 2
 	for s_node: Node in get_tree().get_nodes_in_group("searchable_safes"):
@@ -76,9 +75,10 @@ func compute_ai_move(spy: CharacterBody3D, delta: float) -> Vector2:
 	return flat.normalized()
 
 func _pick_best_target(spy: Node3D) -> Vector3:
+	if float(spy.get("health")) < 55.0:
+		return HotelEnvironmentBuilder.ESPRESSO_POS
 	if spy.has_method("is_ready_for_extraction") and bool(spy.call("is_ready_for_extraction")):
 		return Vector3(-5.8, 2.82, -6.4)
-	# Hunt rival if rival holds Master Briefcase
 	for other: Node in get_tree().get_nodes_in_group("spies"):
 		var o: Node3D = other as Node3D
 		if o != null and o != spy and bool(o.get("carrying_master_case")):
@@ -88,6 +88,10 @@ func _pick_best_target(spy: Node3D) -> Vector3:
 			var mc: Node3D = item as Node3D
 			if mc != null and mc.visible:
 				return mc.global_position
+	for dos: Node in get_tree().get_nodes_in_group("secret_dossiers"):
+		var dn: Node3D = dos as Node3D
+		if dn != null and dn.visible:
+			return dn.global_position
 	for safe_node: Node in get_tree().get_nodes_in_group("searchable_safes"):
 		var s: Node3D = safe_node as Node3D
 		if s != null and bool(s.get("has_intel")):
