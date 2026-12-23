@@ -11,8 +11,10 @@ class_name MatchOverlayUI
 @onready var center_title: Label = $CenterCard/Pad/VBox/CenterTitle
 @onready var center_sub: Label = $CenterCard/Pad/VBox/CenterSubtitle
 
+var _stage_text: String = "CH 01: HOTEL HAVOC"
 var _mode_text: String = "2P SPY-VS-SPY"
 var _mood_text: String = "GOLDEN GALA"
+var _boss_name: String = "GENERAL CLOCKWORK"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -57,6 +59,13 @@ func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("toggle_help_ui"):
 		help_drawer.visible = not help_drawer.visible
 
+func set_stage_label(txt: String) -> void:
+	_stage_text = txt
+	_refresh_banner()
+
+func set_boss_name(txt: String) -> void:
+	_boss_name = txt
+
 func set_mode_label(txt: String) -> void:
 	_mode_text = txt
 	_refresh_banner()
@@ -70,26 +79,29 @@ func update_boss_bar(visible_flag: bool, cur_hp: float = 240.0, max_hp: float = 
 	boss_bar.max_hp = max_hp
 	boss_bar.set_hp(cur_hp)
 	if phase >= 2:
-		boss_title.text = "▲ OVERDRIVE PHASE 2: GENERAL CLOCKWORK ▲"
+		boss_title.text = "▲ OVERDRIVE PHASE 2: %s ▲" % _boss_name
 		boss_bar.accent_color = Color("#FF1E42")
 	else:
-		boss_title.text = "▲ LOCKDOWN MECH-BOSS: GENERAL CLOCKWORK ▲"
+		boss_title.text = "▲ LOCKDOWN MECH-BOSS: %s ▲" % _boss_name
 		boss_bar.accent_color = Color("#FF5E1A")
 
 func _refresh_banner() -> void:
-	top_banner.text = "DOUBLE CROSS V13  •  HOTEL HAVOC   |   %s   |   %s   |   [H] Controls  [F4] Menu" % [_mode_text, _mood_text]
+	top_banner.text = "DOUBLE CROSS V14  •  %s   |   %s   |   %s   |   [N] Music  []] Stage  [H] Help" % [_stage_text, _mode_text, _mood_text]
 
 func show_pause(paused: bool) -> void:
 	center_card.visible = paused
 	if paused:
 		center_title.text = "MISSION PAUSED"
-		center_sub.text = "[Esc] Resume   •   [R] Instant Rematch   •   [H] Controls Sheet   •   [K] Boss Lockdown   •   [F4] Loadout Menu"
+		center_sub.text = "[Esc] Resume   •   [R] Instant Rematch   •   []] Next Chapter   •   [N] Music   •   [H] Controls   •   [F4] Menu"
 
-func show_victory(headline: String, scores: Dictionary, awards_line: String = "") -> void:
+func show_victory(headline: String, scores: Dictionary, awards_line: String = "", stars: int = 0, next_hint: bool = false) -> void:
 	center_card.visible = true
-	center_title.text = "★  " + headline + "  ★"
-	center_sub.text = "AGENT CYAN: %04d PTS     |     MAGENTA RIVAL: %04d PTS\n%s\n\n[R] Instant Rematch   •   [1 / 2 / 3] Switch Mode   •   [F4] Loadout Menu" % [
+	var star_str: String = ("  " + "★".repeat(stars) + "☆".repeat(maxi(0, 3 - stars))) if stars > 0 else ""
+	center_title.text = "★  " + headline + star_str + "  ★"
+	var footer: String = "[[] Next Chapter   •   [R] Rematch   •   [1/2/3] Switch Mode   •   [F4] Loadout Menu" if next_hint else "[R] Instant Rematch   •   [[]] Next Stage   •   [1/2/3] Switch Mode   •   [F4] Loadout Menu"
+	center_sub.text = "AGENT CYAN: %04d PTS     |     MAGENTA RIVAL: %04d PTS\n%s\n\n%s" % [
 		int(scores.get(1, 0)),
 		int(scores.get(2, 0)),
 		awards_line,
+		footer,
 	]

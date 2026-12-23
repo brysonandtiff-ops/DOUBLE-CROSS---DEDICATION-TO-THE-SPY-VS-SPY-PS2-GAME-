@@ -5,6 +5,7 @@ class_name LowPolyMeshKit
 ## so zero PrimitiveMesh nodes remain and all 5 HORIZON shaders bind natively.
 
 static var _shader_cache: Dictionary = {}
+static var _tex_cache: Dictionary = {}
 
 static func make_shader_material(shader_path: String, params: Dictionary = {}) -> ShaderMaterial:
 	var sh: Shader = _shader_cache.get(shader_path, null) as Shader
@@ -17,6 +18,80 @@ static func make_shader_material(shader_path: String, params: Dictionary = {}) -
 	for key: String in params.keys():
 		mat.set_shader_parameter(key, params[key])
 	return mat
+
+static func make_checker_texture(col_a: Color, col_b: Color, cells: int = 4) -> ImageTexture:
+	var key: String = "chk_%s_%s_%d" % [col_a.to_html(false), col_b.to_html(false), cells]
+	if _tex_cache.has(key):
+		return _tex_cache[key] as ImageTexture
+	var sz: int = 64
+	var img: Image = Image.create(sz, sz, false, Image.FORMAT_RGBA8)
+	var cell_px: int = maxi(1, sz / maxi(1, cells))
+	for y: int in range(sz):
+		for x: int in range(sz):
+			var odd: bool = (((x / cell_px) + (y / cell_px)) % 2) == 1
+			var c: Color = col_b if odd else col_a
+			if (x % cell_px == 0) or (y % cell_px == 0):
+				c = c.lightened(0.08)
+			img.set_pixel(x, y, c)
+	img.generate_mipmaps()
+	var tex: ImageTexture = ImageTexture.create_from_image(img)
+	_tex_cache[key] = tex
+	return tex
+
+static func make_stripe_texture(base: Color, stripe: Color, stripes: int = 8) -> ImageTexture:
+	var key: String = "str_%s_%s_%d" % [base.to_html(false), stripe.to_html(false), stripes]
+	if _tex_cache.has(key):
+		return _tex_cache[key] as ImageTexture
+	var sz: int = 64
+	var img: Image = Image.create(sz, sz, false, Image.FORMAT_RGBA8)
+	var band: int = maxi(1, sz / maxi(1, stripes))
+	for y: int in range(sz):
+		for x: int in range(sz):
+			var hit: bool = (((x + y) / band) % 2) == 0
+			img.set_pixel(x, y, stripe if hit else base)
+	img.generate_mipmaps()
+	var tex: ImageTexture = ImageTexture.create_from_image(img)
+	_tex_cache[key] = tex
+	return tex
+
+static func make_flat_normal_texture() -> ImageTexture:
+	var key: String = "nrm_flat"
+	if _tex_cache.has(key):
+		return _tex_cache[key] as ImageTexture
+	var img: Image = Image.create(8, 8, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.5, 0.5, 1.0, 1.0))
+	var tex: ImageTexture = ImageTexture.create_from_image(img)
+	_tex_cache[key] = tex
+	return tex
+
+static func make_orm_texture(ao: float, rough: float, metal: float) -> ImageTexture:
+	var key: String = "orm_%.2f_%.2f_%.2f" % [ao, rough, metal]
+	if _tex_cache.has(key):
+		return _tex_cache[key] as ImageTexture
+	var img: Image = Image.create(8, 8, false, Image.FORMAT_RGBA8)
+	img.fill(Color(clampf(ao, 0.0, 1.0), clampf(rough, 0.04, 1.0), clampf(metal, 0.0, 1.0), 1.0))
+	var tex: ImageTexture = ImageTexture.create_from_image(img)
+	_tex_cache[key] = tex
+	return tex
+
+static func make_pbr_material(tex: Texture2D, tint: Color = Color.WHITE, rough: float = 0.68, metal: float = 0.08) -> ShaderMaterial:
+	return make_shader_material("res://shaders/horizon_pbr_standard.gdshader", {
+		"tex_albedo": tex,
+		"tex_normal": make_flat_normal_texture(),
+		"albedo_tint": tint,
+		"roughness_scalar": rough,
+		"metallic_scalar": metal,
+		"normal_scale": 1.0,
+	})
+
+static func make_orm_material(tex: Texture2D, ao: float = 0.92, rough: float = 0.62, metal: float = 0.18, emit_col: Color = Color.BLACK, emit_str: float = 0.0) -> ShaderMaterial:
+	return make_shader_material("res://shaders/horizon_orm_advanced.gdshader", {
+		"tex_albedo": tex,
+		"tex_orm": make_orm_texture(ao, rough, metal),
+		"tex_normal": make_flat_normal_texture(),
+		"emission_color": emit_col,
+		"emission_strength": emit_str,
+	})
 
 static func make_box(size: Vector3, mat: Material = null) -> ArrayMesh:
 	var hx: float = size.x * 0.5

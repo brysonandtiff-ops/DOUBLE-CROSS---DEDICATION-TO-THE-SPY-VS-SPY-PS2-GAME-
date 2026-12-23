@@ -10,8 +10,10 @@ enum TrapKind { SPRING_ARMCHAIR, HOLO_BANANA, NEON_MOUSETRAP, CONFETTI_BOMB }
 
 var _mesh_node: MeshInstance3D
 signal trap_triggered(kind: int, victim: Node3D, world_pos: Vector3)
+signal trap_reclaimed(reclaimer: Node3D, world_pos: Vector3)
 
 func _ready() -> void:
+	add_to_group("floor_traps")
 	_build_trap_visual()
 	body_entered.connect(_on_body_entered)
 
@@ -45,6 +47,30 @@ func _build_trap_visual() -> void:
 			_mesh_node.mesh = LowPolyMeshKit.make_octa_sphere(0.30, 0.56, 3, 8, mat)
 			_mesh_node.position.y = 0.28
 	add_child(_mesh_node)
+
+func get_prompt(actor: Node3D) -> String:
+	if not armed:
+		return ""
+	var pid: int = int(actor.get("player_id")) if actor.get("player_id") != null else 1
+	return "[SHIFT+%s] RECLAIM TRAP" % ("F" if pid == 1 else ".")
+
+func reclaim_trap(actor: Node3D) -> bool:
+	if not armed:
+		return false
+	armed = false
+	if _mesh_node != null:
+		_mesh_node.visible = false
+	emit_signal("trap_reclaimed", actor, global_position)
+	if rearm_seconds > 500.0:
+		queue_free()
+	else:
+		get_tree().create_timer(rearm_seconds).timeout.connect(func() -> void:
+			if is_instance_valid(self):
+				armed = true
+				if _mesh_node != null:
+					_mesh_node.visible = true
+		)
+	return true
 
 func _on_body_entered(body: Node3D) -> void:
 	if not armed or not body.has_method("apply_trap_stun"):

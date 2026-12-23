@@ -14,9 +14,18 @@ extends Node3D
 @onready var p1_hud: HUDSplitScreen = $SplitScreenManager/SplitContainer/P1Container/P1HUD
 @onready var p2_hud: HUDSplitScreen = $SplitScreenManager/SplitContainer/P2Container/P2HUD
 
+var story_comm: StoryCommUI
+var mezz_drone: RobotGuardAI
 var _pre_blackout_mood: LightingMoodController.Mood = LightingMoodController.Mood.GOLDEN_GALA
+var _active_chapter: Dictionary = {}
 
 func _ready() -> void:
+	story_comm = StoryCommUI.new()
+	story_comm.name = "StoryCommUI"
+	add_child(story_comm)
+
+	_spawn_mezzanine_hover_drone()
+
 	split_manager.p1_target = cyan_spy
 	split_manager.p2_target = magenta_spy
 
@@ -43,6 +52,15 @@ func _ready() -> void:
 
 	cyan_spy.health_changed.connect(func(_id: int, hp: float) -> void: p1_hud.set_health(hp))
 	magenta_spy.health_changed.connect(func(_id: int, hp: float) -> void: p2_hud.set_health(hp))
+	cyan_spy.spy_dashed.connect(func(_id: int, pos: Vector3) -> void:
+		juice.play_sfx("dash")
+		juice.spawn_popup(pos, "WHOOSH!", Color("#2CE6FF"))
+		_say_banter("dash_dodge")
+	)
+	magenta_spy.spy_dashed.connect(func(_id: int, pos: Vector3) -> void:
+		juice.play_sfx("dash")
+		juice.spawn_popup(pos, "WHOOSH!", Color("#FF2FA6"))
+	)
 	cyan_spy.inventory_changed.connect(func(_id: int, items: Array[String], has_c: bool) -> void:
 		p1_hud.set_inventory(items, has_c)
 		_check_chopper_summon()
@@ -148,12 +166,14 @@ func _ready() -> void:
 				juice.spawn_shockwave(pos, Color("#2BFF88"), 2.4)
 				juice.spawn_confetti(pos, Color("#2BFF88"))
 				juice.spawn_popup(pos, "FOUND " + title + "!", Color("#2BFF88"))
+				_say_banter("safe_loot")
 			)
 			safe.safe_rigged.connect(func(pid: int, pos: Vector3) -> void:
 				match_manager.record_stat(pid, "rigged")
 				juice.play_sfx("snap")
 				var col: Color = Color("#2CE6FF") if pid == 1 else Color("#FF2FA6")
 				juice.spawn_popup(pos, "SAFE BOOBY-TRAPPED!", col)
+				_say_banter("safe_rig")
 			)
 			safe.safe_defused.connect(func(defuser: Node3D, pos: Vector3) -> void:
 				var pid: int = int(defuser.get("player_id")) if defuser.get("player_id") != null else 1
@@ -163,6 +183,7 @@ func _ready() -> void:
 				juice.spawn_shockwave(pos, Color("#2CE6FF"), 2.0)
 				juice.spawn_confetti(pos, Color("#2CE6FF"))
 				juice.spawn_popup(pos, "TRAP DEFUSED +100!", Color("#2BFF88"))
+				_say_banter("safe_defuse")
 			)
 			safe.safe_booby_triggered.connect(func(_victim: Node3D, planter_id: int, pos: Vector3) -> void:
 				match_manager.add_score(planter_id, 150)
@@ -185,6 +206,8 @@ func _ready() -> void:
 			var cam: CCTVTurret = node as CCTVTurret
 			cam.camera_spotted_spy.connect(func(spy: Node3D, pos: Vector3) -> void:
 				guard.summon_to_alarm(pos)
+				if mezz_drone != null and mezz_drone.visible:
+					mezz_drone.summon_to_alarm(pos)
 				juice.play_sfx("alert")
 				juice.spawn_popup(pos, "CCTV ALARM! GUARD SUMMONED!", Color("#FF2FA6"))
 				if spy == cyan_spy:
@@ -197,6 +220,21 @@ func _ready() -> void:
 		juice.play_sfx("boing")
 		juice.spawn_confetti(exit_pos, Color("#FF2FA6"))
 		juice.spawn_popup(exit_pos, "LAUNDRY CHUTE QUICK-CHANGE!", Color("#FF2FA6"))
+	)
+	env_builder.bumper_bounced.connect(func(_spy: Node3D, pos: Vector3) -> void:
+		juice.play_sfx("bumper")
+		juice.spawn_shockwave(pos, Color("#FFE066"), 2.8)
+		juice.spawn_popup(pos, "CARNIVAL BOING!", Color("#FFE066"))
+	)
+	env_builder.dossier_collected.connect(func(spy: Node3D, lore_id: String, lore_title: String, pos: Vector3) -> void:
+		var pid: int = int(spy.get("player_id")) if spy.get("player_id") != null else 1
+		StoryCampaignData.unlock_lore(lore_id)
+		match_manager.add_score(pid, 250)
+		juice.play_sfx("dossier")
+		juice.spawn_shockwave(pos, Color("#FFD080"), 3.2)
+		juice.spawn_confetti(pos, Color("#FFD080"))
+		juice.spawn_popup(pos, "LORE: " + lore_title.to_upper() + " +250!", Color("#FFD080"))
+		_say_banter("dossier_found", true)
 	)
 	env_builder.boss_pad_triggered.connect(func(spy: Node3D, pos: Vector3) -> void:
 		if boss.active_boss:
@@ -222,11 +260,13 @@ func _ready() -> void:
 			juice.spawn_popup(pos, "10s HOTEL BLACKOUT! CCTV OFF!", Color("#FF9F1C"))
 			p1_hud.show_trap_alert("BLACKOUT! CAMERAS & LASERS OFF!")
 			p2_hud.show_trap_alert("BLACKOUT! CAMERAS & LASERS OFF!")
+			_say_banter("blackout")
 		else:
 			light_controller.apply_mood(_pre_blackout_mood)
 	)
 	env_builder.extraction_entered.connect(func(spy: Node3D, pos: Vector3) -> void:
 		var pid: int = int(spy.get("player_id")) if spy.get("player_id") != null else 1
+		var ext_name: String = String(_active_chapter.get("extraction_name", "ESCAPE CHOPPER")).to_upper()
 		if match_manager.match_mode == MatchManager.MatchMode.LOCAL_COOP:
 			var union_items: Dictionary = {}
 			for c: String in cyan_spy.carried_intel:
@@ -238,7 +278,7 @@ func _ready() -> void:
 				cyan_spy.state = SpyController.State.VICTORY
 				magenta_spy.state = SpyController.State.VICTORY
 				juice.spawn_confetti(pos, Color("#2BFF88"))
-				match_manager.finish_match("CO-OP CHOPPER EXTRACTION! PERFECT HEIST!")
+				match_manager.finish_match("CO-OP %s ESCAPE!" % ext_name)
 			else:
 				juice.spawn_popup(pos, "NEED [CASE] + ALL 4 TEAM INTEL!", Color("#FF9F1C"))
 		else:
@@ -246,10 +286,10 @@ func _ready() -> void:
 				if spy is SpyController:
 					(spy as SpyController).state = SpyController.State.VICTORY
 				juice.spawn_confetti(pos, Color("#2BFF88"))
-				var win_txt: String = "CYAN ESCAPED IN THE NEON CHOPPER!" if pid == 1 else "MAGENTA ESCAPED IN THE NEON CHOPPER!"
-				match_manager.finish_match(win_txt)
+				var who: String = "CYAN" if pid == 1 else "MAGENTA"
+				match_manager.finish_match("%s ESCAPED VIA %s!" % [who, ext_name])
 			else:
-				juice.spawn_popup(pos, "NEED [CASE] + ALL 4 INTEL FOR CHOPPER!", Color("#FF9F1C"))
+				juice.spawn_popup(pos, "NEED [CASE] + ALL 4 INTEL!", Color("#FF9F1C"))
 	)
 	env_builder.chandelier_dropped.connect(func(_actor: Node3D, impact: Vector3) -> void:
 		juice.play_sfx("crash")
@@ -274,18 +314,20 @@ func _ready() -> void:
 			juice.spawn_popup(dest, "ZAP! TELEPORTED!", Color("#2CE6FF"))
 	)
 
-	# Final-Minute Mech-Boss General Clockwork Lockdown + Phase 2 Overdrive
 	match_manager.final_minute_climax.connect(func() -> void:
 		boss.set_boss_enabled(true)
+		juice.set_music_intensity(true)
 		overlay_ui.update_boss_bar(true, boss.hp, boss.max_hp, 1)
 		light_controller.apply_mood(LightingMoodController.Mood.LOCKDOWN_CRIMSON)
 		split_manager.lockdown_fov_boost = 4.0
 		juice.play_sfx("siren")
 		split_manager.add_camera_shake(1, 0.45)
 		split_manager.add_camera_shake(2, 0.45)
-		p1_hud.show_trap_alert("LOCKDOWN! GENERAL CLOCKWORK DEPLOYED!")
-		p2_hud.show_trap_alert("LOCKDOWN! GENERAL CLOCKWORK DEPLOYED!")
-		juice.spawn_popup(boss.global_position, "GENERAL CLOCKWORK LOCKDOWN!", Color("#FF9F1C"))
+		var bname: String = boss.boss_display_name
+		p1_hud.show_trap_alert("LOCKDOWN! %s DEPLOYED!" % bname)
+		p2_hud.show_trap_alert("LOCKDOWN! %s DEPLOYED!" % bname)
+		juice.spawn_popup(boss.global_position, "%s LOCKDOWN!" % bname, Color("#FF9F1C"))
+		_say_banter("boss_spawn", true)
 	)
 	boss.boss_hp_changed.connect(func(cur: float, mx: float) -> void:
 		overlay_ui.update_boss_bar(boss.active_boss, cur, mx, boss.current_phase)
@@ -299,15 +341,17 @@ func _ready() -> void:
 			p1_hud.show_trap_alert("PHASE 2 OVERDRIVE! JUMP SHOCKWAVES!")
 			p2_hud.show_trap_alert("PHASE 2 OVERDRIVE! JUMP SHOCKWAVES!")
 			juice.spawn_popup(boss.global_position, "OVERDRIVE PHASE 2!", Color("#FF1E42"))
+			_say_banter("boss_phase2", true)
 	)
 	boss.boss_defeated.connect(func(pos: Vector3) -> void:
 		overlay_ui.update_boss_bar(false, 0.0, boss.max_hp, 1)
+		juice.set_music_intensity(false)
 		split_manager.lockdown_fov_boost = 0.0
 		light_controller.apply_mood(LightingMoodController.Mood.GOLDEN_GALA)
 		juice.play_sfx("crash")
 		juice.spawn_shockwave(pos, Color("#2BFF88"), 5.0)
 		juice.spawn_confetti(pos, Color("#2BFF88"))
-		juice.spawn_popup(pos, "GENERAL CLOCKWORK SCRAPPED +400!", Color("#2BFF88"))
+		juice.spawn_popup(pos, "%s SCRAPPED +400!" % boss.boss_display_name, Color("#2BFF88"))
 		match_manager.add_score(1, 400)
 		match_manager.add_score(2, 400)
 	)
@@ -318,6 +362,15 @@ func _ready() -> void:
 				juice.play_sfx("snap")
 				juice.spawn_confetti(pos, Color("#B68B4C"))
 				juice.spawn_popup(pos, "SMASH!", Color("#FF9F1C"))
+			)
+		if node.has_signal("trap_reclaimed"):
+			node.connect("trap_reclaimed", func(reclaimer: Node3D, pos: Vector3) -> void:
+				var pid: int = int(reclaimer.get("player_id")) if reclaimer.get("player_id") != null else 1
+				match_manager.record_stat(pid, "defused")
+				match_manager.add_score(pid, 75)
+				juice.play_sfx("reclaim")
+				juice.spawn_popup(pos, "TRAP RECLAIMED +75!", Color("#2BFF88"))
+				_say_banter("trap_reclaim")
 			)
 	for node: Node in $HotelGeometry.get_children():
 		if node.has_signal("passage_used"):
@@ -343,15 +396,15 @@ func _ready() -> void:
 		if mode == MatchManager.MatchMode.SINGLE_PLAYER:
 			magenta_spy.ai_controlled = true
 			split_manager.apply_layout(SplitScreenManager.LayoutMode.SINGLE_PLAYER)
-			overlay_ui.set_mode_label("1P VS AI RIVAL")
+			overlay_ui.set_mode_label("STORY" if GameSession.story_campaign_active else "1P VS AI")
 		elif mode == MatchManager.MatchMode.LOCAL_COOP:
 			magenta_spy.ai_controlled = false
 			split_manager.apply_layout(clampi(GameSession.preferred_split_layout, 0, 1) as SplitScreenManager.LayoutMode)
-			overlay_ui.set_mode_label("2P LOCAL CO-OP")
+			overlay_ui.set_mode_label("2P CO-OP")
 		else:
 			magenta_spy.ai_controlled = false
 			split_manager.apply_layout(clampi(GameSession.preferred_split_layout, 0, 1) as SplitScreenManager.LayoutMode)
-			overlay_ui.set_mode_label("2P SPY-VS-SPY")
+			overlay_ui.set_mode_label("2P VERSUS")
 	)
 
 	match_manager.state_changed.connect(func(st: int) -> void:
@@ -360,10 +413,7 @@ func _ready() -> void:
 		elif st == MatchManager.MatchState.PLAYING:
 			overlay_ui.show_pause(false)
 	)
-	match_manager.match_ended.connect(func(headline: String, sc: Dictionary, awards: String) -> void:
-		juice.play_sfx("victory")
-		overlay_ui.show_victory(headline, sc, awards)
-	)
+	match_manager.match_ended.connect(_on_match_ended)
 	match_manager.combo_streak_changed.connect(func(pid: int, mult: int) -> void:
 		var hud_ref: HUDSplitScreen = p1_hud if pid == 1 else p2_hud
 		hud_ref.set_streak(mult)
@@ -384,6 +434,83 @@ func _ready() -> void:
 		p2_hud.set_timer(sec)
 	)
 
+	# Launch initial selected chapter (0..4)
+	call_deferred("load_stage", GameSession.selected_stage, true)
+
+func _spawn_mezzanine_hover_drone() -> void:
+	mezz_drone = RobotGuardAI.new()
+	mezz_drone.name = "MezzanineHoverDrone"
+	mezz_drone.patrol_speed = 3.1
+	mezz_drone.chase_speed = 4.9
+	mezz_drone.position = Vector3(-3.5, 2.9, -6.2)
+	var wp_a: Marker3D = Marker3D.new()
+	wp_a.position = Vector3(-6.8, 2.9, -6.2)
+	$HotelGeometry.add_child(wp_a)
+	var wp_b: Marker3D = Marker3D.new()
+	wp_b.position = Vector3(5.6, 2.9, -6.2)
+	$HotelGeometry.add_child(wp_b)
+	var cs: CollisionShape3D = CollisionShape3D.new()
+	var cap: CapsuleShape3D = CapsuleShape3D.new()
+	cap.radius = 0.44
+	cap.height = 1.25
+	cs.shape = cap
+	mezz_drone.add_child(cs)
+	$Actors.add_child(mezz_drone)
+	mezz_drone.waypoints = [mezz_drone.get_path_to(wp_a), mezz_drone.get_path_to(wp_b)]
+	mezz_drone.visible = false
+	mezz_drone.set_physics_process(false)
+
+func load_stage(stage_id: int, play_intro: bool = false) -> void:
+	GameSession.selected_stage = clampi(stage_id, 0, StoryCampaignData.CHAPTERS.size() - 1)
+	_active_chapter = StoryCampaignData.get_chapter(GameSession.selected_stage)
+	env_builder.build_stage(GameSession.selected_stage)
+	boss.configure_for_stage(
+		GameSession.selected_stage,
+		String(_active_chapter["boss_name"]),
+		float(_active_chapter["boss_hp"])
+	)
+	overlay_ui.set_stage_label("%s: %s" % [String(_active_chapter["code"]), String(_active_chapter["title"])])
+	overlay_ui.set_boss_name(String(_active_chapter["boss_name"]))
+	var mood_idx: int = int(_active_chapter.get("default_mood", 1))
+	light_controller.apply_mood(mood_idx as LightingMoodController.Mood, true)
+	if mezz_drone != null:
+		var use_drone: bool = GameSession.selected_stage >= 1
+		mezz_drone.visible = use_drone
+		mezz_drone.set_physics_process(use_drone)
+		if use_drone:
+			mezz_drone.reset_guard(Vector3(-3.5, 2.9, -6.2))
+	_reset_heist_round()
+	if play_intro and story_comm != null:
+		story_comm.show_sequence(
+			"%s — %s" % [String(_active_chapter["code"]), String(_active_chapter["title"])],
+			_active_chapter.get("intro_beats", []),
+			Callable(),
+			GameSession.selected_stage
+		)
+
+func _on_match_ended(headline: String, sc: Dictionary, awards: String) -> void:
+	juice.play_sfx("victory")
+	juice.set_music_intensity(false)
+	var top_score: int = maxi(int(sc.get(1, 0)), int(sc.get(2, 0)))
+	var stars: int = 3 if top_score >= 950 else (2 if top_score >= 550 else 1)
+	StoryCampaignData.record_chapter_clear(GameSession.selected_stage, top_score, stars)
+	overlay_ui.show_victory(headline, sc, awards, stars, GameSession.story_campaign_active)
+	if story_comm != null and GameSession.story_campaign_active:
+		story_comm.show_sequence(
+			"%s COMPLETE!" % String(_active_chapter.get("code", "CH 01")),
+			_active_chapter.get("outro_beats", []),
+			Callable(),
+			GameSession.selected_stage
+		)
+
+func _say_banter(event_key: String, force: bool = false) -> void:
+	if story_comm == null:
+		return
+	var b: Dictionary = StoryCampaignData.pick_banter(event_key)
+	if b.is_empty():
+		return
+	story_comm.show_banter(String(b["speaker"]), Color(String(b["accent"])), String(b["text"]), force)
+
 func _check_chopper_summon() -> void:
 	var ready: bool = cyan_spy.is_ready_for_extraction() or magenta_spy.is_ready_for_extraction()
 	if match_manager.match_mode == MatchManager.MatchMode.LOCAL_COOP:
@@ -395,9 +522,11 @@ func _check_chopper_summon() -> void:
 		ready = (cyan_spy.carrying_master_case or magenta_spy.carrying_master_case) and union_items.size() >= 4
 	env_builder.set_escape_chopper_ready(ready)
 	if ready:
+		var ext_name: String = String(_active_chapter.get("extraction_name", "ESCAPE CHOPPER")).to_upper()
 		juice.play_sfx("intel")
-		p1_hud.show_trap_alert("ESCAPE CHOPPER LANDED ON MEZZANINE!")
-		p2_hud.show_trap_alert("ESCAPE CHOPPER LANDED ON MEZZANINE!")
+		p1_hud.show_trap_alert("%s LANDED ON MEZZANINE!" % ext_name)
+		p2_hud.show_trap_alert("%s LANDED ON MEZZANINE!" % ext_name)
+		_say_banter("chopper_ready", true)
 
 func _spawn_dropped_intel(_pid: int, code: String, pos: Vector3) -> void:
 	var drop_script: GDScript = load("res://scripts/world/dropped_intel_pickup.gd") as GDScript
@@ -414,9 +543,11 @@ func _spawn_dropped_intel(_pid: int, code: String, pos: Vector3) -> void:
 
 func _reset_heist_round() -> void:
 	boss.set_boss_enabled(false)
+	juice.set_music_intensity(false)
 	overlay_ui.update_boss_bar(false, 0.0, boss.max_hp, 1)
 	split_manager.lockdown_fov_boost = 0.0
-	light_controller.apply_mood(LightingMoodController.Mood.GOLDEN_GALA, true)
+	var mood_idx: int = int(_active_chapter.get("default_mood", 1)) if not _active_chapter.is_empty() else 1
+	light_controller.apply_mood(mood_idx as LightingMoodController.Mood, true)
 	env_builder.reset_environment()
 	guard.reset_guard(Vector3(0.0, 0.1, 1.5))
 	cyan_spy.reset_spy(Vector3(-4.8, 0.1, 5.8))
@@ -439,6 +570,13 @@ func _reset_heist_round() -> void:
 			prop.call("reset_prop")
 
 func _process(_delta: float) -> void:
+	if InputMap.has_action("toggle_music") and Input.is_action_just_pressed("toggle_music"):
+		var on: bool = juice.toggle_music()
+		p1_hud.show_trap_alert("MUSIC: ON" if on else "MUSIC: OFF")
+	if InputMap.has_action("next_stage") and Input.is_action_just_pressed("next_stage"):
+		var next_s: int = (GameSession.selected_stage + 1) % StoryCampaignData.CHAPTERS.size()
+		load_stage(next_s, false)
+		p1_hud.show_trap_alert("STAGE: %s" % String(_active_chapter["title"]))
 	p1_hud.sync_live_spy_state(cyan_spy)
 	p2_hud.sync_live_spy_state(magenta_spy)
 
@@ -473,6 +611,7 @@ func save_game() -> bool:
 	if not SLICE_SAVE_PATH.begins_with("user://"):
 		return false
 	var state: Dictionary = {
+		"stage_id": GameSession.selected_stage,
 		"mode": int(match_manager.match_mode) if match_manager != null else 0,
 		"time_remaining": match_manager.time_remaining if match_manager != null else 180.0,
 		"p1_score": int(match_manager.scores.get(1, 0)) if match_manager != null else 0,
@@ -511,6 +650,8 @@ func restore_progress() -> bool:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return false
 	var data: Dictionary = parsed
+	if data.has("stage_id"):
+		GameSession.selected_stage = clampi(int(data["stage_id"]), 0, StoryCampaignData.CHAPTERS.size() - 1)
 	if match_manager != null:
 		match_manager.match_mode = clampi(int(data.get("mode", 0)), 0, 2) as MatchManager.MatchMode
 		match_manager.time_remaining = clampf(float(data.get("time_remaining", 180.0)), 0.0, 600.0)

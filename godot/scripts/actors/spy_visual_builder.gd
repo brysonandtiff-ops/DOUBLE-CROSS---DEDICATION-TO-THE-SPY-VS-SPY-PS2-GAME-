@@ -24,6 +24,9 @@ var carried_case_node: MeshInstance3D
 var shield_node: MeshInstance3D
 var bounce_aura_node: MeshInstance3D
 var face_mesh: MeshInstance3D
+var left_brow: MeshInstance3D
+var right_brow: MeshInstance3D
+var marker_chevron: MeshInstance3D
 
 var _coat_mat: ShaderMaterial
 var _cloak_target: float = 0.0
@@ -35,6 +38,22 @@ func set_cloak_visual(cloaked: bool) -> void:
 
 func trigger_hit_flash() -> void:
 	_hit_flash = 1.0
+
+func spawn_dash_ghost(world_parent: Node) -> void:
+	if world_parent == null:
+		return
+	var gmat: ShaderMaterial = LowPolyMeshKit.make_shader_material(
+		"res://shaders/horizon_scanner_pulse.gdshader",
+		{"pulse_color": Color(accent_color.r, accent_color.g, accent_color.b, 0.72), "pulse_speed": 8.0, "fresnel_power": 1.8}
+	)
+	var ghost: MeshInstance3D = MeshInstance3D.new()
+	ghost.mesh = LowPolyMeshKit.make_tapered_prism(0.24, 0.50, 2.8, 6, gmat)
+	world_parent.add_child(ghost)
+	ghost.global_position = global_position + Vector3(0.0, 1.45, 0.0)
+	var tw: Tween = ghost.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(ghost, "scale", Vector3(1.25, 0.92, 1.25), 0.28)
+	tw.chain().tween_callback(ghost.queue_free)
 
 func _process(delta: float) -> void:
 	if _coat_mat == null:
@@ -193,6 +212,23 @@ func build_visuals(neon_shader: Shader) -> void:
 			spk.position = Vector3(sin(ang) * 0.12, 0.08, cos(ang) * 0.04 - 0.04)
 			spk.rotation.z = -ang * 0.75
 			hat_node.add_child(spk)
+
+	# Expressive 3D Eyebrows above shades/goggles
+	left_brow = MeshInstance3D.new()
+	left_brow.mesh = LowPolyMeshKit.make_box(Vector3(0.11, 0.032, 0.04), dark_hair_mat)
+	left_brow.position = Vector3(-0.08, 0.135, -0.175)
+	head_pivot.add_child(left_brow)
+	right_brow = MeshInstance3D.new()
+	right_brow.mesh = LowPolyMeshKit.make_box(Vector3(0.11, 0.032, 0.04), dark_hair_mat)
+	right_brow.position = Vector3(0.08, 0.135, -0.175)
+	head_pivot.add_child(right_brow)
+
+	# Floating 3D P1/P2 Overhead Identifier Chevron
+	marker_chevron = MeshInstance3D.new()
+	marker_chevron.mesh = LowPolyMeshKit.make_tapered_prism(0.16, 0.01, 0.24, 4, glow_mat)
+	marker_chevron.rotation.x = deg_to_rad(180.0)
+	marker_chevron.position = Vector3(0.0, 0.82, 0.0)
+	head_pivot.add_child(marker_chevron)
 
 	# Dizzy Stars
 	dizzy_stars_node = Node3D.new()

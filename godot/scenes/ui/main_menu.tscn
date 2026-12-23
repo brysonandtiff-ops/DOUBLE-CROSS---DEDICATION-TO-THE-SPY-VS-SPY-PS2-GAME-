@@ -45,19 +45,19 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="MainCard" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(980, 520)
+custom_minimum_size = Vector2(1060, 560)
 layout_mode = 2
 
 [node name="Pad" type="MarginContainer" parent="Center/MainCard"]
 layout_mode = 2
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 26
-theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 26
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 24
 
 [node name="VBox" type="VBoxContainer" parent="Center/MainCard/Pad"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
 [node name="LogoTitle" type="Label" parent="Center/MainCard/Pad/VBox"]
 layout_mode = 2
@@ -70,25 +70,30 @@ text = "DOUBLE CROSS"
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.184314, 0.65098, 1)
 horizontal_alignment = 1
-text = "SLICE 1: HOTEL HAVOC (V13 UPGRADE EVERYWHERE PASS)"
+text = "OPERATION: PRISM HEIST — V14 (5 VISUAL PLAYGROUNDS + STORY CAMPAIGN)"
 
 [node name="MatchRow" type="HBoxContainer" parent="Center/MainCard/Pad/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 alignment = 1
 
 [node name="ModeBtn" type="Button" parent="Center/MainCard/Pad/VBox/MatchRow"]
-custom_minimum_size = Vector2(260, 42)
+custom_minimum_size = Vector2(230, 42)
 layout_mode = 2
-text = "MODE: 2P SPY-VS-SPY"
+text = "MODE: STORY CAMPAIGN"
+
+[node name="StageBtn" type="Button" parent="Center/MainCard/Pad/VBox/MatchRow"]
+custom_minimum_size = Vector2(290, 42)
+layout_mode = 2
+text = "CH 01: HOTEL HAVOC"
 
 [node name="TimeBtn" type="Button" parent="Center/MainCard/Pad/VBox/MatchRow"]
-custom_minimum_size = Vector2(180, 42)
+custom_minimum_size = Vector2(150, 42)
 layout_mode = 2
 text = "TIME: 3 MIN"
 
 [node name="SplitBtn" type="Button" parent="Center/MainCard/Pad/VBox/MatchRow"]
-custom_minimum_size = Vector2(220, 42)
+custom_minimum_size = Vector2(190, 42)
 layout_mode = 2
 text = "SPLIT: VERTICAL"
 
@@ -145,19 +150,65 @@ text = "P2 Outfit"
 
 [node name="BriefingBox" type="MarginContainer" parent="Center/MainCard/Pad/VBox"]
 layout_mode = 2
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_bottom = 4
 
 [node name="BriefingText" type="Label" parent="Center/MainCard/Pad/VBox/BriefingBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.91, 0.98, 1)
-text = "MISSION 01 BRIEFING"
+autowrap_mode = 3
+text = "MISSION BRIEFING"
 
 [node name="StageRow" type="HBoxContainer" parent="Center/MainCard/Pad/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 16
 alignment = 1
 
 [node name="HotelBtn" type="Button" parent="Center/MainCard/Pad/VBox/StageRow"]
-custom_minimum_size = Vector2(360, 56)
+custom_minimum_size = Vector2(360, 54)
 layout_mode = 2
 text = "DEPLOY TO HOTEL HAVOC"
+
+[node name="CodexBtn" type="Button" parent="Center/MainCard/Pad/VBox/StageRow"]
+custom_minimum_size = Vector2(220, 54)
+layout_mode = 2
+text = "DOSSIER CODEX"
+
+[node name="CodexModal" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -460.0
+offset_top = -270.0
+offset_right = 460.0
+offset_bottom = 270.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Pad" type="MarginContainer" parent="CodexModal"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="CodexModal/Pad"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CodexText" type="Label" parent="CodexModal/Pad/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.9, 0.94, 1, 1)
+text = "CODEX"
+
+[node name="CodexCloseBtn" type="Button" parent="CodexModal/Pad/VBox"]
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "CLOSE CODEX"

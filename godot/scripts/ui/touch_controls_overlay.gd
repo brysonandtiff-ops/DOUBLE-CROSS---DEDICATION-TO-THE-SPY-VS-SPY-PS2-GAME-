@@ -26,6 +26,10 @@ func bind_spy(spy: SpyController, accent: Color) -> void:
 		if target_spy != null:
 			target_spy.trigger_jump_action()
 	)
+	_make_tap_btn(row, "DSH", Color("#FFD080"), func() -> void:
+		if target_spy != null:
+			target_spy.trigger_dash_action()
+	)
 	_make_tap_btn(row, "TRP", Color("#FF9F1C"), func() -> void:
 		if target_spy != null:
 			target_spy.trap_placer.plant_trap(target_spy)

@@ -1,11 +1,11 @@
 {
-  "engine_version": "DOUBLE-CROSS-V13-UPGRADE-EVERYWHERE-PASS",
-  "file_count": 61,
+  "engine_version": "DOUBLE-CROSS-V14-5-CHAPTER-STORY-AND-VISUAL-PLAYGROUNDS",
+  "file_count": 64,
   "files": [
     {
-      "bytes": 2308,
+      "bytes": 2293,
       "path": "README.md",
-      "sha256": "de3abb7f5fba231ce839c304d8e77e25ad5e7501ba6e8290d9802644a9afa057"
+      "sha256": "99685229e005abc2346d5054e5bf325b6b26bf4d7c66f03946ce4ff0620b115d"
     },
     {
       "bytes": 16785,
@@ -13,9 +13,9 @@
       "sha256": "2a7eaf963441f890642ca62b0beef95e70c9cd363647ebce341635c8ad8a59e6"
     },
     {
-      "bytes": 4383,
+      "bytes": 4405,
       "path": "addons/sire_horizon_inspector/horizon_together_matrix.gd",
-      "sha256": "4a6df185ad001cb746b3da4d48d32b0140c09d02ddc208cab0ea2468d71af991"
+      "sha256": "cf111a3ef734982b614df23e0004ae255518a884ae6e9e44ec6a90eba80cfa80"
     },
     {
       "bytes": 318,
@@ -43,14 +43,14 @@
       "sha256": "2f22d63d6cfd67d98e145e45e8251c486530c686da8bc3f90201e411cd8a85a8"
     },
     {
-      "bytes": 1093,
+      "bytes": 1173,
       "path": "data/model_assembly_config.json",
-      "sha256": "4c8236424b865db71ef6d349fa2324d168b005dadef4a7510bc44e769f5aafee"
+      "sha256": "baa0ae719b994ef11f8fad0101d8765202a70f78c07e2c86e2861d5fdfcb3b12"
     },
     {
-      "bytes": 16342,
+      "bytes": 18021,
       "path": "project.godot",
-      "sha256": "fdc98ccf7f38d6d57eb8a07c9263b0918b3d7a51d43f5e76ec119314970ebbae"
+      "sha256": "72de1b5fabf0248bdceb163e7b25c1a8ac97d80fc897224c3bac49624535f2ab"
     },
     {
       "bytes": 2005,
@@ -58,14 +58,14 @@
       "sha256": "8aad540caed90fdfa49196601dbf208c6c1516fb8bede4209965fcaad8d5302d"
     },
     {
-      "bytes": 26565,
+      "bytes": 26495,
       "path": "scenes/main/hotel_slice_main.tscn",
-      "sha256": "3e345ba133ed39b647cc2e854e623d0858324bb23310cb3e85d95e9dbf82f357"
+      "sha256": "fa52e5603e36b6303eee0114012b28fe592dc66b5436fe45c58133195b700153"
     },
     {
-      "bytes": 5190,
+      "bytes": 6639,
       "path": "scenes/ui/main_menu.tscn",
-      "sha256": "3d8165bd2875899420988a66d262a1b3082fd88b2c3751ee3360f97c61b56eae"
+      "sha256": "d855be6a94a9c9fdbb2ba91df6731b1104642c2b86e0e060269fb56bb45d5cd5"
     },
     {
       "bytes": 1434,
@@ -93,24 +93,24 @@
       "sha256": "ef51933feab9ea846853dfcf300fd1f201c85bf8c800d006ee84d6b06ccf4b5c"
     },
     {
-      "bytes": 5775,
+      "bytes": 6713,
       "path": "scripts/actors/spy_animator.gd",
-      "sha256": "2dea6f3b9408b5b957bc372b400c07a8815ca0be0ef1c728d66fec692c7dfafa"
+      "sha256": "8c3ce3f8edcf739e3f2acb76768e90ed0296b91fc9b5dd7e5a36d497efd75b70"
     },
     {
-      "bytes": 9538,
+      "bytes": 11078,
       "path": "scripts/actors/spy_controller.gd",
-      "sha256": "943e186b5ff5f95e0d2959306427494094b55820a8907bead2abdb933912c649"
+      "sha256": "c0443ac0e47a10ec8d92195fc86b65e3c7746d48b89b1d92f3eb466e27d9c1b2"
     },
     {
-      "bytes": 12086,
+      "bytes": 13676,
       "path": "scripts/actors/spy_visual_builder.gd",
-      "sha256": "65b4f6f121de6dbedb86149c94a27afdcb78355db87ed95d2418563ec10da088"
+      "sha256": "982ac7f1076218e3b58538ef1def1640287e6ffca76c2d5ef53cd9f2e643532f"
     },
     {
-      "bytes": 5487,
+      "bytes": 6970,
       "path": "scripts/ai/general_clockwork_boss.gd",
-      "sha256": "7e33daf483651c06b7e61a029737db3f2a601a4b3c87e86b825b7ba4881bee89"
+      "sha256": "2b27d71e49492b87166d79f7c4e7c88879eba2aae959f6d8f5b308df453c5323"
     },
     {
       "bytes": 3674,
@@ -123,14 +123,14 @@
       "sha256": "5f02052cae8d888a66f740cd636b3d61ea4c92c79925a02acba7a648ae32327e"
     },
     {
-      "bytes": 753,
+      "bytes": 1069,
       "path": "scripts/core/game_session.gd",
-      "sha256": "f44fce60fade9326be5e0b791d923c9005deb9fa48ce2074e8592de679ecf82f"
+      "sha256": "1fdf436494f70e9250325bcdbe4cfb5801639500f8df893aaf04dab20fc1b09e"
     },
     {
-      "bytes": 6936,
+      "bytes": 9221,
       "path": "scripts/core/juice_manager.gd",
-      "sha256": "b4727b8fe7eecf51e1ce93faeeecb67b2fcfab4e426f76ba3b4f5b7f010fa80a"
+      "sha256": "98260c6c5fa127cfb8317002fef47d86cde75be3163ae1142e93116495d901bf"
     },
     {
       "bytes": 4812,
@@ -138,9 +138,9 @@
       "sha256": "ccf3b042f13ff2772e3881f4d8c1926c4d993540401f57a77241ecd65fb6af72"
     },
     {
-      "bytes": 10636,
+      "bytes": 13728,
       "path": "scripts/core/lowpoly_mesh_kit.gd",
-      "sha256": "bb544521b2cded6e8c1398d0eb09ee915cceca15792792981a0e167d41e5c342"
+      "sha256": "c3d64fc4f3aae4206db4d0db3acaa12090930a2310681560fda10e45466cb094"
     },
     {
       "bytes": 6132,
@@ -153,9 +153,14 @@
       "sha256": "33ecbfe207ae4ba246528e583f55bc68ccd0953b2ff738c19b0b78f83e0afa63"
     },
     {
-      "bytes": 23730,
+      "bytes": 29770,
       "path": "scripts/main/hotel_slice_director.gd",
-      "sha256": "6086898cc9173130d07153fbd33166066eef356ba966cc5aefb2baf799b94f79"
+      "sha256": "4a9f91306aba2f8c8f2f3509de9f80020c758be8e786fe6f5c6ec0627a2fb4e3"
+    },
+    {
+      "bytes": 13640,
+      "path": "scripts/story/story_campaign_data.gd",
+      "sha256": "cb565b6e725120d37b14de6f1c961300c9ca33fa21a4c2d1ec9ea280b0ab93b5"
     },
     {
       "bytes": 2806,
@@ -178,14 +183,14 @@
       "sha256": "7d53982ce48ac42f41d3a893d268a6aa51e9d7744e944baf744e4a607f344c00"
     },
     {
-      "bytes": 4476,
+      "bytes": 7497,
       "path": "scripts/ui/main_menu_controller.gd",
-      "sha256": "df4a5cf1e3ef038932595fa0deebefe1fd7bba22dc8067a2d6af53bbf014f0ae"
+      "sha256": "a30788efd7dbefd8bfa913edad1a2fe19283d2455f68d0194d6de71e924f7859"
     },
     {
-      "bytes": 3589,
+      "bytes": 4162,
       "path": "scripts/ui/match_overlay_ui.gd",
-      "sha256": "f10619c3e1815f409721c9531b8dcf79c65159766fae5c71364efd767d2fd228"
+      "sha256": "893434fba77e3576e04559a5dcdce0b11ff14ccd0b81afa427ffabd2886c2cc2"
     },
     {
       "bytes": 5421,
@@ -208,9 +213,14 @@
       "sha256": "94f473caceb81ed0f71c45878e9f70cffbcf6d72db29bd3c11aa64bb90d334bd"
     },
     {
-      "bytes": 2649,
+      "bytes": 8193,
+      "path": "scripts/ui/story_comm_ui.gd",
+      "sha256": "43353ae354d0ab1f76118757d4af963b4ad46e3851b775c151188bd110a4e151"
+    },
+    {
+      "bytes": 2774,
       "path": "scripts/ui/touch_controls_overlay.gd",
-      "sha256": "8fed61bc5dad4377fd20a93f4790e9bc059457b2175423054e71e03f40efd473"
+      "sha256": "d30a0381367278361a3e5aaed9185c3f54fecdfd1545f9d2a681c5b7ee0335c9"
     },
     {
       "bytes": 2511,
@@ -233,9 +243,9 @@
       "sha256": "e3d4bc6d28724ea9541be4fd6b0ece85426c0583565fb00753a227cb9c4439b0"
     },
     {
-      "bytes": 24632,
+      "bytes": 41186,
       "path": "scripts/world/hotel_environment_builder.gd",
-      "sha256": "c7c3d113234a8025aba7363507dff4b6a7d50cd35c8256def40f5d17962c59ad"
+      "sha256": "7dd7286d528d02d3b3d19a4ed27c1412e73910805537e790a784c5964e7136d3"
     },
     {
       "bytes": 1966,
@@ -258,9 +268,14 @@
       "sha256": "7c4c06332f334946fab753c8c466022bb525f7cc62c882bb8f9c059ca58899a0"
     },
     {
-      "bytes": 2747,
+      "bytes": 2399,
+      "path": "scripts/world/secret_dossier_pickup.gd",
+      "sha256": "0647e701ad2c4398fdc5136a1c801aff761bde6243fcff903d8ea807a48aa934"
+    },
+    {
+      "bytes": 3496,
       "path": "scripts/world/trap_base.gd",
-      "sha256": "3c9649eb407e181b4412f2e2a14400b89ca49fd1d07c73187742231287757879"
+      "sha256": "4b3e84df67606b2ec061aa8854a42dddc4e45fd2d3aa70cade5630346071810f"
     },
     {
       "bytes": 1022,
@@ -293,14 +308,14 @@
       "sha256": "5b14f8e49fb0ccf3a6e99c3b69ac03c39a29b3adf96a4daea2f91f27a562eaad"
     },
     {
-      "bytes": 2163,
+      "bytes": 1844,
       "path": "sire_walkthrough.json",
-      "sha256": "d6561e0d7fef5794e48abd7d3460f10c23fdab203752a3a5d27924af74ba3db5"
+      "sha256": "2c1d11a6b564a5a8c391b7fed074fa89be2c4d7a8861353924ba4f037c5fb161"
     },
     {
-      "bytes": 8661,
+      "bytes": 11239,
       "path": "tests/run_upgrade_verification.gd",
-      "sha256": "92edaa1f9035958578c42e9c89557c1ca68a429eeb248c7c60e684d228f9f26f"
+      "sha256": "ab109cafdfe24f284b31f5dbdc09510c4a933a5c57e6fa99ff359af0da735f25"
     },
     {
       "bytes": 1477,

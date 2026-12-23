@@ -653,12 +653,12 @@ theme_override_constants/margin_bottom = 16
 
 [node name="HelpText" type="Label" parent="MatchOverlayUI/HelpDrawer/Pad"]
 layout_mode = 2
-text = "DOUBLE CROSS — CONTROLS & HEIST GUIDE  (Press [H] to Close)
+text = "DOUBLE CROSS V14 — CONTROLS & STORY GUIDE  (Press [H] to Close)
 
-• P1 CYAN:  Move [WASD]  Jump [Space]  Sneak [Shift]  Use/Hide [F]  Plant/Rig [T]  Gadget [E]  Wheel [C]  Outfit [Q]
-• P2 MAGENTA:  Move [Arrows]  Jump [Enter]  Sneak [Ctrl]  Use/Hide [.]  Plant/Rig [B]  Gadget [/]  Wheel [M]  Outfit [,]
-• SNEAK-DEFUSE:  Hold Sneak + Use [F / .] next to a rigged safe to defuse & score +100!
-• GLOBAL:  [1/2/3] 1P AI / Co-Op / Versus   •   [Tab] Split Layout   •   [L] Lighting   •   [K] Boss   •   [V] Touch UI   •   [F10] Inspector   •   [F8] 9-Step Test   •   [F7] FreeCam   •   [F4] Menu"
+• P1 CYAN:  Move [WASD]  Jump [Space]  Dash [X]  Sneak [Shift]  Use/Hide [F]  Rig [T]  Gadget [E]  Wheel [C]  Outfit [Q]
+• P2 MAGENTA:  Move [Arrows]  Jump [Enter]  Dash [;]  Sneak [Ctrl]  Use/Hide [.]  Rig [B]  Gadget [/]  Wheel [M]  Outfit [,]
+• COUNTERPLAY:  Hold Sneak + [F/.] near rigged safes (+100 Defuse) or floor traps (+75 Reclaim)!
+• GLOBAL:  []] Next Chapter  [N] Music  [1/2/3] Mode  [Tab] Split  [L] Mood  [K] Boss  [V] Touch  [F10] Inspector  [F4] Menu"
 
 [node name="CenterCard" type="PanelContainer" parent="MatchOverlayUI"]
 anchors_preset = 8

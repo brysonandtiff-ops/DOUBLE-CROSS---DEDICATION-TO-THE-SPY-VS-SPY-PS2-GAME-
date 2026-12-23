@@ -1,89 +1,22 @@
 {
-  "game_name": "DOUBLE CROSS — Slice 1: Hotel Havoc (V13 Upgrade Everywhere Pass)",
+  "game_name": "DOUBLE CROSS — V14: 5-Chapter Story & All Visual Playgrounds",
   "mode": "scenario_steps",
-  "notes": "12-step hands-free Hotel Havoc heist movie & screenshot walkthrough for DOUBLE CROSS V13.",
+  "notes": "14-step hands-free heist movie & screenshot walkthrough for DOUBLE CROSS V14.",
   "steps": [
-    {
-      "type": "wait",
-      "seconds": 0.9,
-      "label": "Boot 2P Vertical Split-Screen HUD"
-    },
-    {
-      "type": "screenshot",
-      "name": "01_vertical_split_vector_hud"
-    },
-    {
-      "type": "hold_action",
-      "action": "p1_up",
-      "seconds": 1.3,
-      "label": "Cyan Agent Lobby Advance"
-    },
-    {
-      "type": "tap_action",
-      "action": "p1_cycle_disguise",
-      "seconds": 0.25,
-      "label": "Cycle Spy Disguise"
-    },
-    {
-      "type": "tap_action",
-      "action": "p1_cycle_gadget",
-      "seconds": 0.35,
-      "label": "Flash Radial Gadget Wheel"
-    },
-    {
-      "type": "screenshot",
-      "name": "02_radial_gadget_wheel_and_disguise"
-    },
-    {
-      "type": "tap_action",
-      "action": "p1_gadget",
-      "seconds": 0.4,
-      "label": "Deploy Active Spy Gadget / Holo Decoy"
-    },
-    {
-      "type": "tap_action",
-      "action": "toggle_split_mode",
-      "seconds": 0.4,
-      "label": "Switch to Horizontal Split-Screen"
-    },
-    {
-      "type": "screenshot",
-      "name": "03_horizontal_split_and_gadget"
-    },
-    {
-      "type": "teleport_player",
-      "group": "spies",
-      "position": [
-        -8.5,
-        0.2,
-        -0.8
-      ],
-      "seconds": 0.35,
-      "label": "Move to Microfilm Safe"
-    },
-    {
-      "type": "tap_action",
-      "action": "p1_interact",
-      "seconds": 0.45,
-      "label": "Loot Safe & Trigger Heist Combo Streak"
-    },
-    {
-      "type": "tap_action",
-      "action": "trigger_boss_lockdown",
-      "seconds": 0.6,
-      "label": "Trigger General Clockwork Lockdown Climax"
-    },
-    {
-      "type": "screenshot",
-      "name": "04_general_clockwork_boss_lockdown"
-    },
-    {
-      "type": "call_autoload",
-      "autoload": "HorizonInspector",
-      "method": "run_automated_slice_verification",
-      "args": [],
-      "seconds": 0.4,
-      "label": "Run 9-Step One Playable Slice Verification"
-    }
+    { "type": "wait", "seconds": 0.9, "label": "Boot 2P Vertical Split-Screen HUD" },
+    { "type": "screenshot", "name": "01_vertical_split_vector_hud" },
+    { "type": "hold_action", "action": "p1_up", "seconds": 1.1, "label": "Cyan Agent Lobby Advance" },
+    { "type": "tap_action", "action": "p1_dash", "seconds": 0.3, "label": "Spy Dash Afterimage" },
+    { "type": "tap_action", "action": "p1_cycle_disguise", "seconds": 0.25, "label": "Cycle Spy Disguise" },
+    { "type": "tap_action", "action": "p1_cycle_gadget", "seconds": 0.35, "label": "Flash Radial Gadget Wheel" },
+    { "type": "screenshot", "name": "02_radial_gadget_wheel_and_disguise" },
+    { "type": "tap_action", "action": "p1_gadget", "seconds": 0.4, "label": "Deploy Active Spy Gadget" },
+    { "type": "tap_action", "action": "toggle_split_mode", "seconds": 0.4, "label": "Switch to Horizontal Split-Screen" },
+    { "type": "screenshot", "name": "03_horizontal_split_and_gadget" },
+    { "type": "teleport_player", "group": "spies", "position": [-8.5, 0.2, -0.8], "seconds": 0.35, "label": "Move to Microfilm Safe" },
+    { "type": "tap_action", "action": "p1_interact", "seconds": 0.45, "label": "Loot Safe & Trigger Heist Combo Streak" },
+    { "type": "tap_action", "action": "trigger_boss_lockdown", "seconds": 0.6, "label": "Trigger General Clockwork Lockdown Climax" },
+    { "type": "screenshot", "name": "04_general_clockwork_boss_lockdown" },
+    { "type": "call_autoload", "autoload": "HorizonInspector", "method": "run_automated_slice_verification", "args": [], "seconds": 0.4, "label": "Run 9-Step One Playable Slice Verification" }
   ]
 }

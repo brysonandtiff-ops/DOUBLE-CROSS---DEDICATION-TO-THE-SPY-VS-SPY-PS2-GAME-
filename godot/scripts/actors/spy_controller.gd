@@ -7,12 +7,18 @@ class_name SpyController
 @export var walk_speed: float = 6.8
 @export var sneak_speed: float = 3.3
 @export var jump_velocity: float = 8.8
+@export var dash_speed: float = 16.5
 
 enum State { IDLE, SNEAK, RUN, FALL, STUNNED, VICTORY }
 var state: State = State.IDLE
 var health: float = 100.0
 var stun_timer: float = 0.0
 var bounce_suit_timer: float = 0.0
+var dash_timer: float = 0.0
+var dash_invuln_timer: float = 0.0
+var dash_cooldown: float = 0.0
+var _dash_dir: Vector3 = Vector3.FORWARD
+
 var ai_controlled: bool = false
 var hidden_in_wardrobe: bool = false
 var current_wardrobe: Node = null
@@ -38,6 +44,7 @@ var _was_on_floor: bool = true
 
 signal health_changed(player_id: int, new_health: float)
 signal trap_hit(player_id: int, world_pos: Vector3)
+signal spy_dashed(player_id: int, world_pos: Vector3)
 signal inventory_changed(player_id: int, items: Array[String], has_case: bool)
 signal intel_dropped(player_id: int, item_code: String, drop_pos: Vector3)
 signal master_case_dropped(player_id: int, drop_pos: Vector3)
@@ -101,6 +108,9 @@ func reset_spy(spawn_pos: Vector3) -> void:
 	health = 100.0
 	stun_timer = 0.0
 	bounce_suit_timer = 0.0
+	dash_timer = 0.0
+	dash_invuln_timer = 0.0
+	dash_cooldown = 0.0
 	is_sneaking_input = false
 	touch_move_override = Vector2.ZERO
 	touch_sneak_override = false
@@ -115,6 +125,25 @@ func reset_spy(spawn_pos: Vector3) -> void:
 
 func trigger_jump_action() -> void:
 	_jump_buffer = 0.14
+
+func trigger_dash_action(override_dir: Vector3 = Vector3.ZERO) -> bool:
+	if hidden_in_wardrobe or stun_timer > 0.0 or dash_cooldown > 0.0:
+		return false
+	var dir: Vector3 = override_dir
+	dir.y = 0.0
+	if dir.length_squared() < 0.01:
+		dir = -global_transform.basis.z
+		dir.y = 0.0
+	if dir.length_squared() < 0.01:
+		dir = Vector3.FORWARD
+	_dash_dir = dir.normalized()
+	dash_timer = 0.22
+	dash_invuln_timer = 0.28
+	dash_cooldown = 1.6
+	if visual_builder != null and get_parent() != null:
+		visual_builder.spawn_dash_ghost(get_parent())
+	emit_signal("spy_dashed", player_id, global_position)
+	return true
 
 func get_nearby_prompt() -> String:
 	if hidden_in_wardrobe:
@@ -132,6 +161,10 @@ func _physics_process(delta: float) -> void:
 	var prefix: String = "p%d_" % player_id
 	if bounce_suit_timer > 0.0:
 		bounce_suit_timer = maxf(0.0, bounce_suit_timer - delta)
+	if dash_invuln_timer > 0.0:
+		dash_invuln_timer = maxf(0.0, dash_invuln_timer - delta)
+	if dash_cooldown > 0.0:
+		dash_cooldown = maxf(0.0, dash_cooldown - delta)
 
 	if hidden_in_wardrobe:
 		velocity = Vector3.ZERO
@@ -172,6 +205,15 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
+	if dash_timer > 0.0:
+		dash_timer = maxf(0.0, dash_timer - delta)
+		velocity.x = _dash_dir.x * dash_speed
+		velocity.z = _dash_dir.z * dash_speed
+		state = State.RUN
+		expression_rig.set_expression(ExpressionRig.SpyExpr.SMUG)
+		move_and_slide()
+		return
+
 	var input_vec: Vector2 = Vector2.ZERO
 	var sneaking: bool = false
 
@@ -197,9 +239,10 @@ func _physics_process(delta: float) -> void:
 		input_vec = Input.get_vector(prefix + "left", prefix + "right", prefix + "up", prefix + "down")
 		if touch_move_override != Vector2.ZERO:
 			input_vec = touch_move_override
+		if InputMap.has_action(prefix + "dash") and Input.is_action_just_pressed(prefix + "dash"):
+			trigger_dash_action(Vector3(input_vec.x, 0.0, input_vec.y))
 		sneaking = Input.is_action_pressed(prefix + "sneak") or touch_sneak_override
 
-	# Always persist sneaking flag so stationary Sneak-Defuse works reliably
 	is_sneaking_input = sneaking
 
 	var speed: float = sneak_speed if sneaking else walk_speed
@@ -230,12 +273,15 @@ func _physics_process(delta: float) -> void:
 
 func _try_interact() -> void:
 	for area: Area3D in interact_area.get_overlapping_areas():
+		if is_sneaking_input and area.has_method("reclaim_trap"):
+			if bool(area.call("reclaim_trap", self)):
+				return
 		if area.has_method("interact"):
 			area.call("interact", self)
 			return
 
 func apply_trap_stun(duration: float, launch_impulse: Vector3 = Vector3.ZERO, damage: float = 15.0) -> void:
-	if hidden_in_wardrobe:
+	if hidden_in_wardrobe or dash_invuln_timer > 0.0:
 		return
 	if gadget_system != null and gadget_system.shield_active:
 		return

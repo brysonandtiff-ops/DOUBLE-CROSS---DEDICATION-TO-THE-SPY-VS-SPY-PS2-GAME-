@@ -1,18 +1,29 @@
 extends Node3D
 class_name JuiceManager
-## 4-voice polyphonic procedural audio synth + zero-primitive confetti + HORIZON shockwaves.
+## 4-voice polyphonic procedural SFX synth + adaptive spy-jazz bassline groove
+## + zero-primitive confetti + HORIZON shockwaves.
 
 const MIX_RATE: float = 22050.0
 const MAX_VOICES: int = 4
+const BASS_NOTES_HZ: Array[float] = [65.41, 77.78, 87.31, 92.50, 98.00, 87.31, 77.78, 73.42]
 
 var _audio_player: AudioStreamPlayer
 var _playback: AudioStreamGeneratorPlayback
+var _music_player: AudioStreamPlayer
+var _music_playback: AudioStreamGeneratorPlayback
+var music_enabled: bool = true
+var _music_high_intensity: bool = false
+var _music_step: int = 0
+var _music_step_t: float = 0.0
+var _music_phase: float = 0.0
+
 var _voices: Array[Dictionary] = []
 var _confetti_mesh_cache: ArrayMesh
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
+	music_enabled = GameSession.music_enabled
 	for _i: int in range(MAX_VOICES):
 		_voices.append({
 			"active": false,
@@ -31,11 +42,34 @@ func _ready() -> void:
 	_audio_player.stream = gen
 	_audio_player.volume_db = -8.0
 	add_child(_audio_player)
+
+	_music_player = AudioStreamPlayer.new()
+	var mgen: AudioStreamGenerator = AudioStreamGenerator.new()
+	mgen.mix_rate = MIX_RATE
+	mgen.buffer_length = 0.12
+	_music_player.stream = mgen
+	_music_player.volume_db = -17.0
+	add_child(_music_player)
+
 	if DisplayServer.get_name() != "headless":
 		_audio_player.play()
 		_playback = _audio_player.get_stream_playback() as AudioStreamGeneratorPlayback
+		_music_player.play()
+		_music_playback = _music_player.get_stream_playback() as AudioStreamGeneratorPlayback
+
+func set_music_intensity(high: bool) -> void:
+	_music_high_intensity = high
+
+func toggle_music() -> bool:
+	music_enabled = not music_enabled
+	GameSession.music_enabled = music_enabled
+	return music_enabled
 
 func _process(_delta: float) -> void:
+	_pump_sfx()
+	_pump_music()
+
+func _pump_sfx() -> void:
 	if _playback == null:
 		return
 	var any_active: bool = false
@@ -74,6 +108,26 @@ func _process(_delta: float) -> void:
 		mix = clampf(mix, -0.95, 0.95)
 		_playback.push_frame(Vector2(mix, mix))
 
+func _pump_music() -> void:
+	if _music_playback == null:
+		return
+	var frames: int = _music_playback.get_frames_available()
+	if not music_enabled:
+		for _i: int in range(frames):
+			_music_playback.push_frame(Vector2.ZERO)
+		return
+	var step_len: float = 0.22 if _music_high_intensity else 0.36
+	for _i: int in range(frames):
+		_music_step_t += 1.0 / MIX_RATE
+		if _music_step_t >= step_len:
+			_music_step_t = 0.0
+			_music_step = (_music_step + 1) % BASS_NOTES_HZ.size()
+		var freq: float = BASS_NOTES_HZ[_music_step] * (1.12 if _music_high_intensity and _music_step % 2 == 1 else 1.0)
+		_music_phase = fmod(_music_phase + freq / MIX_RATE, 1.0)
+		var env: float = maxf(0.0, 1.0 - (_music_step_t / step_len) * 1.15)
+		var bass: float = (4.0 * absf(_music_phase - 0.5) - 1.0) * 0.40 * env
+		_music_playback.push_frame(Vector2(bass, bass))
+
 func _alloc_voice() -> Dictionary:
 	for v: Dictionary in _voices:
 		if not bool(v["active"]):
@@ -88,6 +142,14 @@ func play_sfx(kind: String) -> void:
 	v["wave"] = 0
 	v["gain"] = 0.24
 	match kind:
+		"dash":
+			v["freq"] = 520.0; v["end_freq"] = 180.0; v["duration"] = 0.16; v["wave"] = 3; v["gain"] = 0.20
+		"reclaim":
+			v["freq"] = 480.0; v["end_freq"] = 960.0; v["duration"] = 0.18; v["wave"] = 2
+		"dossier":
+			v["freq"] = 587.0; v["end_freq"] = 1175.0; v["duration"] = 0.34; v["wave"] = 2
+		"bumper":
+			v["freq"] = 180.0; v["end_freq"] = 840.0; v["duration"] = 0.24; v["wave"] = 0; v["gain"] = 0.28
 		"boing":
 			v["freq"] = 190.0; v["end_freq"] = 740.0; v["duration"] = 0.28; v["wave"] = 0
 		"bounce":

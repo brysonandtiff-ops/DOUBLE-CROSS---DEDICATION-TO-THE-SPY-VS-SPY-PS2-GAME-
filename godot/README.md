@@ -1,11 +1,14 @@
-# DOUBLE CROSS — Slice 1: Hotel Havoc (V13 Upgrade Everywhere Pass)
+# DOUBLE CROSS — V14: 5-Chapter Story & All Visual Playgrounds
 
-> **Prototype Status:** Full-featured **Slice 1 (Hotel Havoc)** V13 showcase. Pack all **4 Secret Intel Items** (`[M]`, `[K]`, `[D]`, `[C]`) into the **Master Spy Briefcase** (`[CASE]`), survive the **Final-Minute General Clockwork Phase 2 Overdrive Lockdown**, and board the descending **Neon Escape Chopper** on the Mezzanine Extraction Pad! Final `.glb` art remains unlocked pending joint brother-and-sister approval.
+> **Prototype Status:** Full **5-Chapter Story Campaign (*Operation: Prism Heist*)** with 5 distinct playable visual playgrounds, all 5/5 canonical HORIZON shaders bound in-scene, Spy Dash, Sneak-Reclaim, adaptive spy-jazz music, and a persistent Dossier Codex. Final `.glb` art remains unlocked pending joint creator approval.
 
-## Key Upgrades in V13 ("Upgrade Everywhere Pass")
-- **Zero-Primitive Faceted Low-Poly Pipeline (`LowPolyMeshKit`):** All world, actor, gadget, trap, guard, boss, and particle geometry uses faceted `ArrayMesh`es with clean UVs & normals, activating `neon_trim.gdshader`, `horizon_scanner_pulse.gdshader`, `horizon_foliage_wind.gdshader`, and `horizon_volumetric_lantern.gdshader` across the hotel while keeping Mobile 2P split-screen lean.
-- **Core Bugfixes & Real Controller Remapping:** Fixed the fatal `MatchManager.add_score` `delta` compile error, fixed broken multi-line strings in `HorizonDevInspector`, removed duplicate class scripts, fixed stationary Sneak-Defuse, fixed wardrobe exit targeting, and wired real `InputMap` joypad device remapping into `HorizonTogetherMatrix`.
-- **Articulated Spies & All 4 3D Disguises:** Added arms, expressive 3D morphing mouths, crooked shades/goggles, emerald cloak & hit-flash shader uniforms, victory dance, and a full **Tiny Tux & Handlebar Mustache** 3D disguise alongside Bellhop and Lamp Stealth palms.
-- **6 Distinct Gadgets:** Extending spring-loaded **Boxing Glove** punch, **Magnetic Briefcase** pulse/yank, **Holo Umbrella** barrier, **Holo Clone** lure, **Inflatable Bounce Suit** super-jump & knockback aura, and moving **RC Decoy Bot**.
-- **Phase 2 Mech-Boss Overdrive & Crimson Lockdown:** Below 50% HP, **General Clockwork** shifts into Phase 2 with faster sweeping lasers, pulsing shockwave rings, and dynamic **LOCKDOWN CRIMSON** lighting.
-- **Smarter Rival AI, 4-Voice Synth & Full Save/Restore:** Staircase verticality navigation, Lamp Stealth near guards, gadget/defuse behavior, polyphonic Web/Mobile-safe procedural synth, live Combo Streak & Action Prompt HUD pills, expanded Main Menu loadout previews, and full save/restore state round-trip.
+## Key Upgrades in V14
+- **All 5 Distinct Playable Visual Areas** (switch anytime with `]` or from the Main Menu):
+  1. **CH 01: Hotel Havoc** — Art Deco fluted pillars, neon skyline backdrop, swaying palms, brass chandelier & **Neon Escape Chopper**.
+  2. **CH 02: Clockwork Underlab** — Hazard-striped lab, glowing Cryo-Vats, spinning Reactor Core, periodic Tesla Overload rings & **Escape Drill-Pod**.
+  3. **CH 03: Neon Orient Express** — Mahogany/brass train arches, 12 scrolling parallax night spires & **Rooftop Aero-Hook**.
+  4. **CH 04: Funhouse Mirage** — Rotating neon Ferris Wheel backdrop, interactive bounce **Carnival Bumpers** & **Spy Hot-Air Balloon**.
+  5. **CH 05: Aegis Sky-Vault HQ** — Obsidian/gold cyber grid, rotating Holographic Spy Globe, monolith vaults & **Delta-Wing Stealth Extraction Jet**.
+- **All 5/5 Canonical HORIZON Shaders Live In-Scene:** Procedural stylized checkerboard/stripe PBR (`horizon_pbr_standard`) & ORM (`horizon_orm_advanced`) textures join `horizon_foliage_wind`, `horizon_scanner_pulse`, and `horizon_volumetric_lantern` — with `0` `PrimitiveMesh` nodes across all 5 stages.
+- **Story Campaign, Radio Banter & Dossier Codex:** `StoryCampaignData` + `StoryCommUI` add chapter intro/outro briefings, live mid-match spy radio banter (Q-Byte, Cyan, Magenta, Clockwork), collectible **Secret Lore Dossiers** (`+250 PTS`), cast bios, and persistent chapter star ratings (`user://double_cross_campaign.json`).
+- **Gameplay, Characters & Audio:** Expressive 3D **eyebrows** & floating overhead P1/P2 chevrons, **Spy Dash / Dive-Roll** (`X` / `;` / Touch `DSH`) with invulnerability frames & afterimage ghosts, **Sneak-Reclaim** (`Shift + F/.`) on floor traps (`+75 PTS`), 2nd patrol **Mezzanine Hover-Drone** on Ch 2–5, **Golden Overlord Crown** for General Clockwork Mk.II, and toggleable (`[N]`) adaptive spy-jazz walking bassline music!

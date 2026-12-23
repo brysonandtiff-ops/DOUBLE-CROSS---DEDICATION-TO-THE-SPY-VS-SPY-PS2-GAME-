@@ -122,6 +122,22 @@ func _process(delta: float) -> void:
 			3: target_m_scale = Vector3(1.35, 1.15, 1.0) # SMUG grin
 			6: target_m_scale = Vector3(1.2, 1.8, 1.2) # DIZZY
 		visual_root.mouth_node.scale = visual_root.mouth_node.scale.lerp(target_m_scale, delta * 12.0)
+		if visual_root.left_brow != null and visual_root.right_brow != null:
+			var brow_tilt: float = 0.0
+			var brow_y: float = 0.135
+			match expr_id:
+				1: brow_tilt = 0.34; brow_y = 0.125 # SNEAKY scheming
+				2: brow_tilt = -0.35; brow_y = 0.175 # PANIC raised
+				3: brow_tilt = 0.22; brow_y = 0.140 # SMUG
+				6: brow_tilt = -0.45; brow_y = 0.155 # DIZZY
+			visual_root.left_brow.rotation.z = lerpf(visual_root.left_brow.rotation.z, -brow_tilt, delta * 12.0)
+			visual_root.right_brow.rotation.z = lerpf(visual_root.right_brow.rotation.z, brow_tilt, delta * 12.0)
+			visual_root.left_brow.position.y = lerpf(visual_root.left_brow.position.y, brow_y, delta * 12.0)
+			visual_root.right_brow.position.y = lerpf(visual_root.right_brow.position.y, brow_y, delta * 12.0)
+
+	if visual_root.marker_chevron != null:
+		visual_root.marker_chevron.position.y = 0.84 + sin(_time * 4.5) * 0.08
+		visual_root.marker_chevron.rotation.y += delta * 2.2
 
 	var sq: Vector3 = Vector3(1.0 + _squash_offset, 1.0 - _squash_offset * 0.85, 1.0 + _squash_offset)
 	if state_val == 3:
