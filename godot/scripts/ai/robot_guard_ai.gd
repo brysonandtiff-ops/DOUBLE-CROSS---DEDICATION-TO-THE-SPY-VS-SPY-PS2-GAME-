@@ -116,6 +116,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 	if _stun_timer > 0.0:
 		_stun_timer -= delta
+		velocity.x = 0.0
+		velocity.z = 0.0
 		state = GuardState.STUNNED
 		_update_status_visuals()
 		move_and_slide()

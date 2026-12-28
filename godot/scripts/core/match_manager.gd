@@ -31,16 +31,19 @@ signal timer_tick(seconds_left: float)
 signal final_minute_climax()
 signal match_ended(winner_label: String, final_scores: Dictionary, awards_line: String)
 
+# Resolve after autoload startup so Godot 4.8 --script tests can preload this class.
+@onready var _session: Node = get_node("/root/GameSession")
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	match_mode = GameSession.selected_mode as MatchMode
-	round_duration_seconds = GameSession.round_duration_seconds
+	match_mode = _session.selected_mode as MatchMode
+	round_duration_seconds = _session.round_duration_seconds
 	start_match(match_mode)
 
 func start_match(new_mode: MatchMode = match_mode) -> void:
 	match_mode = new_mode
-	GameSession.selected_mode = int(match_mode)
-	round_duration_seconds = GameSession.round_duration_seconds
+	_session.selected_mode = int(match_mode)
+	round_duration_seconds = _session.round_duration_seconds
 	time_remaining = round_duration_seconds
 	scores = {1: 0, 2: 0}
 	stats = {
@@ -68,7 +71,10 @@ func get_combo_timer_ratio(player_id: int) -> float:
 
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("open_main_menu"):
-		GameSession.open_menu()
+		_session.open_menu()
+		return
+	# The briefing pauses the tree outside of the normal match pause state.
+	if get_tree().paused and state != MatchState.PAUSED:
 		return
 	if Input.is_action_just_pressed("pause_match"):
 		toggle_pause()

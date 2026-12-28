@@ -14,6 +14,8 @@ extends Node3D
 @onready var p1_hud: HUDSplitScreen = $SplitScreenManager/SplitContainer/P1Container/P1HUD
 @onready var p2_hud: HUDSplitScreen = $SplitScreenManager/SplitContainer/P2Container/P2HUD
 
+const Birthday = preload("res://scripts/main/birthday_incident.gd")
+var birthday: Birthday
 var story_comm: StoryCommUI
 var mezz_drone: RobotGuardAI
 var _pre_blackout_mood: LightingMoodController.Mood = LightingMoodController.Mood.GOLDEN_GALA
@@ -24,6 +26,10 @@ func _ready() -> void:
 	story_comm.name = "StoryCommUI"
 	add_child(story_comm)
 
+	birthday = Birthday.new()
+	birthday.name = "BirthdayIncident"
+	add_child(birthday)
+	birthday.bind(self)
 	_spawn_mezzanine_hover_drone()
 
 	split_manager.p1_target = cyan_spy
@@ -414,20 +420,8 @@ func _ready() -> void:
 	light_controller.mood_applied.connect(func(m_name: String) -> void: overlay_ui.set_mood_label(m_name))
 
 	match_manager.mode_changed.connect(func(mode: int) -> void:
+		_apply_mode(mode)
 		_reset_heist_round()
-		overlay_ui.show_pause(false)
-		if mode == MatchManager.MatchMode.SINGLE_PLAYER:
-			magenta_spy.ai_controlled = true
-			split_manager.apply_layout(SplitScreenManager.LayoutMode.SINGLE_PLAYER)
-			overlay_ui.set_mode_label("STORY" if GameSession.story_campaign_active else "1P VS AI")
-		elif mode == MatchManager.MatchMode.LOCAL_COOP:
-			magenta_spy.ai_controlled = false
-			split_manager.apply_layout(clampi(GameSession.preferred_split_layout, 0, 1) as SplitScreenManager.LayoutMode)
-			overlay_ui.set_mode_label("2P CO-OP")
-		else:
-			magenta_spy.ai_controlled = false
-			split_manager.apply_layout(clampi(GameSession.preferred_split_layout, 0, 1) as SplitScreenManager.LayoutMode)
-			overlay_ui.set_mode_label("2P VERSUS")
 	)
 
 	match_manager.state_changed.connect(func(st: int) -> void:
@@ -458,7 +452,24 @@ func _ready() -> void:
 	)
 
 	# Launch initial selected chapter (0..4)
+	_apply_mode(match_manager.match_mode)
 	call_deferred("load_stage", GameSession.selected_stage, true)
+
+func _apply_mode(mode: int) -> void:
+	$HorizonTogetherMatrix.set_solo_mode(mode == MatchManager.MatchMode.SINGLE_PLAYER)
+	overlay_ui.show_pause(false)
+	if mode == MatchManager.MatchMode.SINGLE_PLAYER:
+		magenta_spy.ai_controlled = true
+		split_manager.apply_layout(SplitScreenManager.LayoutMode.SINGLE_PLAYER)
+		overlay_ui.set_mode_label("STORY" if GameSession.story_campaign_active else "1P VS AI")
+	elif mode == MatchManager.MatchMode.LOCAL_COOP:
+		magenta_spy.ai_controlled = false
+		split_manager.apply_layout(clampi(GameSession.preferred_split_layout, 0, 1) as SplitScreenManager.LayoutMode)
+		overlay_ui.set_mode_label("2P CO-OP")
+	else:
+		magenta_spy.ai_controlled = false
+		split_manager.apply_layout(clampi(GameSession.preferred_split_layout, 0, 1) as SplitScreenManager.LayoutMode)
+		overlay_ui.set_mode_label("2P VERSUS")
 
 func _spawn_mezzanine_hover_drone() -> void:
 	mezz_drone = RobotGuardAI.new()
@@ -514,6 +525,9 @@ func load_stage(stage_id: int, play_intro: bool = false) -> void:
 		story_comm.close_sequence()
 
 func _on_match_ended(headline: String, sc: Dictionary, awards: String) -> void:
+	if not birthday.verdict.is_empty():
+		awards += "\nFamily court  •  " + birthday.verdict
+	birthday.reset(false)
 	juice.play_sfx("victory")
 	juice.set_music_intensity(false)
 	var top_score: int = maxi(int(sc.get(1, 0)), int(sc.get(2, 0)))
@@ -567,6 +581,7 @@ func _spawn_dropped_intel(_pid: int, code: String, pos: Vector3) -> void:
 	juice.spawn_popup(pos, "DROPPED [" + code + "] INTEL!", Color("#FF9F1C"))
 
 func _reset_heist_round() -> void:
+	birthday.reset(env_builder.active_stage_id == 0)
 	boss.set_boss_enabled(false)
 	juice.set_music_intensity(false)
 	overlay_ui.update_boss_bar(false, 0.0, boss.max_hp, 1)
@@ -596,6 +611,8 @@ func _reset_heist_round() -> void:
 
 func advance_to_next_chapter() -> bool:
 	if GameSession.next_campaign_stage():
+		if match_manager.state == MatchManager.MatchState.VICTORY:
+			match_manager.start_match(match_manager.match_mode)
 		load_stage(GameSession.selected_stage, true)
 		return true
 	return false
@@ -627,10 +644,12 @@ func _exit_tree() -> void:
 	LowPolyMeshKit.clear_caches()
 
 func _process(_delta: float) -> void:
-	if match_manager != null and match_manager.state == MatchManager.MatchState.VICTORY and GameSession.story_campaign_active:
-		if Input.is_action_just_pressed("ui_accept"):
+	if match_manager.state == MatchManager.MatchState.VICTORY and Input.is_action_just_pressed("ui_accept"):
+		if GameSession.story_campaign_active:
 			advance_to_next_chapter()
-			return
+		else:
+			match_manager.start_match(match_manager.match_mode)
+		return
 	if InputMap.has_action("toggle_music") and Input.is_action_just_pressed("toggle_music"):
 		var on: bool = juice.toggle_music()
 		p1_hud.show_trap_alert("MUSIC: ON" if on else "MUSIC: OFF")
@@ -713,10 +732,13 @@ func restore_progress() -> bool:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return false
 	var data: Dictionary = parsed
-	if data.has("stage_id"):
-		GameSession.selected_stage = clampi(int(data["stage_id"]), 0, StoryCampaignData.CHAPTERS.size() - 1)
+	var stage_id := clampi(int(data.get("stage_id", GameSession.selected_stage)), 0, StoryCampaignData.CHAPTERS.size() - 1)
+	var mode := clampi(int(data.get("mode", 0)), 0, 2) as MatchManager.MatchMode
 	if match_manager != null:
-		match_manager.match_mode = clampi(int(data.get("mode", 0)), 0, 2) as MatchManager.MatchMode
+		if match_manager.match_mode != mode:
+			match_manager.start_match(mode)
+		if env_builder.active_stage_id != stage_id:
+			load_stage(stage_id, false)
 		match_manager.time_remaining = clampf(float(data.get("time_remaining", 180.0)), 0.0, 600.0)
 		match_manager.scores[1] = maxi(0, int(data.get("p1_score", 0)))
 		match_manager.scores[2] = maxi(0, int(data.get("p2_score", 0)))

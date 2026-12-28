@@ -98,7 +98,7 @@ func show_victory(headline: String, scores: Dictionary, awards_line: String = ""
 	center_card.visible = true
 	var star_str: String = ("  " + "★".repeat(stars) + "☆".repeat(maxi(0, 3 - stars))) if stars > 0 else ""
 	center_title.text = "★  " + headline + star_str + "  ★"
-	var footer: String = "[[] Next Chapter   •   [R] Rematch   •   [1/2/3] Switch Mode   •   [F4] Loadout Menu" if next_hint else "[R] Instant Rematch   •   [[]] Next Stage   •   [1/2/3] Switch Mode   •   [F4] Loadout Menu"
+	var footer: String = "[[] Next Chapter   •   [R] Rematch   •   [1/2/3] Switch Mode   •   [F4] Loadout Menu" if next_hint else "[A / Enter / R] Rematch   •   []] Next Stage   •   [1/2/3] Switch Mode   •   [F4] Loadout Menu"
 	center_sub.text = "AGENT CYAN: %04d PTS     |     MAGENTA RIVAL: %04d PTS\n%s\n\n%s" % [
 		int(scores.get(1, 0)),
 		int(scores.get(2, 0)),

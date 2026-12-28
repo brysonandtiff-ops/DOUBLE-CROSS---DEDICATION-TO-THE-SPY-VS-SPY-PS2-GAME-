@@ -2,6 +2,32 @@
 
 > **Prototype Status:** Full **5-Chapter Story Campaign (*Operation: Prism Heist*)** with ACES tonemapping, neon bloom, atmospheric depth fog, 5 distinct visual playgrounds with unique interactive set-pieces, Spy Espresso Bar, orbiting 3D objective waypoint arrows, Spy Dash, Sneak-Reclaim, adaptive spy-jazz music, Dossier Codex, and real OpenGL3 visual & telemetry proof in [`docs/proof/`](../docs/proof/).
 
+## The Birthday Incident
+
+Start Chapter 1 in local versus (default) or co-op (2). Each spy gets one call per round. G is Cyan, P is Magenta. On an assigned controller, press D-pad Up. On touch, tap your spy's prompt. Only the player with a prompt can respond. Keep moving during the exchange.
+
+1. Accuse your sibling of having a birthday. Room service sends a cake and alerts security at their last position.
+2. The other player has 4.8 seconds to deny it.
+3. The caller can say “They're just shy.” Staff produce a microphone.
+4. Claim “We're twins.” The caller gets a cake too. In versus the new alarm points to the caller unless hidden. In co-op the guard stops for 3.5 seconds to sing. There is no score bonus.
+5. Ignore a prompt to let it expire. A simultaneous call costs neither spy a turn. Wardrobes protect hidden spies. Family Court names the last caller at the end of the round. Use R for a rematch or accept the result in a two-player match.
+
+This is an in-round event. It uses the existing save format and leaves prank state out of saves. P1 and P2 retain their separate keyboard controls. A single pad normally joins P2 alongside the keyboard. Solo routes a lone pad to P1. When one of two pads disconnects, the remaining controller keeps its slot. If both disconnect, check assignments on rejoin.
+
+### Verification
+
+Run in an isolated user profile. The tests write test saves. Import the project first in Godot 4.8, then run these from this directory.
+
+```sh
+godot --headless --import
+godot --headless --script res://tests/run_upgrade_verification.gd
+godot --headless --script res://tests/run_prank_input.gd
+godot --headless --fixed-fps 60 --script res://tests/run_birthday_incident.gd
+godot --headless -- --horizon-test --quit-after-horizon-test
+```
+
+The original S.I.R.E. walkthrough needs a graphical session for its four screenshots. Scripted pad events exercise code paths only. Verify two physical controllers, restart, hot-plug, touch targets and prompt legibility on hardware before acceptance. The following V15 proof is historical.
+
 ## Key Upgrades in V15
 - **Post-FX Polish & Visual Craft:** Enabled **ACES tonemapping**, tasteful **neon bloom glow**, and stage-matched **atmospheric depth fog**; added 3D overhead **Venue Marquee Signs** and rotating **Atrium Medallions** on every chapter.
 - **5 Playable Visual Playgrounds & Stage-Unique Set-Pieces** (switch anytime with `]`):

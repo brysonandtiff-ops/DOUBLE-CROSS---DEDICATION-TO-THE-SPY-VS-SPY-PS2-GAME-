@@ -61,7 +61,7 @@ func _ready() -> void:
 	_stage_dynamic_root = Node3D.new()
 	_stage_dynamic_root.name = "StageDynamicRoot"
 	add_child(_stage_dynamic_root)
-	build_stage(GameSession.selected_stage)
+	build_stage(get_node("/root/GameSession").selected_stage)
 
 func build_stage(stage_id: int) -> void:
 	active_stage_id = clampi(stage_id, 0, StoryCampaignData.CHAPTERS.size() - 1)

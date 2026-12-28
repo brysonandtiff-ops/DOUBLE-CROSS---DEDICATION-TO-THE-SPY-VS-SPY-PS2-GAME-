@@ -319,7 +319,13 @@ transform = Transform3D(1, 0, 0, 0, 0.8, 0.6, 0, -0.6, 0.8, -4.5, 8.2, 14)
 current = true
 
 [node name="P1HUD" type="Control" parent="SplitScreenManager/SplitContainer/P1Container"]
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("12_hud")
 player_id = 1
 
@@ -461,7 +467,13 @@ transform = Transform3D(1, 0, 0, 0, 0.8, 0.6, 0, -0.6, 0.8, 4.5, 8.2, 14)
 current = true
 
 [node name="P2HUD" type="Control" parent="SplitScreenManager/SplitContainer/P2Container"]
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("12_hud")
 player_id = 2
 
@@ -665,6 +677,7 @@ text = "DOUBLE CROSS V15 — CONTROLS & STORY GUIDE  (Press [H] to Close)
 
 • P1 CYAN:  Move [WASD]  Jump [Space]  Dash [X]  Sneak [Shift]  Use/Hide [F]  Rig [T]  Gadget [E]  Wheel [C]  Outfit [Q]
 • P2 MAGENTA:  Move [Arrows]  Jump [Enter]  Dash [;]  Sneak [Ctrl]  Use/Hide [.]  Rig [B]  Gadget [/]  Wheel [M]  Outfit [,]
+• HOTEL BIRTHDAY:  [G] Cyan   [P] Magenta   [D-pad Up] Controller   •   Tap your prompt to reply.
 • COUNTERPLAY:  Hold Sneak + [F/.] near rigged safes (+100 Defuse) or floor traps (+75 Reclaim)!
 • GLOBAL:  []] Next Chapter  [N] Music  [1/2/3] Mode  [Tab] Split  [L] Mood  [K] Boss  [V] Touch  [F10] Inspector  [F4] Menu"
 

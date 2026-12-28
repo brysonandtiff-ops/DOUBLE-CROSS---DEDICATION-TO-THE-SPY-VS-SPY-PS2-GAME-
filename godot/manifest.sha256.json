@@ -1,11 +1,11 @@
 {
   "engine_version": "DOUBLE-CROSS-V15-GRAND-SPYCRAFT-EDITION",
-  "file_count": 65,
+  "file_count": 69,
   "files": [
     {
-      "bytes": 2225,
+      "bytes": 4290,
       "path": "README.md",
-      "sha256": "ef012f1049e937c7196130e09a1d7f1d207b37aca82ba72c6df7dad615736244"
+      "sha256": "5b4d2843d3db61a2c792e360e83f790bd7d2ff41d0e971bf99b931b11375890b"
     },
     {
       "bytes": 16880,
@@ -13,9 +13,9 @@
       "sha256": "e5e55427e1cf422b193c6aa5accb7d97cc8bd36af3100857df1cbf28b80092c0"
     },
     {
-      "bytes": 4405,
+      "bytes": 7156,
       "path": "addons/sire_horizon_inspector/horizon_together_matrix.gd",
-      "sha256": "cf111a3ef734982b614df23e0004ae255518a884ae6e9e44ec6a90eba80cfa80"
+      "sha256": "7ee0e7fea92efb052e35cd1199c196ac84534bc588abfee63da2a6dac4f0ed2e"
     },
     {
       "bytes": 318,
@@ -48,9 +48,9 @@
       "sha256": "61c2c0109b6142578842fc7bb61476a073be5e10184fce3027033975b4586e6d"
     },
     {
-      "bytes": 18042,
+      "bytes": 19040,
       "path": "project.godot",
-      "sha256": "9fe4f6358ed50dd7811b8149ac1fa4ab5578eba6f90f02888390faae856973cc"
+      "sha256": "b4108e59e3f10fe00229ca8ed4d07a6cf9f1e1f33a539d7c64733511cbc3f8a9"
     },
     {
       "bytes": 2005,
@@ -58,9 +58,9 @@
       "sha256": "8aad540caed90fdfa49196601dbf208c6c1516fb8bede4209965fcaad8d5302d"
     },
     {
-      "bytes": 26679,
+      "bytes": 27009,
       "path": "scenes/main/hotel_slice_main.tscn",
-      "sha256": "ba05035c31422556fbef06439cfb86201469aed8ece2844d558ca4ef2a0d6bb3"
+      "sha256": "b5a9498f878342dc9a989bc8216fa38196e1bdc07e99d66fbcf1ffbb1d860972"
     },
     {
       "bytes": 6640,
@@ -118,9 +118,9 @@
       "sha256": "8d5ebb5ffdf4a43b006908d7480134285a3c3bc525d1329b7fcb98250886aa6c"
     },
     {
-      "bytes": 6490,
+      "bytes": 6528,
       "path": "scripts/ai/robot_guard_ai.gd",
-      "sha256": "5f02052cae8d888a66f740cd636b3d61ea4c92c79925a02acba7a648ae32327e"
+      "sha256": "2c4f2cfbe3353bfb644be5756fa383cba357091d48202d7ee1938f364b0b8bac"
     },
     {
       "bytes": 1069,
@@ -143,9 +143,9 @@
       "sha256": "018b5f332c6c3b0ae9dc57deee68cd88dd514db81cfc6063b373a5ec67a77341"
     },
     {
-      "bytes": 6132,
+      "bytes": 6399,
       "path": "scripts/core/match_manager.gd",
-      "sha256": "0d2f4f5beefd9e7a24294fb6b9dc5839b5247ebb400c50685042fa6f61bb275f"
+      "sha256": "77fde84da1dc0a140c209b069ad312a987108ea4a77fc684e9616c90fa56d7b8"
     },
     {
       "bytes": 3283,
@@ -153,9 +153,14 @@
       "sha256": "33ecbfe207ae4ba246528e583f55bc68ccd0953b2ff738c19b0b78f83e0afa63"
     },
     {
-      "bytes": 32358,
+      "bytes": 8279,
+      "path": "scripts/main/birthday_incident.gd",
+      "sha256": "f53e3fe6a24067a899e1e3458fbb777f1235801f782a1c8d6efbf76bca8a5b0c"
+    },
+    {
+      "bytes": 33166,
       "path": "scripts/main/hotel_slice_director.gd",
-      "sha256": "091f694dcaea7f01504eefc0d44bccd37e1771ee63fcb3919f24da76788948e4"
+      "sha256": "f80a0c8c93ca957ba06855300400ee26b51075a3943ba3c3c61aca8ea8e4de43"
     },
     {
       "bytes": 13640,
@@ -193,9 +198,9 @@
       "sha256": "a30788efd7dbefd8bfa913edad1a2fe19283d2455f68d0194d6de71e924f7859"
     },
     {
-      "bytes": 4162,
+      "bytes": 4165,
       "path": "scripts/ui/match_overlay_ui.gd",
-      "sha256": "966c15a32960d5e745ad8cdb5383b86eb2f1e56d94d9375f05d6666ace67a22b"
+      "sha256": "a27b0fb2c68bf43a3117f6c90d69ae055469c1e4a0b84bd6d5fe74de84ee1764"
     },
     {
       "bytes": 6114,
@@ -218,14 +223,19 @@
       "sha256": "94f473caceb81ed0f71c45878e9f70cffbcf6d72db29bd3c11aa64bb90d334bd"
     },
     {
-      "bytes": 8228,
+      "bytes": 8762,
       "path": "scripts/ui/story_comm_ui.gd",
-      "sha256": "cffc0b213c4acdc53b15892f1604340a715d7d4d71af3232e9f685a3cc21155f"
+      "sha256": "4ba867b1b8715278f175a847af8e5ea6bfdf845297c7468b4d9f4a058a5b1cd2"
     },
     {
       "bytes": 2774,
       "path": "scripts/ui/touch_controls_overlay.gd",
       "sha256": "d30a0381367278361a3e5aaed9185c3f54fecdfd1545f9d2a681c5b7ee0335c9"
+    },
+    {
+      "bytes": 3359,
+      "path": "scripts/world/birthday_trolley.gd",
+      "sha256": "865fe5f0f5a662012111ab9393adbabcfddd828b0a8a2a5a4f72f9bcc784f867"
     },
     {
       "bytes": 2511,
@@ -248,9 +258,9 @@
       "sha256": "e3d4bc6d28724ea9541be4fd6b0ece85426c0583565fb00753a227cb9c4439b0"
     },
     {
-      "bytes": 49028,
+      "bytes": 49046,
       "path": "scripts/world/hotel_environment_builder.gd",
-      "sha256": "6f89dac2d5fd0f7b8902838040c3655bd49468ea9ffab21396c2169f6fa41200"
+      "sha256": "7938cb031804b71b65b8c7ff160eee33833d687d22e6b6ce275ddd3a8466486c"
     },
     {
       "bytes": 1966,
@@ -316,6 +326,16 @@
       "bytes": 1834,
       "path": "sire_walkthrough.json",
       "sha256": "7b64f3f8f3d914ce92a2079cc8c238d312cbb16bdc110fd20d9570d4ed634774"
+    },
+    {
+      "bytes": 7103,
+      "path": "tests/run_birthday_incident.gd",
+      "sha256": "b775f497b03435c363e063120aa34239f0823a8d0854bf26fa1c8d764ca46e1b"
+    },
+    {
+      "bytes": 5323,
+      "path": "tests/run_prank_input.gd",
+      "sha256": "55bf8c5f99a85eb771ce8c61ae9c10371af0d50172f7e89bf9c7a3ef93e9eae3"
     },
     {
       "bytes": 14413,

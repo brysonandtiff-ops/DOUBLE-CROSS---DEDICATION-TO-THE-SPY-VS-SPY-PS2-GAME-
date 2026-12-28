@@ -147,12 +147,12 @@ func _build_banter_pill() -> void:
 	bm.add_child(hb)
 
 	_banter_speaker = Label.new()
-	_banter_speaker.add_theme_font_size_override("font_size", 11)
+	_banter_speaker.add_theme_font_size_override("font_size", 15)
 	hb.add_child(_banter_speaker)
 
 	_banter_text = Label.new()
 	_banter_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_banter_text.add_theme_font_size_override("font_size", 11)
+	_banter_text.add_theme_font_size_override("font_size", 15)
 	_banter_text.add_theme_color_override("font_color", Color("#E8F0FF"))
 	_banter_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	hb.add_child(_banter_text)
@@ -236,7 +236,22 @@ func show_banter(speaker: String, accent: Color, line: String, force: bool = fal
 	_banter_timer = 3.2
 	_banter_cooldown = 2.6
 
+func position_banter(stacked: bool) -> void:
+	# Leave both inventory cards and the alert strip readable in either split.
+	_banter_panel.offset_left = 464.0 if stacked else 290.0
+	_banter_panel.offset_right = -152.0 if stacked else -290.0
+	_banter_panel.offset_top = 83.0 if stacked else 174.0
+	_banter_panel.offset_bottom = _banter_panel.offset_top + 42.0
+
+func dismiss_banter(line: String) -> void:
+	if _banter_text.text == line:
+		_banter_panel.hide()
+		_banter_cooldown = 0.0
+		_banter_timer = 0.0
+
 func _process(delta: float) -> void:
+	if get_tree().paused:
+		return
 	if _banter_cooldown > 0.0:
 		_banter_cooldown = maxf(0.0, _banter_cooldown - delta)
 	if _banter_timer > 0.0:
