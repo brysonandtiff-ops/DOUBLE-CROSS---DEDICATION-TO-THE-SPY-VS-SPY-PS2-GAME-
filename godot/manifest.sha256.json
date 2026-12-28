@@ -3,9 +3,9 @@
   "file_count": 74,
   "files": [
     {
-      "bytes": 5162,
+      "bytes": 5208,
       "path": "README.md",
-      "sha256": "fa2c0404d5bc44c16a1fd3ea5b6d0c2a66883bbc415ed6931b592e0587881217"
+      "sha256": "6927cf7a369a507bf32b572091ce992f789a3b6c64efe090d0c3b3bbf114d604"
     },
     {
       "bytes": 16880,
@@ -38,9 +38,9 @@
       "sha256": "38dd8d76403e7a0451719a43a728994c48571974000a354348293efb5bbbe927"
     },
     {
-      "bytes": 11808,
+      "bytes": 12107,
       "path": "addons/sire_recorder/sire_walkthrough_driver.gd",
-      "sha256": "2f22d63d6cfd67d98e145e45e8251c486530c686da8bc3f90201e411cd8a85a8"
+      "sha256": "317a695bb6d9470c1a1f20529a0da564df870b46cbf84efcc7edb30d22a7b767"
     },
     {
       "bytes": 1225,
@@ -348,9 +348,9 @@
       "sha256": "7b64f3f8f3d914ce92a2079cc8c238d312cbb16bdc110fd20d9570d4ed634774"
     },
     {
-      "bytes": 7298,
+      "bytes": 8372,
       "path": "tests/run_act_natural.gd",
-      "sha256": "10c3437254d69fd255beab544974b47587e2849860ba6f488aa23f3c8fb338a2"
+      "sha256": "930ad3fd032f8705d70aec4bd354d7dcc7ad28a595a5b945cce4f6e34a1512f7"
     },
     {
       "bytes": 7103,

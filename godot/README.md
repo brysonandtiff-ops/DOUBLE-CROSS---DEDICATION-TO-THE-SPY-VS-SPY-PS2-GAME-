@@ -4,7 +4,7 @@
 
 ## Act Natural
 
-Import project.godot in Godot 4.8 and press F5. Choose Chapter 1 and local co-op (2) or versus (1). In Hotel Havoc, each spy can try this once per round.
+Import project.godot in Godot 4.8 and press F5. Finish the briefing with Next or Skip. Press 2 for local co-op or 3 for versus. Press 1 for solo. In Hotel Havoc, each spy can try this once per round.
 
 1. On the floor, tap Z for Cyan or O for Magenta. On an assigned controller press D-pad Down. You can also click your own ‘Be a lamp’ button.
 2. Stay still for three seconds. The other spy can keep moving. If the guard falls for it, you have four seconds to make a move.

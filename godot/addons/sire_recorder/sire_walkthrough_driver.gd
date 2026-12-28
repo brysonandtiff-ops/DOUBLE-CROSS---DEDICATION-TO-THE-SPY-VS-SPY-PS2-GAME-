@@ -308,4 +308,11 @@ func _finish_and_quit(exit_code: int) -> void:
 		f.store_string(JSON.stringify(receipt, "	"))
 		f.close()
 	print("[S.I.R.E. RECORDER V2.3] Receipt written: %s | median_fps=%.1f | orphans=%d" % [out_path, median_fps, orphans])
-	get_tree().quit(exit_code)
+	# Let the match release both live audio streams while the server still runs.
+	# The recorded metrics above describe the live match, before teardown.
+	var tree := get_tree()
+	if is_instance_valid(tree.current_scene):
+		tree.current_scene.queue_free()
+		await tree.process_frame
+		await tree.process_frame
+	tree.quit(exit_code)
