@@ -3,7 +3,7 @@ render_mode depth_prepass_alpha, cull_disabled, diffuse_burley, specular_schlick
 // HORIZON MASTER SHADER 3/5: Dual-phase wind vertex displacement & branch sway.
 
 uniform vec4 foliage_tint : source_color = vec4(0.22, 0.68, 0.38, 1.0);
-uniform sampler2D tex_albedo : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D tex_albedo : source_color, filter_nearest;
 uniform float wind_speed : hint_range(0.0, 6.0) = 1.8;
 uniform float wind_strength : hint_range(0.0, 1.0) = 0.14;
 

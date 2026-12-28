@@ -57,6 +57,15 @@ func _ready() -> void:
 		_music_player.play()
 		_music_playback = _music_player.get_stream_playback() as AudioStreamGeneratorPlayback
 
+func _exit_tree() -> void:
+	# Drop live stream handles when leaving a match or returning to the menu.
+	_playback = null
+	_music_playback = null
+	for player: AudioStreamPlayer in [_audio_player, _music_player]:
+		if is_instance_valid(player):
+			player.stop()
+			player.stream = null
+
 func set_music_intensity(high: bool) -> void:
 	_music_high_intensity = high
 

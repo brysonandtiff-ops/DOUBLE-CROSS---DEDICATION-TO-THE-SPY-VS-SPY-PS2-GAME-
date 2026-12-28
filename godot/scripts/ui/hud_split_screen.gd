@@ -141,7 +141,7 @@ func set_streak(mult: int) -> void:
 		return
 	_streak_pill.visible = (mult >= 2)
 	if mult >= 2:
-		_streak_label.text = "🔥 STREAK x%d" % mult
+		_streak_label.text = "STREAK x%d" % mult
 
 func set_health(val: float) -> void:
 	if val < _last_hp:
@@ -165,7 +165,7 @@ func set_inventory(items: Array[String], has_case: bool) -> void:
 	heist_slots.update_slots(items, has_case)
 
 func set_timer(seconds_left: float) -> void:
-	timer_pill.text = "⏱ %02d:%02d" % [int(seconds_left) / 60, int(seconds_left) % 60]
+	timer_pill.text = "%02d:%02d" % [int(seconds_left) / 60, int(seconds_left) % 60]
 	if seconds_left <= 60.0:
 		timer_pill.add_theme_color_override("font_color", Color("#FF9F1C"))
 	else:

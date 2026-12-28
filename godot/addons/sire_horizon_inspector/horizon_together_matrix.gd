@@ -9,13 +9,13 @@ signal together_matrix_updated(matrix_mode: String, slot_1_device: String, slot_
 const P1_ACTIONS: Array[String] = [
 	"p1_up", "p1_down", "p1_left", "p1_right",
 	"p1_jump", "p1_sneak", "p1_dash", "p1_gadget", "p1_cycle_gadget",
-	"p1_plant_trap", "p1_interact", "p1_cycle_disguise", "p1_prank",
+	"p1_plant_trap", "p1_interact", "p1_cycle_disguise", "p1_prank", "p1_lamp",
 ]
 
 const P2_ACTIONS: Array[String] = [
 	"p2_up", "p2_down", "p2_left", "p2_right",
 	"p2_jump", "p2_sneak", "p2_dash", "p2_gadget", "p2_cycle_gadget",
-	"p2_plant_trap", "p2_interact", "p2_cycle_disguise", "p2_prank",
+	"p2_plant_trap", "p2_interact", "p2_cycle_disguise", "p2_prank", "p2_lamp",
 ]
 
 var connected_pads: Array[int] = []

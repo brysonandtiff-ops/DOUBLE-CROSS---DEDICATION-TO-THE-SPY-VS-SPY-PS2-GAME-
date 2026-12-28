@@ -1,5 +1,6 @@
 extends Area3D
 class_name InteractiveProp
+const GalaProps = preload("res://scripts/world/gala_props.gd")
 
 enum PropKind { BREAKABLE_TABLE, LAMP_STEALTH_PICKUP }
 @export var prop_kind: PropKind = PropKind.BREAKABLE_TABLE
@@ -10,20 +11,18 @@ signal prop_interacted(kind: int, actor: Node3D, world_pos: Vector3)
 
 func _ready() -> void:
 	add_to_group("interactive_props")
-	_mesh_node = MeshInstance3D.new()
-	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	if prop_kind == PropKind.BREAKABLE_TABLE:
-		mat.albedo_color = Color("#6B4B32")
-		_mesh_node.mesh = LowPolyMeshKit.make_box(Vector3(1.6, 0.65, 1.0), mat)
-		_mesh_node.position.y = 0.325
+		_mesh_node = GalaProps.table(self)
 	else:
+		_mesh_node = MeshInstance3D.new()
+		var mat := StandardMaterial3D.new()
 		mat.albedo_color = Color("#2CE6FF")
 		mat.emission_enabled = true
 		mat.emission = Color("#2CE6FF")
 		mat.emission_energy_multiplier = 1.6
 		_mesh_node.mesh = LowPolyMeshKit.make_tapered_prism(0.38, 0.24, 0.9, 6, mat)
 		_mesh_node.position.y = 0.45
-	add_child(_mesh_node)
+		add_child(_mesh_node)
 	body_entered.connect(_on_body_entered)
 
 func reset_prop() -> void:

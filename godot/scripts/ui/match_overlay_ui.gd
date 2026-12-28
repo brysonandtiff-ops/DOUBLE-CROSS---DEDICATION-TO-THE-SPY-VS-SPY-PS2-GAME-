@@ -86,13 +86,13 @@ func update_boss_bar(visible_flag: bool, cur_hp: float = 240.0, max_hp: float = 
 		boss_bar.accent_color = Color("#FF5E1A")
 
 func _refresh_banner() -> void:
-	top_banner.text = "DOUBLE CROSS V15  •  %s   |   %s   |   %s   |   [N] Music  []] Stage  [H] Help" % [_stage_text, _mode_text, _mood_text]
+	top_banner.text = "DOUBLE CROSS     •     %s     •     %s     •     %s      [H] Help" % [_stage_text, _mode_text, _mood_text]
 
 func show_pause(paused: bool) -> void:
 	center_card.visible = paused
 	if paused:
 		center_title.text = "MISSION PAUSED"
-		center_sub.text = "[Esc] Resume   •   [R] Instant Rematch   •   []] Next Chapter   •   [N] Music   •   [H] Controls   •   [F4] Menu"
+		center_sub.text = "[Esc] Resume   •   [R] Instant Rematch   •   Next chapter  ]   •   [N] Music   •   [H] Controls   •   [F4] Menu"
 
 func show_victory(headline: String, scores: Dictionary, awards_line: String = "", stars: int = 0, next_hint: bool = false) -> void:
 	center_card.visible = true

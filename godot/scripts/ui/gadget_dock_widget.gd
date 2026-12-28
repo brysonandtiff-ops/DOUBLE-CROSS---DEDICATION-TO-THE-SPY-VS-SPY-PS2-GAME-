@@ -87,7 +87,7 @@ func _draw() -> void:
 			var br: Rect2 = Rect2(badge_x, 8, 76, size.y - 16)
 			draw_rect(br, Color(0.18, 0.14, 0.04, 0.94), true)
 			draw_rect(br, Color("#FFD080"), false, 1.8)
-			draw_string(font, Vector2(badge_x + 8, 29), "⚡ BOOST", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#FFD080"))
+			draw_string(font, Vector2(badge_x + 8, 29), "BOOST", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#FFD080"))
 			badge_x += 82.0
 		if stealth_hidden:
 			var pulse: float = 0.7 + 0.3 * absf(sin(_time * 7.0))

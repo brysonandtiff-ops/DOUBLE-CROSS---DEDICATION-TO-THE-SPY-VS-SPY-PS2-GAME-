@@ -85,10 +85,10 @@ func _layout() -> void:
 	_radio.position_banter(stacked)
 	for btn: Button in _buttons:
 		btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT if stacked else Control.PRESET_CENTER_BOTTOM)
-		btn.offset_left = -308.0 if stacked else -148.0
-		btn.offset_right = -12.0 if stacked else 148.0
-		btn.offset_top = -109.0 if stacked else -204.0
-		btn.offset_bottom = btn.offset_top + 46.0
+		btn.offset_left = -308.0 if stacked else 4.0
+		btn.offset_right = -12.0 if stacked else 300.0
+		btn.offset_top = -109.0 if stacked else -186.0
+		btn.offset_bottom = btn.offset_top + (46.0 if stacked else 36.0)
 
 func prompt(pid: int) -> String:
 	if not _available() or pid not in [1, 2]:

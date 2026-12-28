@@ -2,6 +2,16 @@
 
 > **Prototype Status:** Full **5-Chapter Story Campaign (*Operation: Prism Heist*)** with ACES tonemapping, neon bloom, atmospheric depth fog, 5 distinct visual playgrounds with unique interactive set-pieces, Spy Espresso Bar, orbiting 3D objective waypoint arrows, Spy Dash, Sneak-Reclaim, adaptive spy-jazz music, Dossier Codex, and real OpenGL3 visual & telemetry proof in [`docs/proof/`](../docs/proof/).
 
+## Act Natural
+
+Import project.godot in Godot 4.8 and press F5. Choose Chapter 1 and local co-op (2) or versus (1). In Hotel Havoc, each spy can try this once per round.
+
+1. On the floor, tap Z for Cyan or O for Magenta. On an assigned controller press D-pad Down. You can also click your own ‘Be a lamp’ button.
+2. Stay still for three seconds. The other spy can keep moving. If the guard falls for it, you have four seconds to make a move.
+3. Move too early and the guard investigates your starting spot. The temporary disguise ends either way. A tie costs neither player a turn. Room service or hiding in a wardrobe interrupts the attempt and refunds it.
+
+Use R for a rematch. For regression checks in an isolated user profile, run `godot --headless --fixed-fps 60 --script res://tests/run_act_natural.gd` after import. The input checks use simulated controllers.
+
 ## The Birthday Incident
 
 Start Chapter 1 in local versus (default) or co-op (2). Each spy gets one call per round. G is Cyan, P is Magenta. On an assigned controller, press D-pad Up. On touch, tap your spy's prompt. Only the player with a prompt can respond. Keep moving during the exchange.

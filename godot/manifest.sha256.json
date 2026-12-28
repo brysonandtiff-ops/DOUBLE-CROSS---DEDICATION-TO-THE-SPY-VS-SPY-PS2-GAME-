@@ -1,11 +1,11 @@
 {
   "engine_version": "DOUBLE-CROSS-V15-GRAND-SPYCRAFT-EDITION",
-  "file_count": 69,
+  "file_count": 74,
   "files": [
     {
-      "bytes": 4290,
+      "bytes": 5162,
       "path": "README.md",
-      "sha256": "5b4d2843d3db61a2c792e360e83f790bd7d2ff41d0e971bf99b931b11375890b"
+      "sha256": "fa2c0404d5bc44c16a1fd3ea5b6d0c2a66883bbc415ed6931b592e0587881217"
     },
     {
       "bytes": 16880,
@@ -13,9 +13,9 @@
       "sha256": "e5e55427e1cf422b193c6aa5accb7d97cc8bd36af3100857df1cbf28b80092c0"
     },
     {
-      "bytes": 7156,
+      "bytes": 7178,
       "path": "addons/sire_horizon_inspector/horizon_together_matrix.gd",
-      "sha256": "7ee0e7fea92efb052e35cd1199c196ac84534bc588abfee63da2a6dac4f0ed2e"
+      "sha256": "d74701368aa41e96b97e68bde99fa039b9ab2141b9f52a52bdb3abcd48795baf"
     },
     {
       "bytes": 318,
@@ -48,9 +48,9 @@
       "sha256": "61c2c0109b6142578842fc7bb61476a073be5e10184fce3027033975b4586e6d"
     },
     {
-      "bytes": 19040,
+      "bytes": 20036,
       "path": "project.godot",
-      "sha256": "b4108e59e3f10fe00229ca8ed4d07a6cf9f1e1f33a539d7c64733511cbc3f8a9"
+      "sha256": "d9bb26684dc58ae86d2cfa1c05afebf5c1ee1eac5b36740b94433c5738b6835c"
     },
     {
       "bytes": 2005,
@@ -93,9 +93,9 @@
       "sha256": "ef51933feab9ea846853dfcf300fd1f201c85bf8c800d006ee84d6b06ccf4b5c"
     },
     {
-      "bytes": 6713,
+      "bytes": 8690,
       "path": "scripts/actors/spy_animator.gd",
-      "sha256": "8c3ce3f8edcf739e3f2acb76768e90ed0296b91fc9b5dd7e5a36d497efd75b70"
+      "sha256": "e00062823d0cb25d2f1a70c11903758d7d874594f630e9d9485d913cd2413f25"
     },
     {
       "bytes": 11632,
@@ -103,9 +103,14 @@
       "sha256": "b0c7ca79253c08cd63aa063968e7b373f9d7320c598dd16c5d118fc95e5a7642"
     },
     {
-      "bytes": 14893,
+      "bytes": 3348,
+      "path": "scripts/actors/spy_costume_mesh.gd",
+      "sha256": "7a57e86cdfbfafc3d23e9bbed1a32be7b4c89f9a369b1971ef13c8bab860e478"
+    },
+    {
+      "bytes": 21441,
       "path": "scripts/actors/spy_visual_builder.gd",
-      "sha256": "2f852cdb25b26aee8e09baf8e169247f471a18792bf6a855ee112dfb3ffb4199"
+      "sha256": "5a2506c3157e03f7f7b6cb4b234d7c6acd94d094eb1e161dbf0b3f37d2252b0f"
     },
     {
       "bytes": 6970,
@@ -118,9 +123,9 @@
       "sha256": "8d5ebb5ffdf4a43b006908d7480134285a3c3bc525d1329b7fcb98250886aa6c"
     },
     {
-      "bytes": 6528,
+      "bytes": 6615,
       "path": "scripts/ai/robot_guard_ai.gd",
-      "sha256": "2c4f2cfbe3353bfb644be5756fa383cba357091d48202d7ee1938f364b0b8bac"
+      "sha256": "caf6fdc8f21db138d1fb57f2ddc752c336617360df3576ddcfb27219a48ae065"
     },
     {
       "bytes": 1069,
@@ -128,14 +133,14 @@
       "sha256": "1fdf436494f70e9250325bcdbe4cfb5801639500f8df893aaf04dab20fc1b09e"
     },
     {
-      "bytes": 9221,
+      "bytes": 9505,
       "path": "scripts/core/juice_manager.gd",
-      "sha256": "98260c6c5fa127cfb8317002fef47d86cde75be3163ae1142e93116495d901bf"
+      "sha256": "7d9ab2522c203fe96b411c4a3e25149f7c4178bff041e88e9fe4ba6333bb6fdb"
     },
     {
       "bytes": 5679,
       "path": "scripts/core/lighting_mood_controller.gd",
-      "sha256": "36ed0e4f4226239419add1eb1b2087f62fbda2d46d4c59da2de7ffe54214cc41"
+      "sha256": "97bb3532dbbedf66fbc7f1824908dadbf9a5c1065e1db5f373ece968b4cf2ebf"
     },
     {
       "bytes": 13808,
@@ -148,19 +153,24 @@
       "sha256": "77fde84da1dc0a140c209b069ad312a987108ea4a77fc684e9616c90fa56d7b8"
     },
     {
-      "bytes": 3283,
+      "bytes": 3989,
       "path": "scripts/core/split_screen_manager.gd",
-      "sha256": "33ecbfe207ae4ba246528e583f55bc68ccd0953b2ff738c19b0b78f83e0afa63"
+      "sha256": "c67aab4012a86d7a6ce202a519184df096cb1bde4817491b9852fc660163051a"
     },
     {
-      "bytes": 8279,
+      "bytes": 7563,
+      "path": "scripts/main/act_natural.gd",
+      "sha256": "face02f0b3f4995f2a2bc2097560483e574921bdf5a9ea23d3048881a90bce7d"
+    },
+    {
+      "bytes": 8299,
       "path": "scripts/main/birthday_incident.gd",
-      "sha256": "f53e3fe6a24067a899e1e3458fbb777f1235801f782a1c8d6efbf76bca8a5b0c"
+      "sha256": "a33bdb1fab1611c45da6a1bee6e120139be8391d8fc72ef82b5130cad38613ab"
     },
     {
-      "bytes": 33166,
+      "bytes": 33624,
       "path": "scripts/main/hotel_slice_director.gd",
-      "sha256": "f80a0c8c93ca957ba06855300400ee26b51075a3943ba3c3c61aca8ea8e4de43"
+      "sha256": "99522541ad2ddea7249dce911cfe78bb538ce60b02c4e1cb1272b3ec11797227"
     },
     {
       "bytes": 13640,
@@ -178,9 +188,9 @@
       "sha256": "9a95879718e16673b3b7e5f6f2257a18f6365f4924a7727a2d2bbf38c12556f0"
     },
     {
-      "bytes": 4545,
+      "bytes": 4541,
       "path": "scripts/ui/gadget_dock_widget.gd",
-      "sha256": "49c99994e5a09f3b3b97363975a5834d94656941a482287516a628c8862ead81"
+      "sha256": "23b8ddf580d466e046b1f35b045db2aecff937370b89ddafcce4b8f7a4881465"
     },
     {
       "bytes": 2736,
@@ -188,9 +198,9 @@
       "sha256": "7a44f08422a00db34033a720322dccb07797a37867b86cc0eeb66c7ae8c31d2f"
     },
     {
-      "bytes": 6889,
+      "bytes": 6880,
       "path": "scripts/ui/hud_split_screen.gd",
-      "sha256": "ca94a87f39d2c95ec2975aacb239b584028a420f4d79c3939edcec65e01dfc1a"
+      "sha256": "5ec6868e04711b05c3adeec8024f3689ac22a67d03abade6761860b1aab9ca9a"
     },
     {
       "bytes": 7497,
@@ -198,9 +208,9 @@
       "sha256": "a30788efd7dbefd8bfa913edad1a2fe19283d2455f68d0194d6de71e924f7859"
     },
     {
-      "bytes": 4165,
+      "bytes": 4155,
       "path": "scripts/ui/match_overlay_ui.gd",
-      "sha256": "a27b0fb2c68bf43a3117f6c90d69ae055469c1e4a0b84bd6d5fe74de84ee1764"
+      "sha256": "813cac6b85c1a63e10ce65c94dc20d6194ed2e37f4e6081def2126238c1b1d09"
     },
     {
       "bytes": 6114,
@@ -253,29 +263,39 @@
       "sha256": "c77aa9df6498c89db1a73faa76df4aedf8009ddf673c6fdfedf80275d6276969"
     },
     {
+      "bytes": 2728,
+      "path": "scripts/world/gala_props.gd",
+      "sha256": "5f5ae12fe67c5acbe85cd877aae0a01641f5d1bcc8d8cefca4f850c51432b3fc"
+    },
+    {
       "bytes": 2678,
       "path": "scripts/world/hide_wardrobe.gd",
       "sha256": "e3d4bc6d28724ea9541be4fd6b0ece85426c0583565fb00753a227cb9c4439b0"
     },
     {
-      "bytes": 49046,
+      "bytes": 49303,
       "path": "scripts/world/hotel_environment_builder.gd",
-      "sha256": "7938cb031804b71b65b8c7ff160eee33833d687d22e6b6ce275ddd3a8466486c"
+      "sha256": "7b2de455f5548f84d3b7e7bd663416af0170aacda2eddb512bb420c299339b05"
     },
     {
-      "bytes": 1966,
+      "bytes": 10187,
+      "path": "scripts/world/hotel_gala.gd",
+      "sha256": "8c66abe5d6ece9f369c285343c6f4a234a87dabc344f5872b2199f45deb03246"
+    },
+    {
+      "bytes": 1967,
       "path": "scripts/world/intel_objective.gd",
-      "sha256": "7264c8dfb641706ce55a9fc238a839d603a63a201327d621bbca27d673aab9ef"
+      "sha256": "fb2cce147ce678a3385bd146d5eec2432180709864a21425dee600cd6a0ff679"
     },
     {
-      "bytes": 2113,
+      "bytes": 2053,
       "path": "scripts/world/interactive_prop.gd",
-      "sha256": "9ef0238b94559ef4006f2b3110f4aba083467844597f393807fc14809d801ff5"
+      "sha256": "a04aed4d555e596cb7e7a8b79dcd361333554aa2b3507893848a1643064900ee"
     },
     {
-      "bytes": 4596,
+      "bytes": 4686,
       "path": "scripts/world/searchable_safe.gd",
-      "sha256": "61967956659c8b907a5401237604a8c4a15e4f719b0e43f2aaf21e35c487b52f"
+      "sha256": "992afb4f27ab09729d0b8ec71e79c009db3cac0fafa041f550c6902bdd2565fc"
     },
     {
       "bytes": 1408,
@@ -288,14 +308,14 @@
       "sha256": "0647e701ad2c4398fdc5136a1c801aff761bde6243fcff903d8ea807a48aa934"
     },
     {
-      "bytes": 3496,
+      "bytes": 3397,
       "path": "scripts/world/trap_base.gd",
-      "sha256": "4b3e84df67606b2ec061aa8854a42dddc4e45fd2d3aa70cade5630346071810f"
+      "sha256": "1091a9956680fb8a561de11e4f0397f2ed96b02113088749bc15a596e9710d8f"
     },
     {
-      "bytes": 1022,
+      "bytes": 1004,
       "path": "shaders/horizon_foliage_wind.gdshader",
-      "sha256": "38e4a322253f2a3a9641ae9b1854c3455bb136c09b35b127b61f77612a8e6f06"
+      "sha256": "044822a37b2da77c29741c75b63d3f48d1e7f1ae7a4028b664255a26b5e187b6"
     },
     {
       "bytes": 966,
@@ -326,6 +346,11 @@
       "bytes": 1834,
       "path": "sire_walkthrough.json",
       "sha256": "7b64f3f8f3d914ce92a2079cc8c238d312cbb16bdc110fd20d9570d4ed634774"
+    },
+    {
+      "bytes": 7298,
+      "path": "tests/run_act_natural.gd",
+      "sha256": "10c3437254d69fd255beab544974b47587e2849860ba6f488aa23f3c8fb338a2"
     },
     {
       "bytes": 7103,

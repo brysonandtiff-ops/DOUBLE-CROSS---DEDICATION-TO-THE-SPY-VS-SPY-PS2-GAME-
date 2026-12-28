@@ -6,6 +6,8 @@ class_name HotelEnvironmentBuilder
 ## 3D overhead Venue Marquee Sign, Atrium Medallion, Spy Espresso Recovery Bar,
 ## unique interactive stage set-pieces, extraction vehicles, and Secret Dossiers.
 
+const HotelGala = preload("res://scripts/world/hotel_gala.gd")
+var _gala := HotelGala.new()
 var active_stage_id: int = 0
 var elevator_platform: AnimatableBody3D
 var _elev_time: float = 0.0
@@ -292,6 +294,9 @@ func _add_signifier(parent: Node3D, text_val: String, pos: Vector3, col: Color) 
 	lbl.outline_size = 6
 	lbl.font_size = 24
 	lbl.pixel_size = 0.012
+	if active_stage_id == 0:
+		lbl.visibility_range_end = 11.5
+		lbl.visibility_range_end_margin = 0.5
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.position = pos
 	parent.add_child(lbl)
@@ -437,12 +442,17 @@ func _build_shared_core(ch: Dictionary, pal: Dictionary) -> void:
 	_add_static_box(Vector3(0.32, 2.5, 3.2), Vector3(-2.3, 3.95, -7.1), accent_mat)
 	_add_static_box(Vector3(0.32, 2.5, 3.2), Vector3(2.3, 3.95, -7.1), accent_mat)
 	_vip_laser_gate = _add_static_box(Vector3(4.3, 2.2, 0.16), Vector3(0.0, 3.85, -5.5), trim_b)
+	if active_stage_id == 0:
+		var gate_visual := _vip_laser_gate.get_child(0) as MeshInstance3D
+		gate_visual.mesh = _gala.laser_grid(trim_b)
 
-	_add_static_box(Vector3(3.4, 0.3, 5.6), Vector3(0.0, 1.3, -1.2), carpet_mat, Vector3(-28.0, 0.0, 0.0))
-	_add_static_box(Vector3(0.18, 0.8, 5.6), Vector3(-1.75, 1.65, -1.2), accent_mat, Vector3(-28.0, 0.0, 0.0))
-	_add_static_box(Vector3(0.18, 0.8, 5.6), Vector3(1.75, 1.65, -1.2), accent_mat, Vector3(-28.0, 0.0, 0.0))
-	_add_static_box(Vector3(0.09, 0.09, 5.6), Vector3(-1.52, 1.48, -1.2), trim_a, Vector3(-28.0, 0.0, 0.0))
-	_add_static_box(Vector3(0.09, 0.09, 5.6), Vector3(1.52, 1.48, -1.2), trim_b, Vector3(-28.0, 0.0, 0.0))
+	# At the hotel the balcony lies north (-Z). The upper landing must face it.
+	var incline := Vector3(28.0 if active_stage_id == 0 else -28.0, 0.0, 0.0)
+	_add_static_box(Vector3(3.4, 0.3, 5.6), Vector3(0.0, 1.3, -1.2), carpet_mat, incline)
+	_add_static_box(Vector3(0.18, 0.8, 5.6), Vector3(-1.75, 1.65, -1.2), accent_mat, incline)
+	_add_static_box(Vector3(0.18, 0.8, 5.6), Vector3(1.75, 1.65, -1.2), accent_mat, incline)
+	_add_static_box(Vector3(0.09, 0.09, 5.6), Vector3(-1.52, 1.48, -1.2), trim_a, incline)
+	_add_static_box(Vector3(0.09, 0.09, 5.6), Vector3(1.52, 1.48, -1.2), trim_b, incline)
 
 	_add_static_box(Vector3(3.8, 1.15, 1.3), Vector3(-6.2, 0.575, -1.2), wood_dark)
 	_add_static_box(Vector3(3.86, 0.10, 1.36), Vector3(-6.2, 1.16, -1.2), accent_mat)
@@ -464,7 +474,6 @@ func _build_hotel_havoc_area(pal: Dictionary) -> void:
 	var brass: StandardMaterial3D = _make_mat(String(pal["accent"]), 0.38, "", 0.0, 0.55)
 	var cyan: StandardMaterial3D = _make_mat("#2CE6FF", 0.25, "#2CE6FF", 2.0)
 	var mag: StandardMaterial3D = _make_mat("#FF2FA6", 0.25, "#FF2FA6", 2.0)
-	var white_keys: StandardMaterial3D = _make_mat("#F0F6FF", 0.4, "#2CE6FF", 0.5)
 	var wind_palm: ShaderMaterial = LowPolyMeshKit.make_shader_material(
 		"res://shaders/horizon_foliage_wind.gdshader",
 		{"albedo_tint": Color("#24A876"), "wind_strength": 0.11, "wind_speed": 1.9}
@@ -479,9 +488,8 @@ func _build_hotel_havoc_area(pal: Dictionary) -> void:
 	var piano: Area3D = Area3D.new()
 	piano.name = "GrandNeonPiano"
 	piano.position = Vector3(-8.2, 0.0, 4.2)
-	_add_visual_box(Vector3(1.9, 1.0, 1.2), Vector3(0.0, 0.5, 0.0), _make_mat("#121826", 0.35), piano)
-	_add_visual_box(Vector3(1.7, 0.14, 0.35), Vector3(0.0, 0.88, 0.58), white_keys, piano)
-	_add_visual_box(Vector3(1.95, 0.08, 1.25), Vector3(0.0, 1.03, 0.0), mag, piano)
+	_gala.add_lobby(_stage_dynamic_root, piano.position)
+	_add_visual_box(Vector3(1.9, 0.049, 0.04), Vector3(0, 0.81, 0.6), mag, piano)
 	var pcs: CollisionShape3D = CollisionShape3D.new()
 	var psph: SphereShape3D = SphereShape3D.new()
 	psph.radius = 1.45
@@ -495,10 +503,9 @@ func _build_hotel_havoc_area(pal: Dictionary) -> void:
 	)
 	_stage_dynamic_root.add_child(piano)
 
-	var heights: Array[float] = [8.5, 12.2, 9.8, 14.0, 10.5, 7.8, 11.4]
-	for i: int in range(heights.size()):
+	for i: int in HotelGala.SKYLINE.size():
 		var tx: float = -12.0 + float(i) * 4.0
-		var th: float = heights[i]
+		var th: float = HotelGala.SKYLINE[i]
 		_add_visual_box(Vector3(2.8, th, 1.4), Vector3(tx, th * 0.5 - 1.5, -13.5), _make_mat("#0F1726", 0.85))
 		_add_visual_box(Vector3(2.9, 0.22, 1.5), Vector3(tx, th - 1.8, -13.5), cyan if i % 2 == 0 else mag)
 
@@ -986,19 +993,23 @@ func _build_hack_terminal(pos: Vector3, neon_cyan: Material) -> void:
 func _build_chandelier_trap(chand_pos: Vector3, lever_pos: Vector3, brass: Material, amber: Material) -> void:
 	_chandelier_mesh = Node3D.new()
 	_chandelier_mesh.position = chand_pos
-	var outer_tier: MeshInstance3D = MeshInstance3D.new()
-	outer_tier.mesh = LowPolyMeshKit.make_tapered_prism(1.5, 1.12, 0.42, 10, brass)
-	_chandelier_mesh.add_child(outer_tier)
-	var inner_glow: MeshInstance3D = MeshInstance3D.new()
-	inner_glow.mesh = LowPolyMeshKit.make_tapered_prism(1.0, 0.55, 0.48, 8, amber)
-	inner_glow.position.y = -0.18
-	_chandelier_mesh.add_child(inner_glow)
-	for i: int in range(6):
-		var bulb: MeshInstance3D = MeshInstance3D.new()
-		bulb.mesh = LowPolyMeshKit.make_octa_sphere(0.14, 0.28, 3, 6, amber)
-		var a: float = TAU * float(i) / 6.0
-		bulb.position = Vector3(cos(a) * 1.25, 0.22, sin(a) * 1.25)
-		_chandelier_mesh.add_child(bulb)
+	if active_stage_id == 0:
+		_chandelier_mesh.name = "GalaChandelier"
+		_gala.add_chandelier(_chandelier_mesh)
+	else:
+		var outer_tier: MeshInstance3D = MeshInstance3D.new()
+		outer_tier.mesh = LowPolyMeshKit.make_tapered_prism(1.5, 1.12, 0.42, 10, brass)
+		_chandelier_mesh.add_child(outer_tier)
+		var inner_glow: MeshInstance3D = MeshInstance3D.new()
+		inner_glow.mesh = LowPolyMeshKit.make_tapered_prism(1.0, 0.55, 0.48, 8, amber)
+		inner_glow.position.y = -0.18
+		_chandelier_mesh.add_child(inner_glow)
+		for i: int in range(6):
+			var bulb: MeshInstance3D = MeshInstance3D.new()
+			bulb.mesh = LowPolyMeshKit.make_octa_sphere(0.14, 0.28, 3, 6, amber)
+			var a: float = TAU * float(i) / 6.0
+			bulb.position = Vector3(cos(a) * 1.25, 0.22, sin(a) * 1.25)
+			_chandelier_mesh.add_child(bulb)
 	_stage_dynamic_root.add_child(_chandelier_mesh)
 
 	var winch: Area3D = Area3D.new()

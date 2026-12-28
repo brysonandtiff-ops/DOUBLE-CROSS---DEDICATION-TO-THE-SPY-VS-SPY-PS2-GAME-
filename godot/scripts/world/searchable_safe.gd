@@ -1,5 +1,6 @@
 extends Area3D
 class_name SearchableSafe
+const GalaProps = preload("res://scripts/world/gala_props.gd")
 
 @export var item_code: String = "M"
 @export var item_title: String = "MICROFILM"
@@ -30,6 +31,7 @@ func _build_safe_visual() -> void:
 	cabinet.mesh = LowPolyMeshKit.make_box(Vector3(1.15, 1.35, 0.85), mat)
 	cabinet.position.y = 0.675
 	add_child(cabinet)
+	GalaProps.safe_door(self)
 
 	var dial: MeshInstance3D = MeshInstance3D.new()
 	var brass: StandardMaterial3D = StandardMaterial3D.new()
@@ -37,7 +39,7 @@ func _build_safe_visual() -> void:
 	brass.metallic = 0.6
 	dial.mesh = LowPolyMeshKit.make_tapered_prism(0.18, 0.18, 0.08, 8, brass)
 	dial.rotation.x = deg_to_rad(90.0)
-	dial.position = Vector3(0.0, 0.72, 0.45)
+	dial.position = Vector3(0.0, 0.69, 0.62)
 	add_child(dial)
 
 	_beacon_mesh = MeshInstance3D.new()
@@ -57,7 +59,7 @@ func _build_safe_visual() -> void:
 	rmat.emission = Color("#FF2FA6")
 	rmat.emission_energy_multiplier = 2.8
 	_trap_led.mesh = LowPolyMeshKit.make_octa_sphere(0.11, 0.22, 2, 6, rmat)
-	_trap_led.position = Vector3(0.42, 1.25, 0.44)
+	_trap_led.position = Vector3(0.42, 1.25, 0.57)
 	_trap_led.visible = false
 	add_child(_trap_led)
 

@@ -4,6 +4,10 @@ An original comedy espionage adventure inspired by the nostalgic feeling of Spy 
 
 > **Status:** Playable **V15 — Grand Spycraft Edition (*Operation: Prism Heist*)** in `godot/` (5 playable visual playgrounds, ACES + neon bloom + depth fog, Story Campaign, 2P vertical/horizontal split-screen & 1P vs AI, Godot 4.x Mobile renderer). Working title, character names, and final `.glb` art remain pending joint creator approval. Everything is kept 100% original (no black-and-white Spy vs. Spy characters).
 
+## Hotel Havoc • Act Natural
+
+Play the [lamp bluff](godot/README.md#act-natural) from the sibling poster. In Chapter 1, one spy can distract the guard while the other grabs the briefcase. The lobby has a new brass chandelier, windows, piano and balcony approach. Both spies get new costumes and faces. This is a first playable art pass. The earlier V15 screenshots below predate these changes.
+
 ## Hotel Havoc • The Birthday Incident
 
 Either spy can send room service after the other in local co-op or versus. Deny it, double down or claim you're twins. [Controls and scripted checks](godot/README.md#the-birthday-incident) cover both split layouts. The V15 proof sheet below predates this change.

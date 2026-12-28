@@ -1,5 +1,6 @@
 extends Area3D
 class_name TrapBase
+const GalaProps = preload("res://scripts/world/gala_props.gd")
 
 enum TrapKind { SPRING_ARMCHAIR, HOLO_BANANA, NEON_MOUSETRAP, CONFETTI_BOMB }
 @export var trap_kind: TrapKind = TrapKind.HOLO_BANANA
@@ -18,16 +19,13 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 func _build_trap_visual() -> void:
+	if trap_kind == TrapKind.SPRING_ARMCHAIR:
+		_mesh_node = GalaProps.chair(self)
+		return
 	_mesh_node = MeshInstance3D.new()
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	mat.emission_enabled = true
 	match trap_kind:
-		TrapKind.SPRING_ARMCHAIR:
-			mat.albedo_color = Color("#B68B4C")
-			mat.emission = Color("#FF9F1C")
-			mat.emission_energy_multiplier = 0.55
-			_mesh_node.mesh = LowPolyMeshKit.make_box(Vector3(1.15, 0.9, 1.15), mat)
-			_mesh_node.position.y = 0.45
 		TrapKind.HOLO_BANANA:
 			mat.albedo_color = Color("#2CE6FF")
 			mat.emission = Color("#2CE6FF")

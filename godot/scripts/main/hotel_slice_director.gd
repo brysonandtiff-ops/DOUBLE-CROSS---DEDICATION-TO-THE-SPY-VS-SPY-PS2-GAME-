@@ -16,6 +16,8 @@ extends Node3D
 
 const Birthday = preload("res://scripts/main/birthday_incident.gd")
 var birthday: Birthday
+const LampBluff = preload("res://scripts/main/act_natural.gd")
+var bluff: LampBluff
 var story_comm: StoryCommUI
 var mezz_drone: RobotGuardAI
 var _pre_blackout_mood: LightingMoodController.Mood = LightingMoodController.Mood.GOLDEN_GALA
@@ -30,6 +32,10 @@ func _ready() -> void:
 	birthday.name = "BirthdayIncident"
 	add_child(birthday)
 	birthday.bind(self)
+	bluff = LampBluff.new()
+	bluff.name = "ActNatural"
+	add_child(bluff)
+	bluff.bind(self)
 	_spawn_mezzanine_hover_drone()
 
 	split_manager.p1_target = cyan_spy
@@ -141,11 +147,13 @@ func _ready() -> void:
 
 	cyan_spy.disguise_system.disguise_changed.connect(func(_k: int, lbl: String) -> void:
 		p1_hud.set_disguise(lbl)
-		juice.spawn_popup(cyan_spy.global_position, lbl.to_upper(), Color("#2CE6FF"))
+		if bluff.actor != 1:
+			juice.spawn_popup(cyan_spy.global_position, lbl.to_upper(), Color("#2CE6FF"))
 	)
 	magenta_spy.disguise_system.disguise_changed.connect(func(_k: int, lbl: String) -> void:
 		p2_hud.set_disguise(lbl)
-		juice.spawn_popup(magenta_spy.global_position, lbl.to_upper(), Color("#FF2FA6"))
+		if bluff.actor != 2:
+			juice.spawn_popup(magenta_spy.global_position, lbl.to_upper(), Color("#FF2FA6"))
 	)
 
 	cyan_spy.gadget_system.gadget_activated.connect(func(k: int, g: String, _u: Node3D) -> void:
@@ -528,6 +536,7 @@ func _on_match_ended(headline: String, sc: Dictionary, awards: String) -> void:
 	if not birthday.verdict.is_empty():
 		awards += "\nFamily court  •  " + birthday.verdict
 	birthday.reset(false)
+	bluff.reset(false)
 	juice.play_sfx("victory")
 	juice.set_music_intensity(false)
 	var top_score: int = maxi(int(sc.get(1, 0)), int(sc.get(2, 0)))
@@ -582,6 +591,7 @@ func _spawn_dropped_intel(_pid: int, code: String, pos: Vector3) -> void:
 
 func _reset_heist_round() -> void:
 	birthday.reset(env_builder.active_stage_id == 0)
+	bluff.reset(env_builder.active_stage_id == 0)
 	boss.set_boss_enabled(false)
 	juice.set_music_intensity(false)
 	overlay_ui.update_boss_bar(false, 0.0, boss.max_hp, 1)
@@ -592,6 +602,10 @@ func _reset_heist_round() -> void:
 	guard.reset_guard(Vector3(0.0, 0.1, 1.5))
 	cyan_spy.reset_spy(Vector3(-4.8, 0.1, 5.8))
 	magenta_spy.reset_spy(Vector3(4.8, 0.1, 5.8))
+	if env_builder.active_stage_id == 0:
+		# Start the pair angled inwards, with their faces in view.
+		cyan_spy.rotation.y = -PI + 0.49
+		magenta_spy.rotation.y = PI - 0.49
 	master_case.reset_to_pedestal()
 	p1_hud.set_health(100.0)
 	p2_hud.set_health(100.0)

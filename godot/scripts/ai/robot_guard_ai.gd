@@ -192,6 +192,9 @@ func _scan_for_spy() -> Node3D:
 			return spy
 	return null
 
+func distract(duration: float) -> void:
+	apply_trap_stun(maxf(duration, _stun_timer))
+
 func apply_trap_stun(duration: float, _impulse: Vector3 = Vector3.ZERO, _dmg: float = 0.0) -> void:
 	_stun_timer = duration
 	_suspicion = 0.0

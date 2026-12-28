@@ -15,7 +15,7 @@ func _ready() -> void:
 	mat.albedo_color = Color("#FF9F1C")
 	mat.emission_enabled = true
 	mat.emission = Color("#FF9F1C")
-	mat.emission_energy_multiplier = 2.6
+	mat.emission_energy_multiplier = 0.36
 	_mesh = MeshInstance3D.new()
 	_mesh.mesh = LowPolyMeshKit.make_beveled_briefcase(Vector3(0.72, 0.50, 0.24), mat)
 	_mesh.position.y = 0.72
