@@ -55,9 +55,11 @@ func _follow_target(cam: Camera3D, target: Node3D, pid: int, delta: float) -> vo
 	var offset := camera_offset
 	if hotel_framing:
 		var open_floor := smoothstep(-2.5, 4.0, target.global_position.z)
-		offset = Vector3(0, 8.0, 6.4).lerp(Vector3(-1.0 if pid == 1 else 1.0, 6.0, 7.4), open_floor)
+		offset = Vector3(0, 8.0, 6.4).lerp(Vector3(-0.85 if pid == 1 else 0.85, 5.50, 7.16), open_floor)
 		if focus:
-			offset = Vector3(-2.4 if pid == 1 else 2.4, 3.24, 6.55)
+			offset = Vector3(-1.05 if pid == 1 else 1.05, 2.16, 6.38)
+			if current_mode == LayoutMode.SPLIT_HORIZONTAL:
+				offset.z = 6.99
 	var desired: Vector3 = target.global_position + offset + mezz_lift + lead
 	cam.global_position = cam.global_position.lerp(desired, minf(1.0, delta * 7.5))
 
@@ -67,9 +69,10 @@ func _follow_target(cam: Camera3D, target: Node3D, pid: int, delta: float) -> vo
 		jitter = Vector3(_rng.randf_range(-s, s), _rng.randf_range(-s, s), 0.0)
 		_shake[pid] = maxf(0.0, s - delta * 1.9)
 
-	var target_fov: float = (60.0 if hotel_framing else 75.0) + lockdown_fov_boost + s * 4.5
+	var look_fov := 60.0 if DisplayServer.is_touchscreen_available() else 55.5
+	var target_fov: float = (look_fov if focus else (58.0 if hotel_framing else 75.0)) + lockdown_fov_boost + s * 4.5
 	cam.fov = lerpf(cam.fov, target_fov, minf(1.0, delta * 6.0))
-	_lift[pid - 1] = lerpf(_lift[pid - 1], 0.25 if focus else 0.0, minf(1.0, delta * 7.5))
+	_lift[pid - 1] = lerpf(_lift[pid - 1], 0.13 if focus else 0.0, minf(1.0, delta * 7.5))
 	cam.look_at(target.global_position + Vector3(0.0, 1.8 + _lift[pid - 1], 0.0) + lead * 0.35 + jitter, Vector3.UP)
 
 func apply_layout(mode: LayoutMode) -> void:

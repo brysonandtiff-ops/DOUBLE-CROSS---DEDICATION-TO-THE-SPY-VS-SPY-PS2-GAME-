@@ -24,6 +24,7 @@ var carried_case_node: MeshInstance3D
 var shield_node: MeshInstance3D
 var bounce_aura_node: MeshInstance3D
 var face_mesh: MeshInstance3D
+var pupils: MeshInstance3D
 var left_brow: MeshInstance3D
 var right_brow: MeshInstance3D
 var marker_chevron: MeshInstance3D
@@ -246,47 +247,67 @@ func build_visuals(neon_shader: Shader) -> void:
 func _head() -> void:
 	head_pivot = Node3D.new()
 	head_pivot.name = "Head"
-	head_pivot.position = Vector3(0, 3.16, -0.045)
+	head_pivot.position = Vector3(0, 3.223, -0.059)
+	head_pivot.scale = Vector3.ONE * 1.42
 	add_child(head_pivot)
-	var skin := Color("#FFBC89")
+	var skin := Color("#FFAF81")
 	var hair := Color("#512435") if is_magenta_rival else Color("#18203B")
 	var ink := Color("#16152F")
 	var pink := is_magenta_rival
 	# A swept jaw with a forward chin, angular ears and swept-back hair.
-	_cut.cut(Vector3(0, -0.30, -0.08), Vector3.ZERO, Vector2(0.124, 0.146), Vector2(0.279, 0.228), skin)
+	_cut.cut(Vector3(0, -0.30, -0.107), Vector3.ZERO, Vector2(0.136, 0.139), Vector2(0.279, 0.228), skin)
 	_cut.cut(Vector3.ZERO, Vector3(0, 0.262, 0.025), Vector2(0.279, 0.228), Vector2(0.25, 0.222), skin)
 	_cut.cut(Vector3(0, -0.09, 0.13), Vector3(0, 0.268, 0.11), Vector2(0.203, 0.125), Vector2(0.29, 0.192), hair)
 	for x: float in [-1.0, 1.0]:
 		_cut.cut(Vector3(x*0.247, -0.058, 0), Vector3(x*0.294, 0.078, 0.028), Vector2(0.042, 0.053), Vector2(0.068, 0.077), skin, 5)
 		_cut.cut(Vector3(x*0.234, 0.08, 0), Vector3(x*0.235, 0.267, 0.022), Vector2(0.045, 0.093), Vector2(0.069, 0.176), hair, 5)
 	# Angular, visibly pointed nose. Its lower plane stays clear of the grin.
-	var tip := Vector3(0, -0.099, -0.585)
-	var bridge := Vector3(0, 0.073, -0.216)
+	var tip := Vector3(0, -0.081, -0.598)
+	var bridge := Vector3(0, 0.063, -0.245)
 	var a := Vector3(-0.082, -0.036, -0.204)
 	var b := Vector3(0.082, -0.036, -0.204)
 	_cut.triangle(a, bridge, tip, Color("#FFBC8D"), Vector3.LEFT)
 	_cut.triangle(b, bridge, tip, Color("#F58A64"), Vector3.RIGHT)
 	_cut.triangle(a, b, tip, Color("#C86650"), Vector3.DOWN)
-	# Monocle highlights and asymmetric pupils keep faces readable at a distance.
+	# Lenses sit below the eyes on Cyan. Magenta has a half-lidded stare.
 	for x: float in [-1.0, 1.0]:
-		var eye := Vector3(x*0.144, 0.074, -0.241)
-		_cut.block(Vector3(x*0.269, 0.075, -0.093), Vector3(0.05, 0.046, 0.32), ink)
+		var eye := Vector3(x*0.143, 0.072, -0.245)
+		_cut.block(Vector3(x*0.27, 0.062, -0.093), Vector3(0.041, 0.046, 0.32), ink)
+		_cut.triangle(Vector3(x*0.18,-0.052,-0.171), Vector3(x*0.248,-0.019,-0.108), Vector3(x*0.185,-0.111,-0.165), Color("#EC735C"))
 		if pink:
-			_cut.disc(eye, Vector2(0.159, 0.144), Color("#490E42"), 14)
-			_cut.disc(eye + Vector3.FORWARD*0.004, Vector2(0.142, 0.125), Color("#FF349F"), 14)
-			_cut.disc(eye + Vector3.FORWARD*0.009, Vector2(0.117, 0.097), Color("#FFE3F6"), 12)
-			var pupil := eye + Vector3(0.028 - x*0.023, -0.008, -0.014)
-			_cut.disc(pupil, Vector2(0.033, 0.050), ink)
-			_cut.disc(pupil + Vector3(-0.008, 0.022, -0.005), Vector2(0.012, 0.014), Color.WHITE, 6)
+			_cut.disc(eye, Vector2(0.163, 0.141), Color("#420D37"), 14)
+			_cut.disc(eye + Vector3.FORWARD*0.004, Vector2(0.142, 0.12), Color("#E62B90"), 14)
+			_cut.disc(eye + Vector3.FORWARD*0.009, Vector2(0.122, 0.10), Color("#FCFAFF"), 12)
+			_cut.patch(Vector3(x*0.027,0.093,-0.268), Vector3(x*0.055,0.143,-0.268), Vector3(x*0.183,0.173,-0.268), Vector3(x*0.267,0.096,-0.268),Color("#D965A7"))
+			_cut.patch(Vector3(x*0.014,0.087,-0.269), Vector3(x*0.026,0.109,-0.269), Vector3(x*0.276,0.096,-0.269), Vector3(x*0.29,0.065,-0.269),ink)
 		else:
-			_cut.patch(Vector3(x*0.003, 0.132, -0.254), Vector3(x*0.327, 0.175, -0.254), Vector3(x*0.268, -0.021, -0.254), Vector3(x*0.055, -0.052, -0.254), ink)
-			_cut.patch(Vector3(x*0.038, 0.107, -0.258), Vector3(x*0.286, 0.14, -0.258), Vector3(x*0.242, 0.007, -0.258), Vector3(x*0.079, -0.020, -0.258), Color("#0DA4D6"))
-			_cut.patch(Vector3(x*0.126, 0.119, -0.263), Vector3(x*0.195, 0.126, -0.263), Vector3(x*0.135, -0.008, -0.263), Vector3(x*0.086, -0.016, -0.263), Color("#91FFFF"))
-	_cut.block(Vector3(0, 0.082, -0.255), Vector3(0.079, 0.032, 0.033), ink)
+			_cut.disc(eye + Vector3.UP*0.047, Vector2(0.103, 0.084), ink)
+			_cut.disc(eye + Vector3(0,0.047,-0.005), Vector2(0.089, 0.068), Color("#FFFCED"))
+			_cut.patch(Vector3(x*0.003, 0.067, -0.275), Vector3(x*0.343, 0.113, -0.275), Vector3(x*0.27, -0.059, -0.275), Vector3(x*0.063, -0.081, -0.275), ink)
+			_cut.patch(Vector3(x*0.042, 0.046, -0.279), Vector3(x*0.298, 0.083, -0.279), Vector3(x*0.245, -0.035, -0.279), Vector3(x*0.084, -0.056, -0.279), Color("#007BAF"))
+			_cut.patch(Vector3(x*0.125, 0.058, -0.283), Vector3(x*0.199, 0.069, -0.283), Vector3(x*0.144, -0.046, -0.283), Vector3(x*0.092, -0.054, -0.283), Color("#80F6FF"))
+	_cut.block(Vector3(0, 0.073 if pink else 0.046, -0.26), Vector3(0.079, 0.032, 0.036), ink)
 	face_mesh = _cut.mount(head_pivot, "Face")
-	_cut.patch(Vector3(-0.138, 0.051, 0), Vector3(0.138, 0.032, 0), Vector3(0.064, -0.051, 0), Vector3(-0.064, -0.036, 0), Color("#4A1530"))
-	_cut.patch(Vector3(-0.114, 0.037, -0.006), Vector3(0.109, 0.021, -0.006), Vector3(0.072, -0.009, -0.006), Vector3(-0.08, -0.003, -0.006), Color("#FFF3DC"))
-	mouth_node = _cut.mount(head_pivot, "Grin", Vector3(0, -0.151, -0.225))
+	for x: float in [-1.0, 1.0]:
+		var pupil := Vector3(x*0.135, 0.064 if pink else 0.116, -0.26)
+		_cut.disc(pupil, Vector2(0.043, 0.056), ink)
+		_cut.disc(pupil + Vector3(-0.013, 0.012, -0.004), Vector2(0.013, 0.013), Color.WHITE, 6)
+	pupils = _cut.mount(head_pivot, "Pupils")
+	# The grin curves towards the cheeks so it reads in three-quarter view.
+	var corner := Vector3(-0.162, 0.046, 0.055)
+	var smirk := Vector3(0.163, 0.075 if pink else 0.040, 0.048)
+	var top := Vector3(0, 0.029, 0)
+	var lip := Vector3(0, -0.077, 0.003)
+	var dark := Color("#44142D")
+	_cut.patch(corner, top, lip, Vector3(-0.081, -0.067, 0.006), dark)
+	_cut.patch(top, smirk, Vector3(0.081, -0.059, 0.006), lip, dark)
+	var teeth := Color("#FFFDDF")
+	var edge := Vector3(0, -0.037 if pink else -0.009, -0.007)
+	var middle := Vector3(0, 0.016, -0.007)
+	_cut.patch(Vector3(-0.139,0.03,0.036), middle, edge, Vector3(-0.081, -0.019 if pink else -0.004, 0.007), teeth)
+	_cut.patch(middle, Vector3(0.141,0.052 if pink else 0.023,0.031), Vector3(0.081, -0.01 if pink else 0.002, 0.003), edge, teeth)
+	_cut.triangle(Vector3(-0.071,-0.057,-0.006), Vector3(-0.017,-0.031,-0.009), Vector3(0.061,-0.062,-0.005), Color("#FF6B6A"))
+	mouth_node = _cut.mount(head_pivot, "Grin", Vector3(0, -0.154, -0.256))
 	left_brow = _brow(-1, hair)
 	right_brow = _brow(1, hair)
 	if pink:
@@ -303,26 +324,26 @@ func _head() -> void:
 	hat_node.rotation.z = 0.107 if pink else -0.096
 
 func _brow(x: float, color: Color) -> MeshInstance3D:
-	_cut.patch(Vector3(-0.098*x, -0.039, 0), Vector3(-0.099*x, 0.016, 0), Vector3(0.068*x, 0.041, 0), Vector3(0.113*x, 0.003, 0), color)
-	return _cut.mount(head_pivot, "BrowLeft" if x < 0 else "BrowRight", Vector3(0.142*x, 0.208, -0.274))
+	_cut.patch(Vector3(-0.118*x, -0.047, 0), Vector3(-0.099*x, 0.016, 0), Vector3(0.068*x, 0.041, 0), Vector3(0.136*x, -0.003, 0), color)
+	return _cut.mount(head_pivot, "BrowLeft" if x < 0 else "BrowRight", Vector3(0.142*x, 0.208, -0.282))
 
 func _build_costume() -> void:
-	var blue := Color("#128AB7") if not is_magenta_rival else Color("#CC287C")
+	var blue := Color("#107FB4") if not is_magenta_rival else Color("#CC287C")
 	var shadow := Color("#123C6A") if not is_magenta_rival else Color("#701C52")
-	var wool := coat_color.lerp(blue, 0.44)
+	var wool := coat_color.lerp(blue, 0.63)
 	_coat_mat.set_shader_parameter("base_color", wool)
 	# The original neon shader supplies the hit flash, cloak and glowing edges.
-	_cut.cut(Vector3(0, -0.225, 0), Vector3(0, 0.37, 0), Vector2(0.264, 0.227), Vector2(0.522, 0.315), wool)
-	_cut.cut(Vector3(0, -0.543, 0), Vector3(0, -0.224, 0), Vector2(0.411, 0.292), Vector2(0.264, 0.227), wool)
+	_cut.cut(Vector3(0, -0.225, 0), Vector3(0, 0.37, 0), Vector2(0.264, 0.227), Vector2(0.592, 0.323), wool)
+	_cut.cut(Vector3(0, -0.543, 0), Vector3(0, -0.224, 0), Vector2(0.462, 0.315), Vector2(0.264, 0.227), wool)
 	torso_node = _cut.mount(self, "TrenchCoat", Vector3(0, 2.48, 0), _coat_mat)
 	# Pointed lapels, popped collar, shirt, tie and twin rows of brass buttons.
 	for x: float in [-1.0, 1.0]:
 		var neck := Vector3(0.124*x, 0.359, -0.285)
-		var lapel := Vector3(x*0.456, 0.29, -0.186)
-		var point := Vector3(x*0.028, -0.188, -0.242)
+		var lapel := Vector3(x*0.537, 0.29, -0.202)
+		var point := Vector3(x*0.018, -0.187, -0.251)
 		_cut.triangle(neck, lapel, point, accent_color)
-		_cut.triangle(neck, lapel + Vector3(-0.041*x, -0.011, -0.01), point + Vector3(0, 0.016, -0.005), blue)
-		var cuff := Vector3(x*0.475, 0.573, 0.157)
+		_cut.triangle(neck, lapel + Vector3(-0.078*x, -0.036, -0.018), point + Vector3(0, 0.016, -0.005), blue)
+		var cuff := Vector3(x*0.591, 0.617, 0.181)
 		var base := Vector3(x*0.26, 0.207, 0.13)
 		var rear := Vector3(0, 0.534, 0.31)
 		_cut.patch(neck, base, cuff, neck + Vector3(0, 0.077, 0), blue, Vector3.RIGHT*x)
@@ -352,19 +373,19 @@ func _build_costume() -> void:
 		else:
 			right_leg_pivot = thigh
 			right_knee = calf
-		_cut.cut(Vector3(0.13*x, -0.43, 0.095), Vector3(0, 0.049, 0), Vector2(0.092, 0.111), Vector2(0.139, 0.161), wool, 6)
-		var arm := _cut.mount(self, "LeftSleeve" if x<0 else "RightSleeve", Vector3(0.416*x, 2.767, 0))
+		_cut.cut(Vector3(0.13*x, -0.43, 0.095), Vector3(0, 0.049, 0), Vector2(0.092, 0.111), Vector2(0.155, 0.172), wool, 6)
+		var arm := _cut.mount(self, "LeftSleeve" if x<0 else "RightSleeve", Vector3(0.487*x, 2.767, 0))
 		_cut.cut(Vector3(0, -0.368, -0.119), Vector3(0, 0.049, 0), Vector2(0.123, 0.124), Vector2(0.086, 0.112), wool, 6)
 		_cut.cut(Vector3(0, -0.387, -0.118), Vector3(0, -0.337, -0.106), Vector2.ONE*0.118, Vector2.ONE*0.126, accent_color, 6)
-		_cut.cut(Vector3(0, -0.528, -0.149), Vector3(0, -0.361, -0.106), Vector2(0.095, 0.104), Vector2(0.076, 0.081), Color("#FFA974"), 6)
-		_cut.block(Vector3(x*0.034, -0.465, -0.225), Vector3(0.085, 0.125, 0.069), Color("#FFCB93"))
+		_cut.cut(Vector3(0, -0.528, -0.149), Vector3(0, -0.361, -0.106), Vector2(0.117, 0.123), Vector2(0.092, 0.099), Color("#FFA974"), 6)
+		_cut.block(Vector3(x*0.051, -0.476, -0.232), Vector3(0.098, 0.16, 0.092), Color("#FFCB93"))
 		if x < 0:
 			# An open, imploring hand opposite the closed briefcase fist.
 			for digit in range(4):
-				var span := (digit - 1.5) * 0.057
-				var end := Vector3(0, -0.685 + 0.04*absf(digit - 1.5), -0.168 + span*1.51)
+				var span := (digit - 1.5) * 0.068
+				var end := Vector3(0, -0.751 + 0.04*absf(digit - 1.5), -0.168 + span*1.88)
 				var start := Vector3(0, -0.485, -0.158 + span)
-				_cut.cut(end, start, Vector2(0.025, 0.021), Vector2(0.032, 0.032), Color("#FFBD87"), 4)
+				_cut.cut(end, start, Vector2(0.03, 0.029), Vector2(0.04, 0.043), Color("#FFBD87"), 4)
 		var elbow := _cut.mount(arm, "Forearm", Vector3(0.133*x, -0.403, 0.095))
 		if x < 0:
 			left_arm_pivot = arm
@@ -373,8 +394,8 @@ func _build_costume() -> void:
 			right_arm_pivot = arm
 			right_elbow = elbow
 	# Brass case with a leather grip and corner protectors.
-	var gold := Color("#FAAD22")
-	var glint := Color("#FFE280")
+	var gold := Color("#ED9B14")
+	var glint := Color("#FFE686")
 	_cut.block(Vector3.ZERO, Vector3(0.237, 0.435, 0.704), gold)
 	_cut.block(Vector3(0, 0.368, 0), Vector3(0.074, 0.066, 0.28), Color("#73340E"))
 	_cut.block(Vector3(0, 0, 0), Vector3(0.065, 0.46, 0.723), Color("#A35017"))
@@ -382,7 +403,14 @@ func _build_costume() -> void:
 		_cut.block(Vector3(0.0, 0.302, z*0.115), Vector3(0.05, 0.155, 0.05), gold)
 		_cut.block(Vector3(0, 0, z*0.28), Vector3(0.252, 0.46, 0.042), glint)
 		_cut.block(Vector3(0, 0.23, z*0.209), Vector3(0.122, 0.063, 0.1), glint)
-	carried_case_node = _cut.mount(right_elbow, "MasterBriefcase", Vector3(0, -0.836, -0.144))
+		# A gold bevel and diagonal sheen on each side, baked into the shell.
+		var normal := Vector3.RIGHT*z
+		var x := z*0.12
+		_cut.patch(Vector3(x,-0.215,-0.253), Vector3(x,0.215,0.093), Vector3(x,0.215,0.185), Vector3(x,-0.215,-0.161), Color("#FFCC4F"), normal)
+		_cut.patch(Vector3(x,-0.215,-0.112), Vector3(x,0.215,0.234), Vector3(x,0.215,0.256), Vector3(x,-0.215,-0.09), Color("#FFE982"), normal)
+		_cut.patch(Vector3(x,-0.217,-0.349), Vector3(x,-0.19,-0.349), Vector3(x,-0.19,0.349), Vector3(x,-0.217,0.349), Color("#9A4613"), normal)
+	carried_case_node = _cut.mount(right_elbow, "MasterBriefcase", Vector3(0, -0.934, -0.144))
+	carried_case_node.scale = Vector3(1.48, 1.28, 1.44)
 	carried_case_node.hide()
 
 func _build_lamp(wind_mat: ShaderMaterial) -> void:
@@ -392,7 +420,7 @@ func _build_lamp(wind_mat: ShaderMaterial) -> void:
 	lamp_disguise_node.hide()
 	add_child(lamp_disguise_node)
 	# Shade starts above the eyebrows. Its own joint lets it wobble as the spy runs.
-	_cut.hoop(0.0, 0.487, 0.545, 0.301, Color("#15C4D8"), 12)
+	_cut.hoop(0.0, 0.487, 0.545, 0.301, Color("#009EB7"), 12)
 	for rib in range(12):
 		# Brass-bound satin panels, highlighted along their outer folds.
 		var v := Vector2.from_angle(TAU * (rib + 0.5) / 12)
@@ -400,15 +428,16 @@ func _build_lamp(wind_mat: ShaderMaterial) -> void:
 		var offset := Vector3(-v.y, 0, v.x) * 0.007
 		var a := radial * 0.549
 		var b := radial * 0.303 + Vector3.UP * 0.487
-		_cut.patch(a-offset, a+offset, b+offset, b-offset, Color("#6BF9FF"), radial)
+		_cut.patch(a-offset, a+offset, b+offset, b-offset, Color("#68E3ED"), radial)
 	_cut.hoop(0.484, 0.506, 0.318, 0.305, Color("#96FFFF"), 12)
 	_cut.hoop(-0.026, 0.012, 0.568, 0.561, Color("#77F9FF"), 12)
 	_cut.hoop(0.506, 0.517, 0.271, 0.262, Color("#087692"), 12)
 	_cut.hoop(-0.037, -0.021, 0.562, 0.567, Color("#0D3A61"), 12)
-	lamp_shade = _cut.mount(lamp_disguise_node, "TealShade", Vector3(0, 0.803, -0.028))
-	_cut.hoop(-0.65, -0.063, 0.345, 0.495, Color("#CC642E"))
+	lamp_shade = _cut.mount(lamp_disguise_node, "TealShade", Vector3(0, 1.04, -0.036))
+	lamp_shade.scale = Vector3.ONE * 1.37
+	_cut.hoop(-0.65, -0.063, 0.345, 0.495, Color("#B95D2D"))
 	_cut.hoop(-0.134, -0.061, 0.475, 0.513, Color("#773221"))
-	_cut.hoop(-0.088, 0.046, 0.528, 0.548, Color("#F59248"))
+	_cut.hoop(-0.088, 0.046, 0.528, 0.548, Color("#D78142"))
 	_cut.hoop(0.046, 0.051, 0.476, 0.478, Color("#602D1A"))
 	_cut.hoop(-0.628, -0.589, 0.358, 0.371, Color("#FFC755"))
 	_cut.hoop(-0.394, -0.365, 0.414, 0.424, accent_color)
@@ -422,10 +451,10 @@ func _build_lamp(wind_mat: ShaderMaterial) -> void:
 		var radius := Vector3(cos(angle), 0, sin(angle))
 		var tangent := Vector3(-radius.z, 0, radius.x)
 		var base := radius * 0.168 + Vector3.UP*0.035
-		var spine := radius * 0.524 + Vector3.UP * (0.29+0.145*(i % 2))
-		var tip := radius * (0.795+0.121*(i%2)) + Vector3.UP*(0.021+0.159*(i%2))
-		var side_l := spine - tangent * 0.177 - Vector3.UP * 0.102
-		var side_r := spine + tangent * 0.177 - Vector3.UP * 0.102
+		var spine := radius * 0.585 + Vector3.UP * (0.305+0.151*(i % 2))
+		var tip := radius * (0.92+0.192*(i%2)) + Vector3.UP*(0.021+0.159*(i%2))
+		var side_l := spine - tangent * 0.209 - Vector3.UP * 0.102
+		var side_r := spine + tangent * 0.209 - Vector3.UP * 0.102
 		_cut.patch(base, side_l, tip, spine, Color("#94CE38"), Vector3.UP)
 		_cut.patch(base, side_r, tip, spine, Color("#38923C"), Vector3.UP)
 	wind_mat.set_shader_parameter("foliage_tint", Color.WHITE)

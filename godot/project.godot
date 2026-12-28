@@ -194,6 +194,8 @@ next_stage={
 }
 
 [rendering]
+lights_and_shadows/directional_shadow/size=1536
+lights_and_shadows/positional_shadow/atlas_size=1024
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
 anti_aliasing/quality/msaa_3d=1

@@ -2,6 +2,12 @@
 
 > **Prototype Status:** Full **5-Chapter Story Campaign (*Operation: Prism Heist*)** with ACES tonemapping, neon bloom, atmospheric depth fog, 5 distinct visual playgrounds with unique interactive set-pieces, Spy Espresso Bar, orbiting 3D objective waypoint arrows, Spy Dash, Sneak-Reclaim, adaptive spy-jazz music, Dossier Codex, and real OpenGL3 visual & telemetry proof in [`docs/proof/`](../docs/proof/).
 
+## Switch the lamp off
+
+After the Hotel Havoc briefing, press 2 for co-op or 3 for versus. Each spy gets one lamp bluff. As soon as the other spy turns into a lamp, watch for the switch button on your side. You have from 0.8 to 2.4 seconds into the bluff to tap Z for Cyan or O for Magenta. The same move works with D-pad Down on your own controller or the on-screen button. The shade goes dark for 0.32 seconds. The punchline costs no points and leaves your own bluff available. Both players keep control.
+
+The new close-up uses the original camera rig. Move to return to a wider view. The new player models, expressions and body animation carry across chapters. The lamp routine stays in the hotel. The script in tests/run_pull_switch.gd covers both roles with simulated controls.
+
 ## Act Natural
 
 Import project.godot in Godot 4.8 and press F5. Finish the briefing with Next or Skip. Press 2 for local co-op or 3 for versus. Press 1 for solo. In Hotel Havoc, each spy can try this once per round.

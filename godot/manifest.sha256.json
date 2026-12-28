@@ -1,11 +1,11 @@
 {
   "engine_version": "DOUBLE-CROSS-V15-GRAND-SPYCRAFT-EDITION",
-  "file_count": 74,
+  "file_count": 75,
   "files": [
     {
-      "bytes": 5208,
+      "bytes": 5992,
       "path": "README.md",
-      "sha256": "6927cf7a369a507bf32b572091ce992f789a3b6c64efe090d0c3b3bbf114d604"
+      "sha256": "1c53a840c67a3324c9c7c4f9210b90460e700195d862f66e0e1539e80d98c14e"
     },
     {
       "bytes": 16880,
@@ -48,9 +48,9 @@
       "sha256": "61c2c0109b6142578842fc7bb61476a073be5e10184fce3027033975b4586e6d"
     },
     {
-      "bytes": 20036,
+      "bytes": 20137,
       "path": "project.godot",
-      "sha256": "d9bb26684dc58ae86d2cfa1c05afebf5c1ee1eac5b36740b94433c5738b6835c"
+      "sha256": "d02a3d887939fce395b43fbffeaabc674906d0c4c5e797c305bf19da6c37b106"
     },
     {
       "bytes": 2005,
@@ -93,9 +93,9 @@
       "sha256": "ef51933feab9ea846853dfcf300fd1f201c85bf8c800d006ee84d6b06ccf4b5c"
     },
     {
-      "bytes": 8690,
+      "bytes": 9923,
       "path": "scripts/actors/spy_animator.gd",
-      "sha256": "e00062823d0cb25d2f1a70c11903758d7d874594f630e9d9485d913cd2413f25"
+      "sha256": "8fd711ee0d466ce64cf3397673464a1817be92edd6c684e933307dd2bcb7ef3a"
     },
     {
       "bytes": 11632,
@@ -108,9 +108,9 @@
       "sha256": "7a57e86cdfbfafc3d23e9bbed1a32be7b4c89f9a369b1971ef13c8bab860e478"
     },
     {
-      "bytes": 21441,
+      "bytes": 23413,
       "path": "scripts/actors/spy_visual_builder.gd",
-      "sha256": "5a2506c3157e03f7f7b6cb4b234d7c6acd94d094eb1e161dbf0b3f37d2252b0f"
+      "sha256": "f3e133706c0061370b9387d85148a282c7649a06158e7272d6a5d36ea74946f0"
     },
     {
       "bytes": 6970,
@@ -138,9 +138,9 @@
       "sha256": "7d9ab2522c203fe96b411c4a3e25149f7c4178bff041e88e9fe4ba6333bb6fdb"
     },
     {
-      "bytes": 5679,
+      "bytes": 5730,
       "path": "scripts/core/lighting_mood_controller.gd",
-      "sha256": "97bb3532dbbedf66fbc7f1824908dadbf9a5c1065e1db5f373ece968b4cf2ebf"
+      "sha256": "5905694c70788924a7f41d5f8a3dd07898f5f01deeac77f79d938a7fa1896526"
     },
     {
       "bytes": 13808,
@@ -153,14 +153,14 @@
       "sha256": "77fde84da1dc0a140c209b069ad312a987108ea4a77fc684e9616c90fa56d7b8"
     },
     {
-      "bytes": 3989,
+      "bytes": 4167,
       "path": "scripts/core/split_screen_manager.gd",
-      "sha256": "c67aab4012a86d7a6ce202a519184df096cb1bde4817491b9852fc660163051a"
+      "sha256": "2af836bff094790a96709ee63a1c336d95a5b4838fe511a2109ad5e1e73cc49b"
     },
     {
-      "bytes": 7563,
+      "bytes": 14895,
       "path": "scripts/main/act_natural.gd",
-      "sha256": "face02f0b3f4995f2a2bc2097560483e574921bdf5a9ea23d3048881a90bce7d"
+      "sha256": "91fc9cf964d9d0feafa1cb6a9ab14f57eeb5e1bc58c4ef10efd1213457a1f6c9"
     },
     {
       "bytes": 8299,
@@ -361,6 +361,11 @@
       "bytes": 5323,
       "path": "tests/run_prank_input.gd",
       "sha256": "55bf8c5f99a85eb771ce8c61ae9c10371af0d50172f7e89bf9c7a3ef93e9eae3"
+    },
+    {
+      "bytes": 7188,
+      "path": "tests/run_pull_switch.gd",
+      "sha256": "817a817fb29bb43846d73ade442261f18b68dead8f9671f2aff70b0c0831b962"
     },
     {
       "bytes": 14413,

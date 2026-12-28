@@ -4,6 +4,10 @@ An original comedy espionage adventure inspired by the nostalgic feeling of Spy 
 
 > **Status:** Playable **V15 — Grand Spycraft Edition (*Operation: Prism Heist*)** in `godot/` (5 playable visual playgrounds, ACES + neon bloom + depth fog, Story Campaign, 2P vertical/horizontal split-screen & 1P vs AI, Godot 4.x Mobile renderer). Working title, character names, and final `.glb` art remain pending joint creator approval. Everything is kept 100% original (no black-and-white Spy vs. Spy characters).
 
+## Hotel Havoc • On Batteries
+
+The potted lamp from the poster now has a [switch](godot/README.md#switch-the-lamp-off). The other spy can flick it once during a bluff. Look for the lowered glasses, gold case, springy high knees and the lamp’s side-eye. This is a playable feature branch. Physical controller and phone checks are outstanding.
+
 ## Hotel Havoc • Act Natural
 
 Play the [lamp bluff](godot/README.md#act-natural) from the sibling poster. In Chapter 1, one spy can distract the guard while the other grabs the briefcase. The lobby has a new brass chandelier, windows, piano and balcony approach. Both spies get new costumes and faces. This is a first playable art pass. The earlier V15 screenshots below predate these changes.

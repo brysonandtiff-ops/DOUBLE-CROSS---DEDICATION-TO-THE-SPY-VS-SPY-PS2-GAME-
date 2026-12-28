@@ -1,181 +1,205 @@
 extends Node
 class_name SpyAnimator
-## Procedural slapstick spy animator: swings stilt legs & arms, pops fedora,
-## morphs 3D mouth per ExpressionRig, bobs Master Briefcase, inflates Bounce Suit,
-## and celebrates with a victory dance.
+## Pose the costume in its own coordinate space. Never move the body or
+## rotate the player's movement frame to make the spies face their audience.
 
+enum Beat { FREE, PARTNER, LAMP, FOOLED, SPOTTED }
 var visual_root: SpyVisualBuilder
 var hat_node: Node3D
 var dizzy_stars: Node3D
-
-var _base_scale: Vector3 = Vector3.ONE
-var _base_hat_pos: Vector3 = Vector3.ZERO
-var _time: float = 0.0
-var _hat_pop_height: float = 0.0
-var _squash_offset: float = 0.0
+var _spy: SpyController
+var _base_scale: Vector3
+var _rest: Dictionary = {}
+var _hat_roll: float
+var _beat := Beat.FREE
+var _beat_time := 0.0
+var _time := 0.0
+var _stride := 0.0
+var _pace := 0.0
+var _landing := 0.0
+var _pelvis_y := 0.0
+var _lean := Vector3.ZERO
+var _hat_height := 0.0
+var _hat_speed := 0.0
+var _hat_drive := 0.0
 
 func bind_builder(builder: SpyVisualBuilder) -> void:
+	_spy = get_parent() as SpyController
 	visual_root = builder
 	hat_node = builder.hat_node
 	dizzy_stars = builder.dizzy_stars_node
-	_base_scale = visual_root.scale
-	if hat_node != null:
-		_base_hat_pos = hat_node.position
+	_base_scale = builder.scale
+	_hat_roll = hat_node.rotation.z
+	_rest.clear()
+	for joint: Node3D in [hat_node, builder.lamp_shade, builder.head_pivot,
+			builder.left_arm_pivot, builder.right_arm_pivot, builder.torso_node,
+			builder.lamp_disguise_node, builder.bellhop_luggage_node, builder.tiny_tux_node,
+			builder.left_brow, builder.right_brow]:
+		_rest[joint] = joint.position
+
+func set_lamp_beat(role: int, time: float) -> void:
+	_beat = role as Beat
+	_beat_time = maxf(0.0, time)
 
 func trigger_land_squash() -> void:
-	_squash_offset = 0.28
+	_landing = 1.0
+
+# The contact foot travels back at running speed. The returning knee tucks
+# under the coat, swings past the contact foot, then extends for the next step.
+func _step(phase: float, reach: float, lift: float) -> Vector2:
+	if phase < 0.5:
+		return Vector2((1.0 - 4.0 * phase) * reach, 0.0)
+	var t := (phase - 0.5) * TAU
+	return Vector2(-cos(t) * reach, sin(t) * lift)
+
+# Two-link solve for the long legs. Distances include the baked offsets of
+# each shin and shoe. Reaching forward is a positive rotation around local X.
+func _leg(thigh: Node3D, shin: Node3D, foot: Vector2, splay: float, blend: float) -> void:
+	var height := (thigh.position.y + visual_root.position.y - foot.y) / cos(splay)
+	var d := clampf(Vector2(foot.x, height).length(), 0.2, 2.036)
+	var hip := atan2(foot.x, height) + acos(clampf((d*d - 0.061) / (2.006*d), -1, 1))
+	var knee := acos(clampf((d*d - 2.074) / 2.073, -1, 1))
+	thigh.rotation.x = lerpf(thigh.rotation.x, hip - 0.081, blend)
+	thigh.rotation.z = lerpf(thigh.rotation.z, splay, blend)
+	shin.rotation.x = lerpf(shin.rotation.x, 0.066 - knee, blend)
+
+# Project the shoe's elliptical sole onto the floor, including the
+# shin's pitch and the splayed leg. This is independent of player yaw.
+func _sole(thigh: Node3D, shin: Node3D, side: float) -> float:
+	var shoe := visual_root.transform * thigh.transform * shin.transform
+	var centre := shoe * Vector3(0.04*side, -1.033, -0.015)
+	return centre.y - Vector2(0.109*shoe.basis.x.y, 0.243*shoe.basis.z.y).length()
 
 func _process(delta: float) -> void:
-	# Do not extrapolate pose weights during a frame hitch.
-	_time += delta
-	delta = minf(delta, 1.0 / 15.0)
 	if visual_root == null:
 		return
-	_squash_offset = move_toward(_squash_offset, 0.0, delta * 1.9)
+	_time += delta
+	var dt := minf(delta, 1.0 / 15.0)
+	var ease := 1.0 - exp(-16.0 * dt)
+	var fast := 1.0 - exp(-32.0 * dt)
+	var v := visual_root
+	var lamp := v.lamp_disguise_node.visible
+	var carrying := _spy.carrying_master_case
+	var state := _spy.state
+	var run := state == SpyController.State.RUN
+	var sneak := state == SpyController.State.SNEAK
+	var stunned := state == SpyController.State.STUNNED
+	var jump := state == SpyController.State.FALL
+	var dance := state == SpyController.State.VICTORY
+	var speed := Vector2(_spy.velocity.x, _spy.velocity.z).length()
+	var stride_length := 2.8 if sneak else 3.36
+	var speed_ratio := clampf(speed / (3.3 if sneak else 6.8), 0.0, 1.0)
+	_pace = lerpf(_pace, speed_ratio if run or sneak else 0.0, ease)
+	_stride = fposmod(_stride + dt * minf(speed / stride_length, 2.9), 1.0)
+	var swing := cos(_stride * TAU) * _pace
+	var bounce := sin(_stride * TAU * 2.0 - 0.6) * _pace
+	var side := 1.0 if v.is_magenta_rival else -1.0
+	var t := _beat_time
+	var quiet := not (stunned or jump or dance or run) and speed < 0.45
+	var partner := 1.0 if _beat == Beat.PARTNER and quiet else 0.0
+	var pot := 1.0 if _beat == Beat.LAMP and lamp else 0.0
+	var win := (1.0 - smoothstep(0.62, 1.2, t)) if _beat == Beat.FOOLED and quiet else 0.0
+	var alarm := (1.0 - smoothstep(0.28, 0.8, t)) if _beat == Beat.SPOTTED and not stunned else 0.0
+	var recoil := partner * exp(-3.6*t) * sin(12.0*t)
+	var shiver := pot * smoothstep(1.75, 2.9, t) * sin(31.0*t)
+	var breath := sin(_time*2.5 + side)
+	var hop := maxf(sin(_time*9.4), 0.0) if dance else 0.0
+	_landing = move_toward(_landing, 0.0, dt * 4.8)
+	var depth := 0.028 + 0.014*breath + 0.25*_landing
+	depth += 0.38 if sneak else _pace*(0.15 - 0.08*bounce)
+	depth += (0.28 + 0.085*sin(t*7.0))*partner + 0.29*pot + 0.13*win
+	depth += 0.26 if stunned else 0.0
+	_pelvis_y = lerpf(_pelvis_y, hop*0.41 - depth, fast)
+	v.position.y = _pelvis_y
+	var reach := _pace*stride_length*0.25
+	var lift := _pace*(0.41 if sneak else 1.06)
+	var left := _step(_stride, reach, lift)
+	var right := _step(fposmod(_stride+0.5, 1.0), reach, lift)
+	left.x += 0.43*partner - 0.32*pot
+	right.x += 0.47*pot - 0.36*partner
+	var spread := 0.045 + 0.28*partner + 0.22*pot + 0.16*alarm
+	if jump:
+		left = Vector2(0.84, 0.97)
+		right = Vector2(-0.91, 0.56)
+	elif stunned or dance:
+		left = Vector2(0.22, maxf(0.0, sin(_time*13.0))*0.62)
+		right = Vector2(0.22, maxf(0.0, -sin(_time*13.0))*0.62)
+		spread = 0.28
+	_leg(v.left_leg_pivot, v.left_knee, left, -spread, fast)
+	_leg(v.right_leg_pivot, v.right_knee, right, spread, fast)
 
-	var body: Node = get_parent()
-	var state_val: int = int(body.get("state")) if body != null and body.get("state") != null else 0
-	var bounce_on: bool = float(body.get("bounce_suit_timer")) > 0.0 if body != null and body.get("bounce_suit_timer") != null else false
-	var carrying_case: bool = bool(body.get("carrying_master_case")) if body != null and body.get("carrying_master_case") != null else false
-	var leg_angle: float = 0.0
-	var knee_bend: float = 0.0
-	var arm_angle: float = 0.0
-	var torso_sway: float = 0.0
+	# Pivot above the hips so the feet stay under the coat when the spy
+	# leans in for the punchline or flings their hands into the air.
+	var pitch := 0.35 if sneak else _pace*0.24
+	pitch += 0.23*partner - 0.65*recoil - 0.10*pot - 0.26*alarm
+	var roll := side*(0.18*partner - 0.13*pot + 0.09*shiver) + swing*0.06
+	if stunned or dance:
+		roll = sin(_time*(15.0 if stunned else 6.5))*0.24
+	_lean = _lean.lerp(Vector3(-pitch, -swing*0.19, -roll), ease)
+	var swivel := Basis.from_euler(_lean)
+	var waist := Vector3.UP*2.03
+	for joint: Node3D in [v.head_pivot, v.torso_node, v.left_arm_pivot, v.right_arm_pivot,
+			v.lamp_disguise_node, v.bellhop_luggage_node, v.tiny_tux_node]:
+		joint.position = waist + swivel*(Vector3(_rest[joint]) - waist)
+	v.torso_node.rotation = _lean
+	v.lamp_disguise_node.rotation = _lean
+	v.tiny_tux_node.rotation = _lean
+	v.bellhop_luggage_node.rotation = _lean
 
-	match state_val:
-		1: # SNEAK
-			visual_root.rotation.x = deg_to_rad(15.0)
-			visual_root.rotation.z = lerpf(visual_root.rotation.z, 0.0, delta * 8.0)
-			visual_root.position.y = absf(sin(_time * 6.5)) * 0.14
-			leg_angle = sin(_time * 6.5) * 0.35
-			knee_bend = 0.41
-			arm_angle = -sin(_time * 6.5) * 0.30
-			torso_sway = sin(_time * 6.5) * 0.06
-			_hat_pop_height = lerpf(_hat_pop_height, 0.0, delta * 8.0)
-			if dizzy_stars != null:
-				dizzy_stars.visible = false
-		2: # RUN
-			visual_root.rotation.x = deg_to_rad(9.0)
-			visual_root.rotation.z = lerpf(visual_root.rotation.z, 0.0, delta * 8.0)
-			visual_root.position.y = absf(sin(_time * 13.5)) * 0.24
-			leg_angle = sin(_time * 13.5) * 0.49
-			knee_bend = 0.79
-			arm_angle = -sin(_time * 13.5) * 0.62
-			torso_sway = sin(_time * 13.5) * 0.09
-			_hat_pop_height = lerpf(_hat_pop_height, 0.05, delta * 8.0)
-			if dizzy_stars != null:
-				dizzy_stars.visible = false
-		3: # FALL / JUMP
-			visual_root.rotation.x = lerpf(visual_root.rotation.x, 0.0, delta * 8.0)
-			leg_angle = sin(_time * 18.0) * 0.62
-			knee_bend = 0.97
-			arm_angle = -0.85
-			_hat_pop_height = lerpf(_hat_pop_height, 0.48, delta * 11.0)
-			if dizzy_stars != null:
-				dizzy_stars.visible = false
-		4: # STUNNED
-			visual_root.rotation.z = sin(_time * 19.0) * 0.20
-			leg_angle = sin(_time * 15.0) * 0.35
-			arm_angle = sin(_time * 16.0) * 0.90
-			_hat_pop_height = lerpf(_hat_pop_height, 0.62, delta * 12.0)
-			if dizzy_stars != null:
-				dizzy_stars.visible = true
-				dizzy_stars.rotation.y += delta * 5.2
-		5: # VICTORY dance!
-			visual_root.position.y = absf(sin(_time * 9.0)) * 0.42
-			visual_root.rotation.z = sin(_time * 4.5) * 0.14
-			leg_angle = sin(_time * 9.0) * 0.35
-			arm_angle = -2.2 + sin(_time * 11.0) * 0.35
-			_hat_pop_height = absf(sin(_time * 9.0)) * 0.35
-			if dizzy_stars != null:
-				dizzy_stars.visible = false
-		_: # IDLE
-			visual_root.rotation = visual_root.rotation.lerp(Vector3(0, visual_root.rotation.y, 0), delta * 9.0)
-			visual_root.position.y = lerpf(visual_root.position.y, sin(_time * 2.4) * 0.03, delta * 9.0)
-			_hat_pop_height = lerpf(_hat_pop_height, 0.0, delta * 9.0)
-			if dizzy_stars != null:
-				dizzy_stars.visible = false
+	var flail := sin(_time*16.0) if stunned else 0.0
+	var raised := 2.37 if dance else (1.28 if jump or stunned else 0.0)
+	var wave := partner*(1.0 + 0.27*sin(8.0*t)) + 1.5*alarm + 1.55*win
+	var free_arm := -swing*0.92 + flail*0.90 + 0.64*partner
+	var case_arm := -0.18 if carrying else swing*0.92 - flail*0.90 - partner*0.31
+	v.left_arm_pivot.rotation = v.left_arm_pivot.rotation.lerp(Vector3(free_arm, 0, -0.06-raised-wave), ease)
+	v.right_arm_pivot.rotation = v.right_arm_pivot.rotation.lerp(Vector3(case_arm, 0, 0.06 + (0.29 if carrying else raised + alarm + 0.43*partner)), ease)
+	var bend := 0.34 + 0.74*_pace
+	v.left_elbow.rotation.x = lerpf(v.left_elbow.rotation.x, bend + 0.54*partner, ease)
+	v.right_elbow.rotation.x = lerpf(v.right_elbow.rotation.x, 0.21 if carrying else bend + 0.50*partner, ease)
+	if carrying:
+		# The wrist counters the forearm so the case hangs under the grip.
+		v.carried_case_node.rotation = Vector3(-case_arm - 0.17 + 0.17*swing, 0.84, -v.right_arm_pivot.rotation.z + 0.08*breath)
 
-	if visual_root.left_leg_pivot != null and visual_root.right_leg_pivot != null:
-		visual_root.left_leg_pivot.rotation.x = lerpf(visual_root.left_leg_pivot.rotation.x, leg_angle, delta * 14.0)
-		visual_root.right_leg_pivot.rotation.x = lerpf(visual_root.right_leg_pivot.rotation.x, -leg_angle, delta * 14.0)
+	var glance := side*(0.17*partner + 0.18*pot + 0.05*shiver)
+	var nod := 0.12*sin(t*9.0)*partner - 0.15*win
+	var tilt := _lean.z*0.5 + side*(0.19*pot + 0.12*win)
+	v.head_pivot.rotation = v.head_pivot.rotation.lerp(Vector3(nod, glance + 0.10*breath, tilt), ease)
+	var talk := partner + pot*smoothstep(0.68, 0.82, t)
+	var shock := maxf(partner, alarm) if not jump and not stunned else 1.0
+	var grin := pot + win
+	var open := 1.0 + 0.69*shock + 0.23*talk*sin(t*21.0) + 0.26*grin
+	v.mouth_node.scale = v.mouth_node.scale.lerp(Vector3(1.0 - 0.24*shock + 0.19*grin, open, 1.0), fast)
+	var arch := 0.20 if sneak or run else 0.0
+	arch += 0.33*partner - 0.46*alarm - 0.13*pot - (0.49 if stunned else 0.0)
+	for brow: MeshInstance3D in [v.left_brow, v.right_brow]:
+		var sign_x := -1.0 if brow == v.left_brow else 1.0
+		brow.rotation.z = lerpf(brow.rotation.z, sign_x*arch + 0.24*grin, ease)
+		brow.position.y = lerpf(brow.position.y, Vector3(_rest[brow]).y + 0.036*shock + 0.032*sign_x*grin, ease)
+	v.pupils.position = v.pupils.position.lerp(Vector3(side*0.029*(pot+partner), 0.01*shock, 0), fast)
 
-		# Fold the knee behind the hip as the foot swings back.
-		var chase := minf(1.0, delta * 15.0)
-		visual_root.left_knee.rotation.x = lerpf(visual_root.left_knee.rotation.x, -knee_bend * clampf(0.46 - leg_angle, 0, 1), chase)
-		visual_root.right_knee.rotation.x = lerpf(visual_root.right_knee.rotation.x, -knee_bend * clampf(0.46 + leg_angle, 0, 1), chase)
-
-	var lamp := visual_root.lamp_disguise_node.visible
-	var blend := minf(1.0, delta * 12.0)
-	if lamp:
-		visual_root.lamp_shade.rotation.z = clampf(leg_angle * 0.22 + sin(_time*2.71)*0.035, -0.15, 0.15)
-		visual_root.lamp_shade.position.y = 0.803 + 0.19 * _hat_pop_height
-	var looking := sin(_time * 1.24) * (0.34 if lamp else 0.145) if state_val == 0 else 0.0
-	visual_root.head_pivot.rotation.y = lerpf(visual_root.head_pivot.rotation.y, looking, blend)
-	visual_root.head_pivot.rotation.z = lerpf(visual_root.head_pivot.rotation.z, 0.09 if lamp else torso_sway * 0.8, blend)
-
-	if visual_root.left_arm_pivot != null and visual_root.right_arm_pivot != null:
-		var gesture := 1.32 if carrying_case and state_val == 0 else 0.36 + knee_bend * 0.8
-		visual_root.left_elbow.rotation.x = lerpf(visual_root.left_elbow.rotation.x, gesture, blend)
-		visual_root.right_elbow.rotation.x = lerpf(visual_root.right_elbow.rotation.x, 0.16 if carrying_case else gesture, blend)
-		visual_root.left_arm_pivot.rotation.z = lerpf(visual_root.left_arm_pivot.rotation.z, -0.38 if carrying_case and not lamp else -0.04, blend)
-		visual_root.left_arm_pivot.rotation.x = lerpf(visual_root.left_arm_pivot.rotation.x, arm_angle, delta * 14.0)
-		var right_target: float = -0.16 if carrying_case else -arm_angle
-		if lamp:
-			visual_root.right_arm_pivot.rotation.z = 0.25
-		else:
-			visual_root.right_arm_pivot.rotation.z = 0.03
-		visual_root.right_arm_pivot.rotation.x = lerpf(visual_root.right_arm_pivot.rotation.x, right_target, delta * 14.0)
-
-	if visual_root.torso_node != null:
-		visual_root.torso_node.rotation.y = lerpf(visual_root.torso_node.rotation.y, torso_sway, delta * 10.0)
-
-	if visual_root.carried_case_node != null and visual_root.carried_case_node.visible:
-		visual_root.carried_case_node.rotation.z = sin(_time * 5.0) * 0.08 - visual_root.right_arm_pivot.rotation.z
-		visual_root.carried_case_node.rotation.y = 0.46
-
-	if visual_root.bounce_aura_node != null:
-		visual_root.bounce_aura_node.visible = bounce_on
-		if bounce_on:
-			var s_pulse: float = 1.0 + sin(_time * 12.0) * 0.12
-			visual_root.bounce_aura_node.scale = Vector3(s_pulse, 1.0 / s_pulse, s_pulse)
-
-	# Morph expressive 3D mouth from ExpressionRig
-	if visual_root.mouth_node != null and body != null:
-		var erig: Node = body.get_node_or_null("ExpressionRig")
-		var expr_id: int = int(erig.get("current_expression")) if erig != null and erig.get("current_expression") != null else 0
-		var target_m_scale: Vector3 = Vector3(1.0, 1.0, 1.0)
-		match expr_id:
-			1: target_m_scale = Vector3(0.75, 0.7, 1.0) # SNEAKY
-			2: target_m_scale = Vector3(0.65, 2.3, 1.2) # PANIC O-mouth
-			3: target_m_scale = Vector3(1.1, 1.15, 1.0) # SMUG grin
-			6: target_m_scale = Vector3(1.2, 1.8, 1.2) # DIZZY
-		visual_root.mouth_node.scale = visual_root.mouth_node.scale.lerp(target_m_scale, delta * 12.0)
-		if visual_root.left_brow != null and visual_root.right_brow != null:
-			var brow_tilt: float = 0.0
-			var brow_y: float = 0.208
-			match expr_id:
-				1: brow_tilt = 0.34; brow_y = 0.18 # SNEAKY scheming
-				2: brow_tilt = -0.35; brow_y = 0.215 # PANIC raised
-				3: brow_tilt = 0.22; brow_y = 0.197 # SMUG
-				6: brow_tilt = -0.45; brow_y = 0.19 # DIZZY
-			visual_root.left_brow.rotation.z = lerpf(visual_root.left_brow.rotation.z, -brow_tilt, delta * 12.0)
-			visual_root.right_brow.rotation.z = lerpf(visual_root.right_brow.rotation.z, brow_tilt, delta * 12.0)
-			visual_root.left_brow.position.y = lerpf(visual_root.left_brow.position.y, brow_y, delta * 12.0)
-			visual_root.right_brow.position.y = lerpf(visual_root.right_brow.position.y, brow_y, delta * 12.0)
-
-	if visual_root.marker_chevron != null:
-		visual_root.marker_chevron.position.y = 0.98 + sin(_time * 4.5) * 0.08
-		visual_root.marker_chevron.rotation.y += delta * 2.2
-
-	var sq: Vector3 = Vector3(1.0 + _squash_offset, 1.0 - _squash_offset * 0.85, 1.0 + _squash_offset)
-	if state_val == 3:
-		sq = Vector3(0.88, 1.16, 0.88)
-	visual_root.scale = visual_root.scale.lerp(_base_scale * sq, delta * 14.0)
-
-	if hat_node != null:
-		if visual_root.is_magenta_rival:
-			# A fedora can fly off. The rival's spikes stay rooted in the scalp.
-			hat_node.rotation.z = 0.107 + 0.19 * sin(_time*16.0) * _hat_pop_height
-		else:
-			hat_node.position = _base_hat_pos + Vector3(0.0, _hat_pop_height, 0.0)
+	# A delayed fedora spring carries the head's motion through sudden stops.
+	var drive := maxf(0.0, 0.12*_pace + 0.09*bounce + 0.48*alarm + 0.46*recoil + 0.29*hop)
+	if jump or stunned:
+		drive = 0.41 if jump else 0.56
+	_hat_drive = lerpf(_hat_drive, drive, fast)
+	_hat_speed = (_hat_speed + (_hat_drive - _hat_height)*dt*265.0) / (1.0 + 15.0*dt)
+	_hat_height = clampf(_hat_height + _hat_speed*dt, 0.0, 0.68)
+	if not v.is_magenta_rival:
+		hat_node.position = Vector3(_rest[hat_node]) + Vector3.UP*_hat_height
+	hat_node.rotation.z = _hat_roll + 0.36*_hat_height*sin(_time*14.0)
+	v.lamp_shade.rotation.z = 0.04*breath + 0.08*shiver + swing*0.11
+	v.lamp_shade.position.y = Vector3(_rest[v.lamp_shade]).y + 0.17*_hat_height + 0.026*shiver
+	dizzy_stars.visible = stunned
+	if stunned:
+		dizzy_stars.rotation.y += dt * 5.2
+	v.bounce_aura_node.visible = _spy.bounce_suit_timer > 0.0
+	if v.bounce_aura_node.visible:
+		var pulse := 1.0 + sin(_time * 12.0) * 0.12
+		v.bounce_aura_node.scale = Vector3(pulse, 1.0/pulse, pulse)
+	v.marker_chevron.position.y = 0.98 + sin(_time * 4.5) * 0.08
+	v.marker_chevron.rotation.y += dt * 2.2
+	var squash := 0.14*_landing - (0.06 if jump else 0.0)
+	v.scale = v.scale.lerp(_base_scale * Vector3(1.0 + squash, 1.0 - squash, 1.0 + squash), ease)
+	if not jump and not dance:
+		var floor_y := minf(_sole(v.left_leg_pivot, v.left_knee, -1.0), _sole(v.right_leg_pivot, v.right_knee, 1.0))
+		v.position.y -= clampf(floor_y, -0.24, 0.15)

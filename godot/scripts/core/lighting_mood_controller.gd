@@ -31,11 +31,11 @@ const MOOD_PRESETS: Dictionary = {
 	},
 	Mood.GOLDEN_GALA: {
 		"bg": Color("#15233B"),
-		"ambient": Color("#7583AA"),
-		"ambient_energy": 0.66,
-		"key_color": Color("#FFDEAB"),
-		"key_energy": 0.72,
-		"fill_energy": 0.55,
+		"ambient": Color("#A7A2CD"),
+		"ambient_energy": 0.69,
+		"key_color": Color("#FFD8AB"),
+		"key_energy": 0.67,
+		"fill_energy": 0.62,
 		"fog": Color("#483A57"),
 		"fog_density": 0.009,
 	},
@@ -104,7 +104,8 @@ func apply_mood(mood: Mood, instant: bool = false) -> void:
 
 	if key_light != null:
 		key_light.shadow_enabled = true
-		key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		key_light.directional_shadow_max_distance = 34.0
 
 	if world_env != null and world_env.environment != null:
 		world_env.environment.tonemap_mode = Environment.TONE_MAPPER_ACES
