@@ -9,7 +9,7 @@ var _running_suite: bool = false
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute("user://screenshots")
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	if "--v15-proof-capture" in args:
+	if ("--v15-proof-capture" in args) or ("--v16-proof-capture" in args):
 		var out_dir: String = ProjectSettings.globalize_path("user://v15_proof")
 		for a: String in args:
 			if a.begins_with("--proof-out="):
@@ -42,7 +42,9 @@ func run_full_suite() -> void:
 	var match_mgr := root.get_node_or_null("MatchManager")
 	var cyan := root.get_node_or_null("Actors/CyanAgent")
 	var magenta := root.get_node_or_null("Actors/MagentaRival")
-	var p1_hud := root.get_node_or_null("SplitScreenManager/SplitContainer/P1Container/P1HUD")
+	var p1_hud := root.get_node_or_null("SplitScreenManager/SplitHUDLayer/P1HUD")
+	if p1_hud == null:
+		p1_hud = root.get_node_or_null("SplitScreenManager/SplitContainer/P1Container/P1HUD")
 
 	# Shot 1: 2P Vertical Split-Screen Start
 	if split and split.has_method("apply_layout"):

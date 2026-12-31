@@ -20,7 +20,7 @@
 	},
 	"playable_slice_total": 9,
 	"primitives_in_frame": 0,
-	"project_name": "DOUBLE CROSS — V15: Grand Spycraft Edition (5 Playgrounds + Story + Visual Proof)",
+	"project_name": "DOUBLE CROSS — V16: 2-Player Story Playtest Edition (30-Min Trial)",
 	"scene_metrics": {
 		"array_or_glb_meshes": 259,
 		"canonical_shaders_on_disk": 5,
@@ -28,12 +28,12 @@
 		"custom_shaders": 61,
 		"mesh_instances": 259,
 		"primitive_meshes": 0,
-		"total_nodes": 600
+		"total_nodes": 612
 	},
 	"schema": "sire.horizon.runtime_inspector_report.v1",
 	"stage_12_gold": "HOLD",
 	"standard": "SIRE-STD-V1",
-	"timestamp_unix": 1798037681.38161,
+	"timestamp_unix": 1798753396.41424,
 	"together_mode_detected": true,
 	"video_mem_mb": 19.64
 }

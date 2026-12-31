@@ -14,6 +14,9 @@ func _ready() -> void:
 func flash_wheel(new_idx: int) -> void:
 	selected_idx = clampi(new_idx, 0, 5)
 	_show_timer = 1.65
+	var p: Control = get_parent() as Control
+	if p != null and p.size.x > 10.0 and p.size.y > 10.0:
+		position = (p.size - size) * 0.5
 	visible = true
 	scale = Vector2(0.86, 0.86)
 	pivot_offset = size * 0.5

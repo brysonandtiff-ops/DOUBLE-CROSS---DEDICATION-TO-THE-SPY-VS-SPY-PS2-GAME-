@@ -19,7 +19,8 @@ var stats: Dictionary = {
 	1: {"hits_taken": 0, "rigged": 0, "defused": 0, "safes": 0, "max_streak": 1},
 	2: {"hits_taken": 0, "rigged": 0, "defused": 0, "safes": 0, "max_streak": 1},
 }
-var _climax_fired: bool = false
+var climax_fired: bool = false
+var elapsed_round_sec: float = 0.0
 var combo_streaks: Dictionary = {1: 1, 2: 1}
 var _combo_timers: Dictionary = {1: 0.0, 2: 0.0}
 
@@ -42,12 +43,13 @@ func start_match(new_mode: MatchMode = match_mode) -> void:
 	GameSession.selected_mode = int(match_mode)
 	round_duration_seconds = GameSession.round_duration_seconds
 	time_remaining = round_duration_seconds
+	elapsed_round_sec = 0.0
 	scores = {1: 0, 2: 0}
 	stats = {
 		1: {"hits_taken": 0, "rigged": 0, "defused": 0, "safes": 0, "max_streak": 1},
 		2: {"hits_taken": 0, "rigged": 0, "defused": 0, "safes": 0, "max_streak": 1},
 	}
-	_climax_fired = false
+	climax_fired = false
 	combo_streaks = {1: 1, 2: 1}
 	_combo_timers = {1: 0.0, 2: 0.0}
 	state = MatchState.PLAYING
@@ -58,6 +60,13 @@ func start_match(new_mode: MatchMode = match_mode) -> void:
 	emit_signal("combo_streak_changed", 1, 1)
 	emit_signal("combo_streak_changed", 2, 1)
 	emit_signal("state_changed", state)
+
+func trigger_climax() -> bool:
+	if climax_fired or state != MatchState.PLAYING:
+		return false
+	climax_fired = true
+	emit_signal("final_minute_climax")
+	return true
 
 func record_stat(player_id: int, key: String) -> void:
 	if stats.has(player_id) and stats[player_id].has(key):
@@ -72,17 +81,20 @@ func _process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("pause_match"):
 		toggle_pause()
-	if Input.is_action_just_pressed("restart_match"):
-		start_match(match_mode)
-	if Input.is_action_just_pressed("mode_1p"):
-		start_match(MatchMode.SINGLE_PLAYER)
-	elif Input.is_action_just_pressed("mode_coop"):
-		start_match(MatchMode.LOCAL_COOP)
-	elif Input.is_action_just_pressed("mode_versus"):
-		start_match(MatchMode.VERSUS_SPLIT_SCREEN)
+	# Guard destructive restart/mode switches so shared-keyboard players cannot fat-finger mid-heist
+	if state == MatchState.PAUSED or state == MatchState.VICTORY:
+		if Input.is_action_just_pressed("restart_match"):
+			start_match(match_mode)
+		if Input.is_action_just_pressed("mode_1p"):
+			start_match(MatchMode.SINGLE_PLAYER)
+		elif Input.is_action_just_pressed("mode_coop"):
+			start_match(MatchMode.LOCAL_COOP)
+		elif Input.is_action_just_pressed("mode_versus"):
+			start_match(MatchMode.VERSUS_SPLIT_SCREEN)
 
 	if state != MatchState.PLAYING:
 		return
+	elapsed_round_sec += delta
 	for pid_key: int in [1, 2]:
 		var ct: float = float(_combo_timers.get(pid_key, 0.0))
 		if ct > 0.0:
@@ -93,9 +105,8 @@ func _process(delta: float) -> void:
 				emit_signal("combo_streak_changed", pid_key, 1)
 	time_remaining = maxf(0.0, time_remaining - delta)
 	emit_signal("timer_tick", time_remaining)
-	if not _climax_fired and (time_remaining <= 60.0 or Input.is_action_just_pressed("trigger_boss_lockdown")):
-		_climax_fired = true
-		emit_signal("final_minute_climax")
+	if not climax_fired and (time_remaining <= 60.0 or Input.is_action_just_pressed("trigger_boss_lockdown")):
+		trigger_climax()
 	if time_remaining <= 0.0:
 		finish_match()
 

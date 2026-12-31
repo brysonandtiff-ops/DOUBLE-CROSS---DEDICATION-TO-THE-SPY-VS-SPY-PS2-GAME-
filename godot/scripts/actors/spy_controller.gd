@@ -181,6 +181,11 @@ func _physics_process(delta: float) -> void:
 
 	if hidden_in_wardrobe:
 		velocity = Vector3.ZERO
+		if health < 100.0:
+			var prev_i: int = int(health)
+			health = minf(100.0, health + 3.5 * delta)
+			if int(health) != prev_i:
+				emit_signal("health_changed", player_id, health)
 		if not ai_controlled and Input.is_action_just_pressed(prefix + "interact"):
 			if current_wardrobe != null and is_instance_valid(current_wardrobe) and current_wardrobe.has_method("interact"):
 				current_wardrobe.call("interact", self)

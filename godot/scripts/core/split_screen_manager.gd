@@ -21,12 +21,50 @@ var lockdown_fov_boost: float = 0.0
 var _shake: Dictionary = {1: 0.0, 2: 0.0}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
+var _hud_layer: CanvasLayer
+var _p1_hud: Control
+var _p2_hud: Control
+
 func _ready() -> void:
 	_rng.randomize()
 	p1_viewport.world_3d = get_viewport().world_3d
 	p2_viewport.world_3d = get_viewport().world_3d
+	_p1_hud = p1_container.get_node_or_null("P1HUD") as Control
+	_p2_hud = p2_container.get_node_or_null("P2HUD") as Control
+	layer = 0
+	_hud_layer = CanvasLayer.new()
+	_hud_layer.name = "SplitHUDLayer"
+	_hud_layer.layer = 1
+	add_child(_hud_layer)
+	if _p1_hud != null:
+		p1_container.remove_child(_p1_hud)
+		_hud_layer.add_child(_p1_hud)
+	if _p2_hud != null:
+		p2_container.remove_child(_p2_hud)
+		_hud_layer.add_child(_p2_hud)
 	current_mode = clampi(GameSession.preferred_split_layout, 0, 1) as LayoutMode
 	apply_layout(current_mode)
+	_sync_hud_rects()
+
+func get_p1_hud() -> Control:
+	return _p1_hud
+
+func get_p2_hud() -> Control:
+	return _p2_hud
+
+func _sync_hud_rects() -> void:
+	if _p1_hud != null and is_instance_valid(_p1_hud):
+		var r1: Rect2 = p1_container.get_global_rect()
+		_p1_hud.visible = p1_container.visible
+		if r1.size.x > 10.0 and r1.size.y > 10.0:
+			_p1_hud.position = r1.position
+			_p1_hud.size = r1.size
+	if _p2_hud != null and is_instance_valid(_p2_hud):
+		var r2: Rect2 = p2_container.get_global_rect()
+		_p2_hud.visible = p2_container.visible
+		if r2.size.x > 10.0 and r2.size.y > 10.0:
+			_p2_hud.position = r2.position
+			_p2_hud.size = r2.size
 
 func add_camera_shake(player_id: int, amount: float = 0.38) -> void:
 	_shake[player_id] = minf(0.85, float(_shake.get(player_id, 0.0)) + amount)
@@ -35,6 +73,7 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("toggle_split_mode"):
 		var next_mode: int = (int(current_mode) + 1) % 3
 		apply_layout(next_mode as LayoutMode)
+	_sync_hud_rects()
 	_follow_target(p1_camera, p1_target, 1, delta)
 	_follow_target(p2_camera, p2_target, 2, delta)
 
@@ -76,3 +115,4 @@ func apply_layout(mode: LayoutMode) -> void:
 			p2_container.visible = true
 			divider.visible = true
 			divider.custom_minimum_size = Vector2(4, 0)
+	call_deferred("_sync_hud_rects")

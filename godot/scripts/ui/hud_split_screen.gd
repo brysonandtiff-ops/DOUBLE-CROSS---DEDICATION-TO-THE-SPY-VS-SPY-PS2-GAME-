@@ -22,6 +22,9 @@ var _streak_pill: PanelContainer
 var _streak_label: Label
 var _prompt_pill: PanelContainer
 var _prompt_label: Label
+var _hint_pill: PanelContainer
+var _hint_label: Label
+var _using_gamepad: bool = false
 var _accent: Color = Color("#2CE6FF")
 
 func _ready() -> void:
@@ -55,7 +58,7 @@ func _ready() -> void:
 	radar.accent_color = _accent
 	gadget_wheel.accent_color = _accent
 
-	name_label.text = "AGENT CYAN" if player_id == 1 else "MAGENTA RIVAL"
+	set_coop_display_name(GameSession.selected_mode == 1)
 	name_label.add_theme_color_override("font_color", _accent)
 	score_label.add_theme_color_override("font_color", Color("#FFD080"))
 	timer_pill.add_theme_color_override("font_color", Color("#E6F0FF"))
@@ -63,16 +66,33 @@ func _ready() -> void:
 	touch_overlay.visible = DisplayServer.is_touchscreen_available()
 	alert_toast.visible = false
 	set_score(0)
-	set_timer(180.0)
+	set_timer(300.0)
+
+func set_coop_display_name(is_coop: bool) -> void:
+	if is_coop:
+		name_label.text = "P1 VEX (CYAN)" if player_id == 1 else "P2 ZARA (MAGENTA)"
+	else:
+		name_label.text = "AGENT CYAN" if player_id == 1 else "MAGENTA RIVAL"
+
+func set_control_hint_mode(using_gamepad: bool) -> void:
+	_using_gamepad = using_gamepad
+	if _hint_label == null:
+		return
+	if using_gamepad:
+		_hint_label.text = "PAD: Stick Move • A Jump • RB Dash • X Gadget • B Trap • Y Use • LB Outfit • Start Pause"
+	elif player_id == 1:
+		_hint_label.text = "P1: WASD Move • Space Jump • X Dash • Shift Sneak • F Use • E Gadget • C Wheel • Q Outfit"
+	else:
+		_hint_label.text = "P2: Arrows Move • Enter Jump • ; Dash • Ctrl/' Sneak • . Use • / Gadget • M Wheel • , Outfit"
 
 func _build_dynamic_pills() -> void:
 	# Combo Streak Pill (top-right below radar)
 	_streak_pill = PanelContainer.new()
 	_streak_pill.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_streak_pill.offset_left = -126.0
-	_streak_pill.offset_top = 142.0
+	_streak_pill.offset_top = 158.0
 	_streak_pill.offset_right = -12.0
-	_streak_pill.offset_bottom = 168.0
+	_streak_pill.offset_bottom = 184.0
 	var ssb: StyleBoxFlat = StyleBoxFlat.new()
 	ssb.bg_color = Color(0.12, 0.08, 0.16, 0.92)
 	ssb.border_color = _accent
@@ -87,16 +107,16 @@ func _build_dynamic_pills() -> void:
 	_streak_pill.visible = false
 	add_child(_streak_pill)
 
-	# Contextual Interaction Prompt Pill (bottom-center of player's viewport)
+	# Contextual Interaction Prompt Pill (above gadget dock)
 	_prompt_pill = PanelContainer.new()
 	_prompt_pill.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_prompt_pill.offset_left = 120.0
-	_prompt_pill.offset_right = -120.0
-	_prompt_pill.offset_top = -148.0
-	_prompt_pill.offset_bottom = -120.0
+	_prompt_pill.offset_left = 40.0
+	_prompt_pill.offset_right = -40.0
+	_prompt_pill.offset_top = -124.0
+	_prompt_pill.offset_bottom = -96.0
 	_prompt_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var psb: StyleBoxFlat = StyleBoxFlat.new()
-	psb.bg_color = Color(0.05, 0.08, 0.14, 0.90)
+	psb.bg_color = Color(0.05, 0.08, 0.14, 0.92)
 	psb.border_color = Color("#2BFF88")
 	psb.set_border_width_all(1)
 	psb.set_corner_radius_all(6)
@@ -108,6 +128,30 @@ func _build_dynamic_pills() -> void:
 	_prompt_pill.add_child(_prompt_label)
 	_prompt_pill.visible = false
 	add_child(_prompt_pill)
+
+	# Persistent Subtle Control Hint Strip along bottom of each player's viewport
+	_hint_pill = PanelContainer.new()
+	_hint_pill.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_hint_pill.offset_left = 10.0
+	_hint_pill.offset_right = -10.0
+	_hint_pill.offset_top = -32.0
+	_hint_pill.offset_bottom = -8.0
+	_hint_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hsb: StyleBoxFlat = StyleBoxFlat.new()
+	hsb.bg_color = Color(0.04, 0.06, 0.12, 0.80)
+	hsb.border_color = Color(_accent.r, _accent.g, _accent.b, 0.45)
+	hsb.set_border_width_all(1)
+	hsb.set_corner_radius_all(5)
+	_hint_pill.add_theme_stylebox_override("panel", hsb)
+	_hint_label = Label.new()
+	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_hint_label.add_theme_font_size_override("font_size", 10)
+	_hint_label.add_theme_color_override("font_color", Color(0.84, 0.90, 0.98, 0.90))
+	_hint_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_hint_pill.add_child(_hint_label)
+	add_child(_hint_pill)
+	set_control_hint_mode(false)
 
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("toggle_touch_ui"):
@@ -162,6 +206,11 @@ func set_disguise(d_name: String) -> void:
 	gadget_dock.outfit_name = d_name
 
 func set_inventory(items: Array[String], has_case: bool) -> void:
+	heist_slots.update_slots(items, has_case)
+
+func set_shared_slots_state(items: Array[String], has_case: bool, is_coop: bool, boss_blocking: bool) -> void:
+	heist_slots.coop_shared_mode = is_coop
+	heist_slots.boss_blocks_extract = boss_blocking
 	heist_slots.update_slots(items, has_case)
 
 func set_timer(seconds_left: float) -> void:

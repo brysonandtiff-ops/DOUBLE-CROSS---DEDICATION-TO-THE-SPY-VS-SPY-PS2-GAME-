@@ -73,9 +73,28 @@ func reclaim_trap(actor: Node3D) -> bool:
 	return true
 
 func _on_body_entered(body: Node3D) -> void:
-	if not armed or not body.has_method("apply_trap_stun"):
+	if not armed:
 		return
-	fire_trap(body)
+	if body.is_in_group("spies"):
+		var b_pid: int = int(body.get("player_id")) if body.get("player_id") != null else 0
+		if owner_id != 0 and b_pid == owner_id:
+			return
+		var gs: Node = get_node_or_null("/root/GameSession")
+		if owner_id != 0 and gs != null and int(gs.get("selected_mode")) == 1:
+			return
+		if body.has_method("apply_trap_stun"):
+			fire_trap(body)
+		return
+	if body.has_method("apply_trap_stun"):
+		fire_trap(body)
+	elif body.has_method("take_overload_hit"):
+		armed = false
+		if _mesh_node != null:
+			_mesh_node.visible = false
+		body.call("take_overload_hit", 45.0)
+		emit_signal("trap_triggered", trap_kind, body, global_position)
+		if rearm_seconds > 500.0:
+			queue_free()
 
 func fire_from_chain(victim: Node3D) -> void:
 	if victim != null and victim.has_method("apply_trap_stun"):

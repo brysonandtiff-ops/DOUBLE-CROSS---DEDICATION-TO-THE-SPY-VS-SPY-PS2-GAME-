@@ -82,11 +82,14 @@ func get_prompt(actor: Node3D) -> String:
 	var pid: int = int(actor.get("player_id")) if actor.get("player_id") != null else 1
 	var use_k: String = "F" if pid == 1 else "."
 	var rig_k: String = "T" if pid == 1 else "B"
-	if booby_trapped_by != 0 and booby_trapped_by != pid:
+	var is_coop: bool = (GameSession.selected_mode == 1)
+	if not is_coop and booby_trapped_by != 0 and booby_trapped_by != pid:
 		return "[SHIFT+%s] DEFUSE RIGGED SAFE" % use_k
 	if has_intel:
+		if is_coop:
+			return "[%s] LOOT %s" % [use_k, item_title]
 		return "[%s] LOOT %s  •  [%s] RIG" % [use_k, item_title, rig_k]
-	if booby_trapped_by == 0:
+	if not is_coop and booby_trapped_by == 0:
 		return "[%s] RIG BOOBY TRAP" % rig_k
 	return ""
 
@@ -105,7 +108,7 @@ func _on_body_entered(body: Node3D) -> void:
 
 func interact(actor: Node3D) -> void:
 	var pid: int = int(actor.get("player_id")) if actor.get("player_id") != null else 1
-	if booby_trapped_by != 0 and booby_trapped_by != pid:
+	if GameSession.selected_mode != 1 and booby_trapped_by != 0 and booby_trapped_by != pid:
 		var is_sneaking: bool = bool(actor.get("is_sneaking_input")) or (int(actor.get("state")) == 1)
 		var planter_id: int = booby_trapped_by
 		booby_trapped_by = 0

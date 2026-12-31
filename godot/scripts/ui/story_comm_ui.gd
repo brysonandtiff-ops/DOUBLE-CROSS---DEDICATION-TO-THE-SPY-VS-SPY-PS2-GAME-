@@ -25,6 +25,8 @@ var _beat_idx: int = 0
 var _active_callback: Callable = Callable()
 var _sequence_active: bool = false
 
+var _input_guard_timer: float = 0.0
+
 func _ready() -> void:
 	layer = 4
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -36,10 +38,10 @@ func _ready() -> void:
 func _build_briefing_panel() -> void:
 	_briefing_panel = PanelContainer.new()
 	_briefing_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_briefing_panel.offset_left = -350.0
-	_briefing_panel.offset_top = -125.0
-	_briefing_panel.offset_right = 350.0
-	_briefing_panel.offset_bottom = 125.0
+	_briefing_panel.offset_left = -360.0
+	_briefing_panel.offset_top = -135.0
+	_briefing_panel.offset_right = 360.0
+	_briefing_panel.offset_bottom = 135.0
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
 	sb.bg_color = Color(0.05, 0.08, 0.14, 0.96)
 	sb.border_color = Color("#2CE6FF")
@@ -82,14 +84,14 @@ func _build_briefing_panel() -> void:
 	vbox.add_child(_speaker_chip)
 
 	var smargin: MarginContainer = MarginContainer.new()
-	smargin.add_theme_constant_override("margin_left", 10)
-	smargin.add_theme_constant_override("margin_right", 10)
-	smargin.add_theme_constant_override("margin_top", 8)
-	smargin.add_theme_constant_override("margin_bottom", 8)
+	smargin.add_theme_constant_override("margin_left", 12)
+	smargin.add_theme_constant_override("margin_right", 12)
+	smargin.add_theme_constant_override("margin_top", 9)
+	smargin.add_theme_constant_override("margin_bottom", 9)
 	_speaker_chip.add_child(smargin)
 
 	var svbox: VBoxContainer = VBoxContainer.new()
-	svbox.add_theme_constant_override("separation", 4)
+	svbox.add_theme_constant_override("separation", 5)
 	smargin.add_child(svbox)
 
 	_speaker_lbl = Label.new()
@@ -98,7 +100,7 @@ func _build_briefing_panel() -> void:
 
 	_body_lbl = Label.new()
 	_body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_body_lbl.custom_minimum_size = Vector2(0, 64)
+	_body_lbl.custom_minimum_size = Vector2(0, 68)
 	_body_lbl.add_theme_color_override("font_color", Color("#EEF4FF"))
 	svbox.add_child(_body_lbl)
 
@@ -107,9 +109,16 @@ func _build_briefing_panel() -> void:
 	btn_row.add_theme_constant_override("separation", 10)
 	vbox.add_child(btn_row)
 
+	var hint_lbl: Label = Label.new()
+	hint_lbl.text = "P1 or P2: [Space / Enter / F / . / A] Next   •   [Esc] Skip"
+	hint_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint_lbl.add_theme_font_size_override("font_size", 11)
+	hint_lbl.add_theme_color_override("font_color", Color(0.68, 0.78, 0.92, 0.88))
+	btn_row.add_child(hint_lbl)
+
 	_skip_btn = Button.new()
 	_skip_btn.text = "SKIP"
-	_skip_btn.custom_minimum_size = Vector2(96, 36)
+	_skip_btn.custom_minimum_size = Vector2(88, 36)
 	_skip_btn.pressed.connect(close_sequence)
 	btn_row.add_child(_skip_btn)
 
@@ -121,11 +130,11 @@ func _build_briefing_panel() -> void:
 
 func _build_banter_pill() -> void:
 	_banter_panel = PanelContainer.new()
-	_banter_panel.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_banter_panel.offset_left = 290.0
-	_banter_panel.offset_right = -290.0
-	_banter_panel.offset_top = 92.0
-	_banter_panel.offset_bottom = 132.0
+	_banter_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_banter_panel.offset_left = 220.0
+	_banter_panel.offset_right = -220.0
+	_banter_panel.offset_top = -152.0
+	_banter_panel.offset_bottom = -120.0
 	_banter_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bsb: StyleBoxFlat = StyleBoxFlat.new()
 	bsb.bg_color = Color(0.05, 0.08, 0.14, 0.90)
@@ -161,7 +170,7 @@ func _is_automated_run() -> bool:
 	if DisplayServer.get_name() == "headless":
 		return true
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	return ("--sire-record" in args) or ("--horizon-test" in args) or ("--screenshots" in args) or ("--v15-proof-capture" in args)
+	return ("--sire-record" in args) or ("--horizon-test" in args) or ("--screenshots" in args) or ("--v15-proof-capture" in args) or ("--v16-proof-capture" in args)
 
 func show_sequence(title: String, beats: Array, on_complete: Callable = Callable(), chapter_idx: int = 0) -> void:
 	if beats.is_empty():
@@ -185,6 +194,7 @@ func show_sequence(title: String, beats: Array, on_complete: Callable = Callable
 	_beat_idx = 0
 	_active_callback = on_complete
 	_sequence_active = true
+	_input_guard_timer = 0.45
 	_briefing_panel.visible = true
 	_render_beat(_beats[0])
 	get_tree().paused = true
@@ -205,6 +215,7 @@ func _render_beat(beat: Dictionary) -> void:
 func advance_beat() -> void:
 	if not _sequence_active:
 		return
+	_input_guard_timer = 0.22
 	_beat_idx += 1
 	if _beat_idx >= _beats.size():
 		close_sequence()
@@ -213,6 +224,7 @@ func advance_beat() -> void:
 
 func close_sequence() -> void:
 	_sequence_active = false
+	_input_guard_timer = 0.0
 	_briefing_panel.visible = false
 	get_tree().paused = false
 	var cb: Callable = _active_callback
@@ -233,10 +245,20 @@ func show_banter(speaker: String, accent: Color, line: String, force: bool = fal
 	if bsb != null:
 		bsb.border_color = accent
 	_banter_panel.visible = true
-	_banter_timer = 3.2
-	_banter_cooldown = 2.6
+	_banter_timer = 3.5
+	_banter_cooldown = 2.4
 
 func _process(delta: float) -> void:
+	if _input_guard_timer > 0.0:
+		_input_guard_timer = maxf(0.0, _input_guard_timer - delta)
+	elif _sequence_active:
+		if Input.is_action_just_pressed("pause_match"):
+			close_sequence()
+		elif Input.is_action_just_pressed("p1_jump") \
+				or Input.is_action_just_pressed("p2_jump") \
+				or Input.is_action_just_pressed("p1_interact") \
+				or Input.is_action_just_pressed("p2_interact"):
+			advance_beat()
 	if _banter_cooldown > 0.0:
 		_banter_cooldown = maxf(0.0, _banter_cooldown - delta)
 	if _banter_timer > 0.0:

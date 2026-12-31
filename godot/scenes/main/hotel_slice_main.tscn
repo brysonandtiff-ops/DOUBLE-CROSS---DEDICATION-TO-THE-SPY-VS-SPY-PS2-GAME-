@@ -326,9 +326,9 @@ player_id = 1
 [node name="TopLeftCard" type="PanelContainer" parent="SplitScreenManager/SplitContainer/P1Container/P1HUD"]
 layout_mode = 0
 offset_left = 12.0
-offset_top = 36.0
+offset_top = 60.0
 offset_right = 450.0
-offset_bottom = 122.0
+offset_bottom = 146.0
 
 [node name="Pad" type="MarginContainer" parent="SplitScreenManager/SplitContainer/P1Container/P1HUD/TopLeftCard"]
 layout_mode = 2
@@ -381,9 +381,9 @@ script = ExtResource("25_slots")
 [node name="AlertToast" type="PanelContainer" parent="SplitScreenManager/SplitContainer/P1Container/P1HUD"]
 layout_mode = 0
 offset_left = 12.0
-offset_top = 128.0
+offset_top = 152.0
 offset_right = 330.0
-offset_bottom = 156.0
+offset_bottom = 180.0
 
 [node name="AlertLabel" type="Label" parent="SplitScreenManager/SplitContainer/P1Container/P1HUD/AlertToast"]
 layout_mode = 2
@@ -395,9 +395,9 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 12.0
-offset_top = -112.0
+offset_top = -90.0
 offset_right = 524.0
-offset_bottom = -60.0
+offset_bottom = -38.0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("26_dock")
@@ -408,9 +408,9 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -104.0
-offset_top = 36.0
+offset_top = 60.0
 offset_right = -12.0
-offset_bottom = 136.0
+offset_bottom = 152.0
 grow_horizontal = 0
 script = ExtResource("16_radar")
 
@@ -468,9 +468,9 @@ player_id = 2
 [node name="TopLeftCard" type="PanelContainer" parent="SplitScreenManager/SplitContainer/P2Container/P2HUD"]
 layout_mode = 0
 offset_left = 12.0
-offset_top = 36.0
+offset_top = 60.0
 offset_right = 450.0
-offset_bottom = 122.0
+offset_bottom = 146.0
 
 [node name="Pad" type="MarginContainer" parent="SplitScreenManager/SplitContainer/P2Container/P2HUD/TopLeftCard"]
 layout_mode = 2
@@ -523,9 +523,9 @@ script = ExtResource("25_slots")
 [node name="AlertToast" type="PanelContainer" parent="SplitScreenManager/SplitContainer/P2Container/P2HUD"]
 layout_mode = 0
 offset_left = 12.0
-offset_top = 128.0
+offset_top = 152.0
 offset_right = 330.0
-offset_bottom = 156.0
+offset_bottom = 180.0
 
 [node name="AlertLabel" type="Label" parent="SplitScreenManager/SplitContainer/P2Container/P2HUD/AlertToast"]
 layout_mode = 2
@@ -537,9 +537,9 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 12.0
-offset_top = -112.0
+offset_top = -90.0
 offset_right = 524.0
-offset_bottom = -60.0
+offset_bottom = -38.0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("26_dock")
@@ -550,9 +550,9 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -104.0
-offset_top = 36.0
+offset_top = 60.0
 offset_right = -12.0
-offset_bottom = 136.0
+offset_bottom = 152.0
 grow_horizontal = 0
 script = ExtResource("16_radar")
 
@@ -611,10 +611,10 @@ text = "DOUBLE CROSS  •  HOTEL HAVOC"
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -230.0
-offset_top = 36.0
-offset_right = 230.0
-offset_bottom = 86.0
+offset_left = -220.0
+offset_top = 154.0
+offset_right = 220.0
+offset_bottom = 204.0
 grow_horizontal = 2
 
 [node name="Pad" type="MarginContainer" parent="MatchOverlayUI/BossCard"]
@@ -632,7 +632,7 @@ theme_override_constants/separation = 4
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.623529, 0.109804, 1)
 horizontal_alignment = 1
-text = "▲ LOCKDOWN MECH-BOSS: GENERAL CLOCKWORK ▲"
+text = "▲ ACT 2 BOSS: GENERAL CLOCKWORK ▲"
 
 [node name="BossSegmentedHP" type="Control" parent="MatchOverlayUI/BossCard/Pad/VBox"]
 custom_minimum_size = Vector2(0, 14)
@@ -645,10 +645,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -330.0
-offset_top = -125.0
-offset_right = 330.0
-offset_bottom = 125.0
+offset_left = -360.0
+offset_top = -135.0
+offset_right = 360.0
+offset_bottom = 135.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -661,12 +661,14 @@ theme_override_constants/margin_bottom = 16
 
 [node name="HelpText" type="Label" parent="MatchOverlayUI/HelpDrawer/Pad"]
 layout_mode = 2
-text = "DOUBLE CROSS V15 — CONTROLS & STORY GUIDE  (Press [H] to Close)
+text = "DOUBLE CROSS V16 — 2-PLAYER STORY CONTROLS  (Press [H] to Close)
 
-• P1 CYAN:  Move [WASD]  Jump [Space]  Dash [X]  Sneak [Shift]  Use/Hide [F]  Rig [T]  Gadget [E]  Wheel [C]  Outfit [Q]
-• P2 MAGENTA:  Move [Arrows]  Jump [Enter]  Dash [;]  Sneak [Ctrl]  Use/Hide [.]  Rig [B]  Gadget [/]  Wheel [M]  Outfit [,]
-• COUNTERPLAY:  Hold Sneak + [F/.] near rigged safes (+100 Defuse) or floor traps (+75 Reclaim)!
-• GLOBAL:  []] Next Chapter  [N] Music  [1/2/3] Mode  [Tab] Split  [L] Mood  [K] Boss  [V] Touch  [F10] Inspector  [F4] Menu"
+• P1 VEX (CYAN):    Move [WASD]   Jump [Space]   Dash [X]   Sneak [Shift]   Use/Hide [F]   Gadget [E]   Wheel [C]   Outfit [Q]   Trap [T]
+• P2 ZARA (MAGENTA): Move [Arrows] Jump [Enter]   Dash [;]   Sneak [Ctrl/'] Use/Hide [.]  Gadget [/]   Wheel [M]   Outfit [,]   Trap [B]
+• 2 GAMEPADS:       Stick Move  •  A Jump  •  X Gadget  •  B Trap  •  Y Use/Hide  •  LB Outfit  •  RB Dash  •  RS Wheel  •  Start Pause
+• 3-ACT STORY:      1) Share [CASE] + 4 Safes  →  2) Defeat Boss (Overload Pads / Gloves)  →  3) Sprint to Mezzanine Escape!
+• CO-OP PERKS:      Zero friendly fire • Bump teammate for High-Five (+20 HP + Boost) • Hide in Wardrobe to heal!
+• SAFETY:           [Esc] Pause (Restart [R] & Mode [1/2/3] work on Pause/Victory) • [N] Music • [Tab] Split • [F4] Menu"
 
 [node name="CenterCard" type="PanelContainer" parent="MatchOverlayUI"]
 anchors_preset = 8

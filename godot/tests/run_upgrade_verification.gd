@@ -36,7 +36,10 @@ func _init() -> void:
 	call_deferred("_run_all")
 
 func _run_all() -> void:
-	print("=== DOUBLE CROSS V15 VERIFICATION START ===")
+	print("=== DOUBLE CROSS V16 VERIFICATION START ===")
+	var gs_boot: Node = root.get_node_or_null("/root/GameSession")
+	if gs_boot != null:
+		gs_boot.set("launched_from_menu", true)
 
 	var packed: PackedScene = load("res://scenes/main/hotel_slice_main.tscn") as PackedScene
 	_assert_ok("Load hotel_slice_main.tscn", packed != null)
@@ -284,6 +287,68 @@ func _run_all() -> void:
 	var d_after: int = together.get_action_joypad_device("p1_dash")
 	_assert_ok("HorizonTogetherMatrix remaps p1_dash on Pair A & swap", d_before == 2 and d_after == 5)
 
+	# 13b. V16 2-Player Story Co-Op Assertions
+	var gs_v16: Node = root.get_node_or_null("/root/GameSession")
+	if gs_v16 != null:
+		gs_v16.call("reset_defaults")
+	_assert_ok("V16 defaults to 2P Story Co-Op (5-min chapters)",
+		gs_v16 != null and bool(gs_v16.get("story_campaign_active"))
+		and int(gs_v16.get("selected_mode")) == 1
+		and is_equal_approx(float(gs_v16.get("round_duration_seconds")), 300.0))
+
+	var richness_ok: bool = true
+	for ch_v16: Dictionary in StoryCampaignData.CHAPTERS:
+		if String(ch_v16.get("chapter_tip", "")) == "" or String(ch_v16.get("boss_banter", "")) == "":
+			richness_ok = false
+	_assert_ok("StoryCampaignData V16: all 5 chapters have chapter_tip & boss_banter",
+		richness_ok and StoryCampaignData.BANTER.has("high_five") and StoryCampaignData.BANTER.has("boss_down"))
+
+	# Co-Op High-Five heals both spies with zero friendly fire
+	match_mgr.start_match(MatchManager.MatchMode.LOCAL_COOP)
+	cyan.reset_spy(Vector3(0.0, 0.1, 4.0))
+	magenta.reset_spy(Vector3(0.4, 0.1, 4.0))
+	cyan.health = 50.0
+	magenta.health = 60.0
+	var hf_fired: Array[bool] = [false]
+	cyan.interact_area.coop_high_five.connect(func(_a: Node3D, _b: Node3D, _p: Vector3) -> void: hf_fired[0] = true)
+	cyan.interact_area._high_five_cooldown = 0.0
+	cyan.interact_area._on_body_entered(magenta)
+	_assert_ok("Co-Op High-Five heals both spies (+20 HP) & skips bump stun",
+		hf_fired[0] and is_equal_approx(cyan.health, 70.0) and is_equal_approx(magenta.health, 80.0)
+		and cyan.stun_timer <= 0.0 and magenta.stun_timer <= 0.0)
+
+	# Co-Op Boxing Glove skips teammate & player trap ignores teammate/owner
+	magenta.reset_spy(Vector3(0.8, 0.1, 4.0))
+	cyan.reset_spy(Vector3(0.0, 0.1, 4.0))
+	cyan.gadget_system.reset_cooldown()
+	cyan.gadget_system.set_gadget_by_id(1)
+	cyan.gadget_system.activate(cyan)
+	var glove_safe: bool = is_equal_approx(magenta.health, 100.0) and magenta.stun_timer <= 0.0
+	var trap_safe: bool = true
+	if banana_trap != null:
+		banana_trap.owner_id = 1
+		banana_trap.armed = true
+		banana_trap._on_body_entered(magenta)
+		trap_safe = banana_trap.armed and is_equal_approx(magenta.health, 100.0)
+		banana_trap.owner_id = 0
+	_assert_ok("Co-Op zero friendly fire (Boxing Glove & player-planted Trap)", glove_safe and trap_safe)
+
+	# MatchManager trigger_climax() + GameSession campaign stats accumulation
+	match_mgr.start_match(MatchManager.MatchMode.LOCAL_COOP)
+	var climax_ok: bool = match_mgr.trigger_climax() and match_mgr.climax_fired and boss.active_boss
+	if gs_v16 != null:
+		gs_v16.call("reset_campaign_run")
+		gs_v16.call("record_chapter_session_stats", 450, 380, 3, {"hits_taken": 1, "safes": 2}, {"hits_taken": 2, "safes": 2}, 145.0)
+	_assert_ok("Act 2 trigger_climax() activates boss & campaign stats accumulate",
+		climax_ok and gs_v16 != null and int(gs_v16.get("campaign_total_p1")) == 450 and int(gs_v16.get("campaign_total_p2")) == 380 and int(gs_v16.get("campaign_stars_total")) == 3)
+
+	# MatchOverlayUI objective banner & Finale/Victory buttons
+	var ovl: MatchOverlayUI = scene.get_node_or_null("MatchOverlayUI") as MatchOverlayUI
+	ovl.set_objective_banner("ACT 1 TEST", Color("#2BFF88"))
+	ovl.show_victory("CH 05", {1: 600, 2: 650}, "Awards", 3, true, true, "TEAM SCORE: 1250", "")
+	_assert_ok("MatchOverlayUI ObjectivePill & Grand Finale interactive buttons",
+		ovl.has_node("ObjectivePill") and ovl._card_mode == "FINALE" and ovl._btn_primary != null and ovl._btn_primary.visible)
+
 	# 14. HorizonInspector 9/9 audit
 	var report: Dictionary = inspector.run_automated_slice_verification()
 	var sm: Dictionary = report.get("scene_metrics", {})
@@ -299,12 +364,12 @@ func _run_all() -> void:
 	_assert_ok("Zero PrimitiveMesh nodes remain", int(sm.get("primitive_meshes", -1)) == 0)
 
 	# Write structured JSON proof report
-	var out_path: String = "user://v15_verification_report.json"
+	var out_path: String = "user://v16_verification_report.json"
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--report-out="):
 			out_path = a.substr("--report-out=".length())
 	var payload: Dictionary = {
-		"schema": "double_cross.v15_verification_report",
+		"schema": "double_cross.v16_verification_report",
 		"godot_version": Engine.get_version_info().get("string", "4.3"),
 		"video_adapter": RenderingServer.get_video_adapter_name(),
 		"passed": _passed,
@@ -319,5 +384,5 @@ func _run_all() -> void:
 		f.close()
 		print("[REPORT SAVED] ", out_path)
 
-	print("=== V15 VERIFICATION SUMMARY: %d PASSED, %d FAILED ===" % [_passed, _failed])
+	print("=== V16 VERIFICATION SUMMARY: %d PASSED, %d FAILED ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

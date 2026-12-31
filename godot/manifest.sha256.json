@@ -1,11 +1,11 @@
 {
-  "engine_version": "DOUBLE-CROSS-V15-GRAND-SPYCRAFT-EDITION",
+  "engine_version": "DOUBLE-CROSS-V16-2P-STORY-PLAYTEST-EDITION",
   "file_count": 65,
   "files": [
     {
-      "bytes": 2225,
+      "bytes": 2398,
       "path": "README.md",
-      "sha256": "ef012f1049e937c7196130e09a1d7f1d207b37aca82ba72c6df7dad615736244"
+      "sha256": "0d68a6a9c8b1c6e37211b3e5f2a16a146b5979428e79dd896d6c30fd9119a266"
     },
     {
       "bytes": 16880,
@@ -48,9 +48,9 @@
       "sha256": "61c2c0109b6142578842fc7bb61476a073be5e10184fce3027033975b4586e6d"
     },
     {
-      "bytes": 18042,
+      "bytes": 18483,
       "path": "project.godot",
-      "sha256": "9fe4f6358ed50dd7811b8149ac1fa4ab5578eba6f90f02888390faae856973cc"
+      "sha256": "46f4921c621660b3cd2208f726009b1f0c7c2b8bd7396147646c4d8ad5260f9d"
     },
     {
       "bytes": 2005,
@@ -58,14 +58,14 @@
       "sha256": "8aad540caed90fdfa49196601dbf208c6c1516fb8bede4209965fcaad8d5302d"
     },
     {
-      "bytes": 26679,
+      "bytes": 27009,
       "path": "scenes/main/hotel_slice_main.tscn",
-      "sha256": "ba05035c31422556fbef06439cfb86201469aed8ece2844d558ca4ef2a0d6bb3"
+      "sha256": "18de4443aa00c92c2f688e114d36bd65cd84137fb4ba9b9d466b45ea5a2944b3"
     },
     {
-      "bytes": 6640,
+      "bytes": 6643,
       "path": "scenes/ui/main_menu.tscn",
-      "sha256": "85eb73b7c2d4c289f42e9a6d33c8e8a1efb14c7581200ca23584cb973c3770e6"
+      "sha256": "b1bf37ee7f0b9ae79c8c5764b5bd79f8f55e65a02087e0801e35d5b9431c2aee"
     },
     {
       "bytes": 1434,
@@ -78,9 +78,9 @@
       "sha256": "31ee3061815f4042a4033377892147c6a7b6cc04549c7639fad6a10669538f75"
     },
     {
-      "bytes": 9472,
+      "bytes": 9634,
       "path": "scripts/actors/gadget_system.gd",
-      "sha256": "3f03717ec91d03370323cb20dbf37cb810923fc00ae6808872a868d1f667926f"
+      "sha256": "5984e585f6af8d9b28d269239f9fd7ffff091fb70d477a59f205a4db82eecfbb"
     },
     {
       "bytes": 2340,
@@ -88,9 +88,9 @@
       "sha256": "466439a991ec9982db22d362ff0d185d445e96ba8fc5a55d2b5c814bd0a2ad6c"
     },
     {
-      "bytes": 964,
+      "bytes": 1792,
       "path": "scripts/actors/rival_interaction.gd",
-      "sha256": "ef51933feab9ea846853dfcf300fd1f201c85bf8c800d006ee84d6b06ccf4b5c"
+      "sha256": "c5dea9306c1d3c5388ea7935c93cdd586212cde23962efe0c6e4a58f85baab97"
     },
     {
       "bytes": 6713,
@@ -98,9 +98,9 @@
       "sha256": "8c3ce3f8edcf739e3f2acb76768e90ed0296b91fc9b5dd7e5a36d497efd75b70"
     },
     {
-      "bytes": 11632,
+      "bytes": 11814,
       "path": "scripts/actors/spy_controller.gd",
-      "sha256": "b0c7ca79253c08cd63aa063968e7b373f9d7320c598dd16c5d118fc95e5a7642"
+      "sha256": "11e46da8c318a1ca13b31d877bcf3ca7862bd25525b649feb8bc428b7d080e84"
     },
     {
       "bytes": 14893,
@@ -123,9 +123,9 @@
       "sha256": "5f02052cae8d888a66f740cd636b3d61ea4c92c79925a02acba7a648ae32327e"
     },
     {
-      "bytes": 1069,
+      "bytes": 2605,
       "path": "scripts/core/game_session.gd",
-      "sha256": "1fdf436494f70e9250325bcdbe4cfb5801639500f8df893aaf04dab20fc1b09e"
+      "sha256": "9c3bee89d916c2ef4ad39cc34cc231c330dcac05da534896c15f01f4ad274982"
     },
     {
       "bytes": 9221,
@@ -143,34 +143,34 @@
       "sha256": "018b5f332c6c3b0ae9dc57deee68cd88dd514db81cfc6063b373a5ec67a77341"
     },
     {
-      "bytes": 6132,
+      "bytes": 6511,
       "path": "scripts/core/match_manager.gd",
-      "sha256": "0d2f4f5beefd9e7a24294fb6b9dc5839b5247ebb400c50685042fa6f61bb275f"
+      "sha256": "7adc1d78ebd181c716002616117af697ac2528d33665be37df494844f83e7d69"
     },
     {
-      "bytes": 3283,
+      "bytes": 4470,
       "path": "scripts/core/split_screen_manager.gd",
-      "sha256": "33ecbfe207ae4ba246528e583f55bc68ccd0953b2ff738c19b0b78f83e0afa63"
+      "sha256": "f6443bb1da400a271873a66cc4e2a367ccbd85d26e1998aff60749750a7ab5d9"
     },
     {
-      "bytes": 32358,
+      "bytes": 41049,
       "path": "scripts/main/hotel_slice_director.gd",
-      "sha256": "091f694dcaea7f01504eefc0d44bccd37e1771ee63fcb3919f24da76788948e4"
+      "sha256": "11ac698e2d80eb6b55d3aa5af8754e58a84fb83c48c47aa3b6443f871460622d"
     },
     {
-      "bytes": 13640,
+      "bytes": 16081,
       "path": "scripts/story/story_campaign_data.gd",
-      "sha256": "423203a3e6a9e4fd73cc314c5a2d99b923a71b132f0850e05b85e8153cc48649"
+      "sha256": "854500e5e8869033cadcb8aac2283f912a98ed31cf18450f0c8e9c9357b14adb"
     },
     {
-      "bytes": 3221,
+      "bytes": 3353,
       "path": "scripts/tools/screenshot_test_runner.gd",
-      "sha256": "c6f91d7f80f07359469f060663c3998d2a1b2fc8c61107588968b1e425ee7c15"
+      "sha256": "ef811366377f00add81379313aa940a90b2cfa56e98a356935b10ab3a9fdf0b6"
     },
     {
-      "bytes": 5667,
+      "bytes": 5963,
       "path": "scripts/tools/v15_proof_capture.gd",
-      "sha256": "9a95879718e16673b3b7e5f6f2257a18f6365f4924a7727a2d2bbf38c12556f0"
+      "sha256": "099200486d641b15358f9399fddb335e5626bfb09a03bed2ec65f66b8b3e87be"
     },
     {
       "bytes": 4545,
@@ -178,24 +178,24 @@
       "sha256": "49c99994e5a09f3b3b97363975a5834d94656941a482287516a628c8862ead81"
     },
     {
-      "bytes": 2736,
+      "bytes": 3085,
       "path": "scripts/ui/heist_slots_widget.gd",
-      "sha256": "7a44f08422a00db34033a720322dccb07797a37867b86cc0eeb66c7ae8c31d2f"
+      "sha256": "58ad2dcfd49a1b32957f4fc69a28114419bd350a26adad4e9f4e905dac75fc5e"
     },
     {
-      "bytes": 6889,
+      "bytes": 9038,
       "path": "scripts/ui/hud_split_screen.gd",
-      "sha256": "ca94a87f39d2c95ec2975aacb239b584028a420f4d79c3939edcec65e01dfc1a"
+      "sha256": "e36e72e0bfb8801b19b8915d6e4cf9afd5efb9b9529031bc99b0a049fd1a6708"
     },
     {
-      "bytes": 7497,
+      "bytes": 10765,
       "path": "scripts/ui/main_menu_controller.gd",
-      "sha256": "a30788efd7dbefd8bfa913edad1a2fe19283d2455f68d0194d6de71e924f7859"
+      "sha256": "97f75045a6fb7b41c7a779b34dfbdbd7ce4171b3459ae160d29e36502456e7eb"
     },
     {
-      "bytes": 4162,
+      "bytes": 8540,
       "path": "scripts/ui/match_overlay_ui.gd",
-      "sha256": "966c15a32960d5e745ad8cdb5383b86eb2f1e56d94d9375f05d6666ace67a22b"
+      "sha256": "afd4e21edcf75df5404c1b57a6fd60f213707e619f6b6c5416a181d3000af39b"
     },
     {
       "bytes": 6114,
@@ -203,9 +203,9 @@
       "sha256": "61bb163685dbe822d5339845db2abdfafcd3ced970f61e19241585a069e9616a"
     },
     {
-      "bytes": 2859,
+      "bytes": 2991,
       "path": "scripts/ui/radial_gadget_wheel.gd",
-      "sha256": "a22e5dd1cedb55cbd1c0ff2e7672073b92c29512f5f947f6581fbdabc86a4b07"
+      "sha256": "488d4685fb7dc9a4c10d51f2859899c1e2cd1c75c78e6c58973d019cd5b6b758"
     },
     {
       "bytes": 1440,
@@ -218,9 +218,9 @@
       "sha256": "94f473caceb81ed0f71c45878e9f70cffbcf6d72db29bd3c11aa64bb90d334bd"
     },
     {
-      "bytes": 8228,
+      "bytes": 9133,
       "path": "scripts/ui/story_comm_ui.gd",
-      "sha256": "cffc0b213c4acdc53b15892f1604340a715d7d4d71af3232e9f685a3cc21155f"
+      "sha256": "88614e8acf1a3747035cad24c0650a728ccd7b0c0412c2e66fdd02c6014460bf"
     },
     {
       "bytes": 2774,
@@ -263,9 +263,9 @@
       "sha256": "9ef0238b94559ef4006f2b3110f4aba083467844597f393807fc14809d801ff5"
     },
     {
-      "bytes": 4596,
+      "bytes": 4778,
       "path": "scripts/world/searchable_safe.gd",
-      "sha256": "61967956659c8b907a5401237604a8c4a15e4f719b0e43f2aaf21e35c487b52f"
+      "sha256": "4ce9fa1b49a21664287e3ea50fa93732b98e3500a8af28936c463eabc1fc7b7d"
     },
     {
       "bytes": 1408,
@@ -278,9 +278,9 @@
       "sha256": "0647e701ad2c4398fdc5136a1c801aff761bde6243fcff903d8ea807a48aa934"
     },
     {
-      "bytes": 3496,
+      "bytes": 4135,
       "path": "scripts/world/trap_base.gd",
-      "sha256": "4b3e84df67606b2ec061aa8854a42dddc4e45fd2d3aa70cade5630346071810f"
+      "sha256": "e3c04b435722a0cb3ade09de1389bc7cb20eea4e60d1aea82c1da4402c6c7b0b"
     },
     {
       "bytes": 1022,
@@ -313,14 +313,14 @@
       "sha256": "5b14f8e49fb0ccf3a6e99c3b69ac03c39a29b3adf96a4daea2f91f27a562eaad"
     },
     {
-      "bytes": 1834,
+      "bytes": 1843,
       "path": "sire_walkthrough.json",
-      "sha256": "7b64f3f8f3d914ce92a2079cc8c238d312cbb16bdc110fd20d9570d4ed634774"
+      "sha256": "a978e0c386b8eca55e5e88b31b9e0e98aa7f39b95f66eebc2b85219d942a18f7"
     },
     {
-      "bytes": 14413,
+      "bytes": 17949,
       "path": "tests/run_upgrade_verification.gd",
-      "sha256": "fe00153421ad58914e609e7fcd49e72180b1fdb35675101deca6ba58099c80c8"
+      "sha256": "7e5e427a48b0489a5df505d9b71272f351d8a047703116fac161db15d502d36d"
     },
     {
       "bytes": 1477,

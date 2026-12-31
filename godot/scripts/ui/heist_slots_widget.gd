@@ -4,6 +4,8 @@ class_name HeistSlotsWidget
 
 var has_case: bool = false
 var collected_codes: Array[String] = []
+var coop_shared_mode: bool = false
+var boss_blocks_extract: bool = false
 var _pulse_t: float = 0.0
 
 const SLOT_DEFS := [
@@ -64,11 +66,17 @@ func _draw() -> void:
 			draw_string(font, Vector2(x + 19, slot_h * 0.5 + 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, tcol)
 		x += slot_w + gap
 
-	# Pulsing Emerald "CHOPPER!" extraction pill once all 5 are secured!
+	# Pulsing status pill once all 5 heist items are secured!
 	if has_case and collected_codes.size() >= 4:
 		var glow := 0.65 + 0.35 * absf(sin(_pulse_t * 8.0))
 		var pr := Rect2(x + 2, 0, 88, slot_h)
-		draw_rect(pr, Color(0.10, 0.85, 0.45, 0.32 * glow + 0.2), true)
-		draw_rect(pr, Color("#2BFF88"), false, 2.0)
-		if font:
-			draw_string(font, Vector2(x + 9, slot_h * 0.5 + 4), "★ CHOPPER!", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#2BFF88"))
+		if boss_blocks_extract:
+			draw_rect(pr, Color(0.95, 0.35, 0.12, 0.32 * glow + 0.2), true)
+			draw_rect(pr, Color("#FF5E1A"), false, 2.0)
+			if font:
+				draw_string(font, Vector2(x + 11, slot_h * 0.5 + 4), "⚔ BOSS!", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#FFD080"))
+		else:
+			draw_rect(pr, Color(0.10, 0.85, 0.45, 0.32 * glow + 0.2), true)
+			draw_rect(pr, Color("#2BFF88"), false, 2.0)
+			if font:
+				draw_string(font, Vector2(x + 9, slot_h * 0.5 + 4), "★ EXTRACT!", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#2BFF88"))

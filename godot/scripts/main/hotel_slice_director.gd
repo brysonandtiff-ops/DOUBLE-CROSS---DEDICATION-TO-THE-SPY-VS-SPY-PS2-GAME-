@@ -11,15 +11,35 @@ extends Node3D
 @onready var guard: RobotGuardAI = $Actors/RobotGuard
 @onready var boss: GeneralClockworkBoss = $Actors/GeneralClockwork
 @onready var master_case: IntelObjective = $Objectives/MasterBriefcase
-@onready var p1_hud: HUDSplitScreen = $SplitScreenManager/SplitContainer/P1Container/P1HUD
-@onready var p2_hud: HUDSplitScreen = $SplitScreenManager/SplitContainer/P2Container/P2HUD
+var p1_hud: HUDSplitScreen
+var p2_hud: HUDSplitScreen
 
 var story_comm: StoryCommUI
 var mezz_drone: RobotGuardAI
 var _pre_blackout_mood: LightingMoodController.Mood = LightingMoodController.Mood.GOLDEN_GALA
 var _active_chapter: Dictionary = {}
+var _boss_defeated_this_round: bool = false
+
+func _is_automated_boot() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return true
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	return ("--sire-record" in args) or ("--horizon-test" in args) or ("--v15-proof-capture" in args) or ("--v16-proof-capture" in args) or ("--screenshots" in args) or ("--skip-menu" in args)
 
 func _ready() -> void:
+	if not _is_automated_boot() and not GameSession.launched_from_menu:
+		GameSession.call_deferred("open_menu")
+		return
+
+	p1_hud = split_manager.get_p1_hud() as HUDSplitScreen
+	p2_hud = split_manager.get_p2_hud() as HUDSplitScreen
+
+	if GameSession.input_swap_requested:
+		GameSession.input_swap_requested = false
+		var tm: Node = get_node_or_null("HorizonTogetherMatrix")
+		if tm != null and tm.has_method("swap_input_slots"):
+			tm.call("swap_input_slots")
+
 	story_comm = StoryCommUI.new()
 	story_comm.name = "StoryCommUI"
 	add_child(story_comm)
@@ -115,6 +135,19 @@ func _ready() -> void:
 		cyan_spy.interact_area.connect("rival_bumped", func(_a: Node3D, v: Node3D) -> void:
 			juice.play_sfx("bounce")
 			juice.spawn_shockwave(v.global_position, Color("#2CE6FF"), 2.2)
+		)
+	if cyan_spy.interact_area.has_signal("coop_high_five"):
+		cyan_spy.interact_area.connect("coop_high_five", func(_a: Node3D, _b: Node3D, mid_pos: Vector3) -> void:
+			GameSession.campaign_high_fives += 1
+			match_manager.add_score(1, 50)
+			match_manager.add_score(2, 50)
+			juice.play_sfx("intel")
+			juice.spawn_shockwave(mid_pos, Color("#2BFF88"), 3.0)
+			juice.spawn_confetti(mid_pos, Color("#FFD080"))
+			juice.spawn_popup(mid_pos + Vector3(0.0, 0.8, 0.0), "CO-OP HIGH-FIVE! +20 HP!", Color("#2BFF88"))
+			p1_hud.show_trap_alert("HIGH-FIVE! +20 HP & BOOST!")
+			p2_hud.show_trap_alert("HIGH-FIVE! +20 HP & BOOST!")
+			_say_banter("high_five")
 		)
 	if magenta_spy.interact_area.has_signal("rival_bumped"):
 		magenta_spy.interact_area.connect("rival_bumped", func(_a: Node3D, v: Node3D) -> void:
@@ -251,6 +284,7 @@ func _ready() -> void:
 	)
 	env_builder.dossier_collected.connect(func(spy: Node3D, lore_id: String, lore_title: String, pos: Vector3) -> void:
 		var pid: int = int(spy.get("player_id")) if spy.get("player_id") != null else 1
+		GameSession.campaign_dossiers_found += 1
 		StoryCampaignData.unlock_lore(lore_id)
 		match_manager.add_score(pid, 250)
 		juice.play_sfx("dossier")
@@ -367,6 +401,8 @@ func _ready() -> void:
 			_say_banter("boss_phase2", true)
 	)
 	boss.boss_defeated.connect(func(pos: Vector3) -> void:
+		_boss_defeated_this_round = true
+		GameSession.campaign_bosses_defeated += 1
 		overlay_ui.update_boss_bar(false, 0.0, boss.max_hp, 1)
 		juice.set_music_intensity(false)
 		split_manager.lockdown_fov_boost = 0.0
@@ -377,6 +413,8 @@ func _ready() -> void:
 		juice.spawn_popup(pos, "%s SCRAPPED +400!" % boss.boss_display_name, Color("#2BFF88"))
 		match_manager.add_score(1, 400)
 		match_manager.add_score(2, 400)
+		_say_banter("boss_down", true)
+		_check_chopper_summon()
 	)
 
 	for node: Node in $TrapsAndProps.get_children():
@@ -413,21 +451,45 @@ func _ready() -> void:
 
 	light_controller.mood_applied.connect(func(m_name: String) -> void: overlay_ui.set_mood_label(m_name))
 
+	overlay_ui.resume_requested.connect(func() -> void:
+		if match_manager.state == MatchManager.MatchState.PAUSED:
+			match_manager.toggle_pause()
+	)
+	overlay_ui.rematch_requested.connect(func() -> void:
+		match_manager.start_match(match_manager.match_mode)
+	)
+	overlay_ui.next_chapter_requested.connect(func() -> void:
+		if not advance_to_next_chapter():
+			match_manager.start_match(match_manager.match_mode)
+	)
+	overlay_ui.replay_campaign_requested.connect(func() -> void:
+		GameSession.reset_campaign_run()
+		GameSession.story_campaign_active = true
+		load_stage(0, true)
+		match_manager.start_match(match_manager.match_mode)
+	)
+	overlay_ui.menu_requested.connect(func() -> void:
+		GameSession.open_menu()
+	)
+
 	match_manager.mode_changed.connect(func(mode: int) -> void:
 		_reset_heist_round()
 		overlay_ui.show_pause(false)
+		var is_coop: bool = (mode == MatchManager.MatchMode.LOCAL_COOP)
+		p1_hud.set_coop_display_name(is_coop)
+		p2_hud.set_coop_display_name(is_coop)
 		if mode == MatchManager.MatchMode.SINGLE_PLAYER:
 			magenta_spy.ai_controlled = true
 			split_manager.apply_layout(SplitScreenManager.LayoutMode.SINGLE_PLAYER)
-			overlay_ui.set_mode_label("STORY" if GameSession.story_campaign_active else "1P VS AI")
-		elif mode == MatchManager.MatchMode.LOCAL_COOP:
+			overlay_ui.set_mode_label("1P STORY" if GameSession.story_campaign_active else "1P VS AI")
+		elif is_coop:
 			magenta_spy.ai_controlled = false
 			split_manager.apply_layout(clampi(GameSession.preferred_split_layout, 0, 1) as SplitScreenManager.LayoutMode)
-			overlay_ui.set_mode_label("2P CO-OP")
+			overlay_ui.set_mode_label("2P STORY CO-OP" if GameSession.story_campaign_active else "2P CO-OP")
 		else:
 			magenta_spy.ai_controlled = false
 			split_manager.apply_layout(clampi(GameSession.preferred_split_layout, 0, 1) as SplitScreenManager.LayoutMode)
-			overlay_ui.set_mode_label("2P VERSUS")
+			overlay_ui.set_mode_label("2P STORY RIVALRY" if GameSession.story_campaign_active else "2P VERSUS")
 	)
 
 	match_manager.state_changed.connect(func(st: int) -> void:
@@ -483,6 +545,25 @@ func _spawn_mezzanine_hover_drone() -> void:
 	mezz_drone.visible = false
 	mezz_drone.set_physics_process(false)
 
+func _get_team_union_items() -> Array[String]:
+	var seen: Dictionary = {}
+	var out: Array[String] = []
+	for c: String in cyan_spy.carried_intel:
+		if not seen.has(c):
+			seen[c] = true
+			out.append(c)
+	for m: String in magenta_spy.carried_intel:
+		if not seen.has(m):
+			seen[m] = true
+			out.append(m)
+	return out
+
+func _is_team_intel_complete() -> bool:
+	if match_manager.match_mode == MatchManager.MatchMode.LOCAL_COOP:
+		var has_c: bool = cyan_spy.carrying_master_case or magenta_spy.carrying_master_case
+		return has_c and _get_team_union_items().size() >= 4
+	return cyan_spy.is_ready_for_extraction() or magenta_spy.is_ready_for_extraction()
+
 func load_stage(stage_id: int, play_intro: bool = false) -> void:
 	GameSession.selected_stage = clampi(stage_id, 0, StoryCampaignData.CHAPTERS.size() - 1)
 	_active_chapter = StoryCampaignData.get_chapter(GameSession.selected_stage)
@@ -513,20 +594,53 @@ func load_stage(stage_id: int, play_intro: bool = false) -> void:
 	elif story_comm != null:
 		story_comm.close_sequence()
 
+func _build_campaign_finale_summary() -> String:
+	var mins: int = int(GameSession.campaign_elapsed_sec) / 60
+	var secs: int = int(GameSession.campaign_elapsed_sec) % 60
+	var total_team: int = GameSession.campaign_total_p1 + GameSession.campaign_total_p2
+	var mvp: String = "P1 VEX (CYAN)" if GameSession.campaign_safes_p1 > GameSession.campaign_safes_p2 else ("P2 ZARA (MAGENTA)" if GameSession.campaign_safes_p2 > GameSession.campaign_safes_p1 else "PERFECT TIE!")
+	var goof: String = "P1 VEX" if GameSession.campaign_hits_p1 > GameSession.campaign_hits_p2 else ("P2 ZARA" if GameSession.campaign_hits_p2 > GameSession.campaign_hits_p1 else "BOTH EQUAL")
+	return (
+		"TEAM SCORE: %04d PTS  (Vex %04d  +  Zara %04d)   •   STARS: %d / 15\n" % [total_team, GameSession.campaign_total_p1, GameSession.campaign_total_p2, GameSession.campaign_stars_total]
+		+ "PLAYTIME: %02d:%02d   •   BOSSES: %d   •   HIGH-FIVES: %d   •   DOSSIERS: %d / 5\n" % [mins, secs, GameSession.campaign_bosses_defeated, GameSession.campaign_high_fives, GameSession.campaign_dossiers_found]
+		+ "SUPERLATIVES — Safe-Cracker MVP: %s   |   Stunt Magnet: %s" % [mvp, goof]
+	)
+
 func _on_match_ended(headline: String, sc: Dictionary, awards: String) -> void:
 	juice.play_sfx("victory")
 	juice.set_music_intensity(false)
-	var top_score: int = maxi(int(sc.get(1, 0)), int(sc.get(2, 0)))
-	var stars: int = 3 if top_score >= 950 else (2 if top_score >= 550 else 1)
+	var p1_sc: int = int(sc.get(1, 0))
+	var p2_sc: int = int(sc.get(2, 0))
+	var top_score: int = (p1_sc + p2_sc) if match_manager.match_mode == MatchManager.MatchMode.LOCAL_COOP else maxi(p1_sc, p2_sc)
+	var stars: int = 3 if top_score >= 1200 else (2 if top_score >= 650 else 1)
 	StoryCampaignData.record_chapter_clear(GameSession.selected_stage, top_score, stars)
-	overlay_ui.show_victory(headline, sc, awards, stars, GameSession.story_campaign_active)
-	if story_comm != null and GameSession.story_campaign_active:
+	GameSession.record_chapter_session_stats(
+		p1_sc,
+		p2_sc,
+		stars,
+		match_manager.stats.get(1, {}),
+		match_manager.stats.get(2, {}),
+		match_manager.elapsed_round_sec
+	)
+	var is_final: bool = GameSession.story_campaign_active and GameSession.selected_stage >= StoryCampaignData.CHAPTERS.size() - 1
+	var finale_txt: String = _build_campaign_finale_summary() if is_final else ""
+	var next_lbl: String = ""
+	if GameSession.selected_stage + 1 < StoryCampaignData.CHAPTERS.size():
+		var next_ch: Dictionary = StoryCampaignData.get_chapter(GameSession.selected_stage + 1)
+		next_lbl = String(next_ch.get("title", ""))
+
+	var show_card_cb: Callable = func() -> void:
+		overlay_ui.show_victory(headline, sc, awards, stars, GameSession.story_campaign_active, is_final, finale_txt, next_lbl)
+
+	if story_comm != null and GameSession.story_campaign_active and not _is_automated_boot():
 		story_comm.show_sequence(
 			"%s COMPLETE!" % String(_active_chapter.get("code", "CH 01")),
 			_active_chapter.get("outro_beats", []),
-			Callable(),
+			show_card_cb,
 			GameSession.selected_stage
 		)
+	else:
+		show_card_cb.call()
 
 func _say_banter(event_key: String, force: bool = false) -> void:
 	if story_comm == null:
@@ -537,14 +651,15 @@ func _say_banter(event_key: String, force: bool = false) -> void:
 	story_comm.show_banter(String(b["speaker"]), Color(String(b["accent"])), String(b["text"]), force)
 
 func _check_chopper_summon() -> void:
-	var ready: bool = cyan_spy.is_ready_for_extraction() or magenta_spy.is_ready_for_extraction()
-	if match_manager.match_mode == MatchManager.MatchMode.LOCAL_COOP:
-		var union_items: Dictionary = {}
-		for c: String in cyan_spy.carried_intel:
-			union_items[c] = true
-		for m: String in magenta_spy.carried_intel:
-			union_items[m] = true
-		ready = (cyan_spy.carrying_master_case or magenta_spy.carrying_master_case) and union_items.size() >= 4
+	var intel_done: bool = _is_team_intel_complete()
+	var ready: bool = intel_done
+	if GameSession.story_campaign_active and not _is_automated_boot() and intel_done:
+		if not boss.active_boss and not _boss_defeated_this_round:
+			match_manager.trigger_climax()
+			var b_taunt: String = String(_active_chapter.get("boss_banter", ""))
+			if b_taunt != "" and story_comm != null:
+				story_comm.show_banter(String(_active_chapter.get("boss_name", "BOSS")), Color("#FF5E1A"), b_taunt, true)
+		ready = _boss_defeated_this_round or match_manager.time_remaining <= 25.0
 	env_builder.set_escape_chopper_ready(ready)
 	if ready:
 		var ext_name: String = String(_active_chapter.get("extraction_name", "ESCAPE CHOPPER")).to_upper()
@@ -567,6 +682,7 @@ func _spawn_dropped_intel(_pid: int, code: String, pos: Vector3) -> void:
 	juice.spawn_popup(pos, "DROPPED [" + code + "] INTEL!", Color("#FF9F1C"))
 
 func _reset_heist_round() -> void:
+	_boss_defeated_this_round = false
 	boss.set_boss_enabled(false)
 	juice.set_music_intensity(false)
 	overlay_ui.update_boss_bar(false, 0.0, boss.max_hp, 1)
@@ -596,6 +712,8 @@ func _reset_heist_round() -> void:
 
 func advance_to_next_chapter() -> bool:
 	if GameSession.next_campaign_stage():
+		overlay_ui.center_card.visible = false
+		match_manager.start_match(match_manager.match_mode)
 		load_stage(GameSession.selected_stage, true)
 		return true
 	return false
@@ -603,10 +721,19 @@ func advance_to_next_chapter() -> bool:
 func _update_spy_objective_arrow(spy: SpyController) -> void:
 	if spy == null or spy.visual_builder == null:
 		return
-	if spy.is_ready_for_extraction():
+	if boss.active_boss:
+		var pad_l: Vector3 = Vector3(-5.5, 0.1, 1.5)
+		var pad_r: Vector3 = Vector3(5.5, 0.1, 1.5)
+		var target_pad: Vector3 = pad_l if spy.global_position.distance_squared_to(pad_l) <= spy.global_position.distance_squared_to(pad_r) else pad_r
+		spy.visual_builder.point_objective_arrow(target_pad, Color("#FF5E1A"))
+		return
+	var is_coop: bool = (match_manager.match_mode == MatchManager.MatchMode.LOCAL_COOP)
+	var extract_ready: bool = _boss_defeated_this_round if (GameSession.story_campaign_active and not _is_automated_boot() and _is_team_intel_complete()) else ( _is_team_intel_complete() if is_coop else spy.is_ready_for_extraction() )
+	if extract_ready and _is_team_intel_complete():
 		spy.visual_builder.point_objective_arrow(Vector3(-5.8, 2.82, -6.4), Color("#2BFF88"))
 		return
-	if not spy.carrying_master_case and master_case != null and master_case.visible:
+	var need_case: bool = (not (cyan_spy.carrying_master_case or magenta_spy.carrying_master_case)) if is_coop else (not spy.carrying_master_case)
+	if need_case and master_case != null and master_case.visible:
 		spy.visual_builder.point_objective_arrow(master_case.global_position, Color("#FF9F1C"))
 		return
 	var best_pos: Vector3 = Vector3.ZERO
@@ -623,12 +750,44 @@ func _update_spy_objective_arrow(spy: SpyController) -> void:
 	else:
 		spy.visual_builder.point_objective_arrow(Vector3(-5.8, 2.82, -6.4), Color("#2BFF88"))
 
+func _update_objective_and_shared_hud() -> void:
+	var is_coop: bool = (match_manager.match_mode == MatchManager.MatchMode.LOCAL_COOP)
+	var team_items: Array[String] = _get_team_union_items()
+	var team_case: bool = cyan_spy.carrying_master_case or magenta_spy.carrying_master_case
+	var boss_blocking: bool = GameSession.story_campaign_active and not _is_automated_boot() and boss.active_boss
+	if is_coop:
+		p1_hud.set_shared_slots_state(team_items, team_case, true, boss_blocking)
+		p2_hud.set_shared_slots_state(team_items, team_case, true, boss_blocking)
+	else:
+		p1_hud.set_shared_slots_state(cyan_spy.carried_intel, cyan_spy.carrying_master_case, false, boss_blocking)
+		p2_hud.set_shared_slots_state(magenta_spy.carried_intel, magenta_spy.carrying_master_case, false, boss_blocking)
+
+	var ext_name: String = String(_active_chapter.get("extraction_name", "ESCAPE CHOPPER")).to_upper()
+	if boss.active_boss:
+		overlay_ui.set_objective_banner("ACT 2: DEFEAT %s! Hit Overload Pads or Punch with [E / /]!" % boss.boss_display_name, Color("#FF5E1A"))
+	elif _is_team_intel_complete() and (_boss_defeated_this_round or not GameSession.story_campaign_active or _is_automated_boot() or match_manager.time_remaining <= 25.0):
+		overlay_ui.set_objective_banner("ACT 3: ALL INTEL SECURED! Sprint to the %s on the Mezzanine!" % ext_name, Color("#2BFF88"))
+	else:
+		var safes_left: int = maxi(0, 4 - team_items.size()) if is_coop else maxi(0, 4 - cyan_spy.carried_intel.size())
+		var case_txt: String = "Grab [CASE] + " if (not team_case if is_coop else not cyan_spy.carrying_master_case) else ""
+		overlay_ui.set_objective_banner("ACT 1: %sLoot %d Safes (%d/4)" % [case_txt, safes_left, (team_items.size() if is_coop else cyan_spy.carried_intel.size())], Color("#FFD080"))
+
+	# Anti-softlock emergency extraction rescue at <= 25s if intel complete during story mode
+	if GameSession.story_campaign_active and not _is_automated_boot() and _is_team_intel_complete() and match_manager.time_remaining <= 25.0:
+		env_builder.set_escape_chopper_ready(true)
+
+	# Auto-sync keyboard vs gamepad hints from HorizonTogetherMatrix
+	var tm: HorizonTogetherMatrix = get_node_or_null("HorizonTogetherMatrix") as HorizonTogetherMatrix
+	if tm != null:
+		p1_hud.set_control_hint_mode(tm.slot_1_device.begins_with("XBOX_PAD"))
+		p2_hud.set_control_hint_mode(tm.slot_2_device.begins_with("XBOX_PAD"))
+
 func _exit_tree() -> void:
 	LowPolyMeshKit.clear_caches()
 
 func _process(_delta: float) -> void:
 	if match_manager != null and match_manager.state == MatchManager.MatchState.VICTORY and GameSession.story_campaign_active:
-		if Input.is_action_just_pressed("ui_accept"):
+		if overlay_ui.can_accept_victory_shortcut() and Input.is_action_just_pressed("ui_accept"):
 			advance_to_next_chapter()
 			return
 	if InputMap.has_action("toggle_music") and Input.is_action_just_pressed("toggle_music"):
@@ -640,6 +799,7 @@ func _process(_delta: float) -> void:
 		p1_hud.show_trap_alert("STAGE: %s" % String(_active_chapter["title"]))
 	_update_spy_objective_arrow(cyan_spy)
 	_update_spy_objective_arrow(magenta_spy)
+	_update_objective_and_shared_hud()
 	p1_hud.sync_live_spy_state(cyan_spy)
 	p2_hud.sync_live_spy_state(magenta_spy)
 

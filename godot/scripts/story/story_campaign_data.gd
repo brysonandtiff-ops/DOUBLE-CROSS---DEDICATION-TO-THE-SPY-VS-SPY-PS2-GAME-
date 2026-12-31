@@ -1,6 +1,6 @@
 extends RefCounted
 class_name StoryCampaignData
-## DOUBLE CROSS V15 — "Operation: Prism Heist" 5-Chapter Story Campaign,
+## DOUBLE CROSS V16 — "Operation: Prism Heist" 5-Chapter 2-Player Story Campaign,
 ## Cast Bios, Dynamic Spy Radio Banter, and Persistent Progress Save/Load.
 
 const CAMPAIGN_SAVE_PATH: String = "user://double_cross_campaign.json"
@@ -18,7 +18,7 @@ const CAST_BIOS: Array[Dictionary] = [
 		"name": "MAGENTA RIVAL — \"ZARA\"",
 		"role": "Chaos Specialist (P2 / AI)",
 		"accent": "#FF2FA6",
-		"bio": "Vex's grinning mirror rival with jagged hair, dual neon goggles, and an unhealthy fondness for holographic banana peels. Always one step ahead—or behind a wardrobe.",
+		"bio": "Vex's grinning partner-in-chaos with jagged hair, dual neon goggles, and an unhealthy fondness for holographic banana peels. Always one step ahead—or healing inside a wardrobe.",
 	},
 	{
 		"id": "qbyte",
@@ -32,7 +32,7 @@ const CAST_BIOS: Array[Dictionary] = [
 		"name": "GENERAL CLOCKWORK",
 		"role": "Brass Mech-Overlord (Boss)",
 		"accent": "#FF5E1A",
-		"bio": "A pompous brass automaton who hijacked five luxury espionage venues to auction off the Prism Intel. Weak to overload shock pads, chandeliers, and well-timed boxing gloves.",
+		"bio": "A pompous brass automaton who hijacked five luxury espionage venues to auction off the Prism Intel. Weak to overload shock pads, chandeliers, traps, and well-timed boxing gloves.",
 	},
 ]
 
@@ -43,7 +43,9 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "HOTEL HAVOC",
 		"venue": "Grand Neon Art Deco Hotel",
 		"extraction_name": "Neon Escape Chopper",
-		"summary": "Infiltrate the golden gala lobby, snatch the Master Briefcase + 4 Intel items, survive General Clockwork's lockdown, and board the rooftop Neon Escape Chopper.",
+		"summary": "Split up across the golden gala lobby! Snatch the Master Briefcase + 4 safes together, defeat General Clockwork during the Act 2 lockdown, and escape on the rooftop Neon Escape Chopper.",
+		"chapter_tip": "TIP: Play the Grand Neon Piano [F/.] to lure the guard away from a safe—or bump into each other for a Co-Op High-Five (+20 HP)!",
+		"boss_banter": "Two tall freeloaders in MY lobby?! Try dancing around my brass laser beams!",
 		"boss_name": "GENERAL CLOCKWORK",
 		"boss_hp": 240.0,
 		"default_mood": 1, # GOLDEN_GALA
@@ -57,13 +59,13 @@ const CHAPTERS: Array[Dictionary] = [
 			"accent": "#B68B4C",
 		},
 		"intro_beats": [
-			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Welcome to the Grand Neon Hotel! Grab the [CASE] and all 4 safes before General Clockwork locks down the gala."},
-			{"speaker": "AGENT CYAN", "accent": "#2CE6FF", "text": "Easy. Stylish fedora, silent stilt legs, zero drama."},
-			{"speaker": "MAGENTA RIVAL", "accent": "#FF2FA6", "text": "Cute speech, Vex. I already rigged the coffee table. Race you to the chopper!"},
+			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Welcome to the Grand Neon Hotel, Vex and Zara! Tonight you're sharing one job: grab the [CASE] and all 4 safes."},
+			{"speaker": "AGENT CYAN", "accent": "#2CE6FF", "text": "Easy! I'll check the west wing safes while you snag the glowing briefcase. And try not to drop the chandelier—actually, do drop it."},
+			{"speaker": "MAGENTA RIVAL", "accent": "#FF2FA6", "text": "No promises! If you get zapped, high-five me for +20 HP and a speed boost. Race you to the piano lure!"},
 		],
 		"outro_beats": [
-			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Chopper's clear! Bad news: the decoded microfilm points straight under the hotel foundation..."},
-			{"speaker": "GENERAL CLOCKWORK", "accent": "#FF5E1A", "text": "Fools! My Underlab reactor is already warming up. Try not to melt your coats!"},
+			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Chopper's clear! Nice teamwork—only two velvet armchairs were launched into orbit."},
+			{"speaker": "GENERAL CLOCKWORK", "accent": "#FF5E1A", "text": "Fools! My subterranean Underlab reactor is already warming up. Try not to melt your stilt legs!"},
 		],
 		"lore_id": "lore_hotel_guestbook",
 		"lore_title": "Signed Gala Guestbook",
@@ -76,7 +78,9 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "CLOCKWORK UNDERLAB",
 		"venue": "Subterranean Villain Lab",
 		"extraction_name": "Escape Drill-Pod",
-		"summary": "Descend beneath the hotel into Clockwork's buzzing plasma core lab. Dodge periodic Tesla overload rings, evade the mezzanine hover-drone, and escape via Drill-Pod.",
+		"summary": "Descend beneath the hotel into Clockwork's plasma core lab! Dodge pulsing Tesla coils, sneak past the mezzanine hover-drone, scrap the Core Guard, and escape via Drill-Pod.",
+		"chapter_tip": "TIP: Step onto the Cryo-Vent Launch Pad to rocket straight up to the mezzanine—and Dash [X/;] through Tesla rings!",
+		"boss_banter": "Plasma shields online! Hit my floor Overload Pads before I toast your fancy coats!",
 		"boss_name": "CLOCKWORK CORE GUARD",
 		"boss_hp": 260.0,
 		"default_mood": 0, # DAYLIGHT_STEALTH
@@ -90,13 +94,13 @@ const CHAPTERS: Array[Dictionary] = [
 			"accent": "#6E8599",
 		},
 		"intro_beats": [
-			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "You're inside the Underlab! Watch those Tesla coils—they pulse warning rings across the lab floor."},
-			{"speaker": "MAGENTA RIVAL", "accent": "#FF2FA6", "text": "Good thing my new Bounce Suit is rubberized! Well, mostly rubberized."},
-			{"speaker": "AGENT CYAN", "accent": "#2CE6FF", "text": "Try pressing [X] to dash right through the sparks. Keep up, Zara!"},
+			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "You're inside the Underlab! A hovering security drone now patrols the upper mezzanine—use wardrobes to hide & heal."},
+			{"speaker": "MAGENTA RIVAL", "accent": "#FF2FA6", "text": "Dibbs on testing the giant Cryo-Vent fan! I bet it launches us straight onto that balcony."},
+			{"speaker": "AGENT CYAN", "accent": "#2CE6FF", "text": "Hold [X] or [;] to Dash through sparks with invincibility frames. Let's crack this lab!"},
 		],
 		"outro_beats": [
-			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Drill-Pod away! Clockwork's manifest shows a shipment leaving tonight on the Neon Orient Express."},
-			{"speaker": "AGENT CYAN", "accent": "#2CE6FF", "text": "All aboard! I hope the dining car has tiny tuxedos."},
+			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Drill-Pod away! Clockwork's manifest shows a midnight shipment speeding out on the Neon Orient Express."},
+			{"speaker": "AGENT CYAN", "accent": "#2CE6FF", "text": "All aboard! I hope the dining car has tiny tuxedos and double espressos."},
 		],
 		"lore_id": "lore_underlab_blueprint",
 		"lore_title": "Cracked Reactor Schematic",
@@ -109,7 +113,9 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "NEON ORIENT EXPRESS",
 		"venue": "Speeding Luxury Spy Train",
 		"extraction_name": "Rooftop Aero-Hook",
-		"summary": "Race across a speeding night train while neon city spires rocket past the windows! Loot the velvet vault cars, sabotage your rival, and latch onto the Aero-Hook.",
+		"summary": "Race down a speeding night train while neon city spires blur past the windows! Pull the Emergency Brake, clear the velvet vault cars, beat Conductor Clockwork, and latch the Aero-Hook.",
+		"chapter_tip": "TIP: Pull the Emergency Brake Lever [F/.] for a dramatic camera-shaking train jolt! Watch the secret dossier on the far-west mezzanine.",
+		"boss_banter": "Tickets please! Oh, you don't have any? Then meet the express sweep-laser!",
 		"boss_name": "CONDUCTOR CLOCKWORK",
 		"boss_hp": 275.0,
 		"default_mood": 1, # GOLDEN_GALA
@@ -123,13 +129,13 @@ const CHAPTERS: Array[Dictionary] = [
 			"accent": "#C9964B",
 		},
 		"intro_beats": [
-			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Moving target! You've boarded the Neon Orient Express at 220 km/h. Don't lose your hats out the windows."},
-			{"speaker": "AGENT CYAN", "accent": "#2CE6FF", "text": "Tickets, please! Actually, forget the tickets—where's the Master Briefcase?"},
-			{"speaker": "GENERAL CLOCKWORK", "accent": "#FF5E1A", "text": "Next stop: TOTAL LOCKDOWN! Mind the gap between my sweeping lasers!"},
+			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Moving target! You've boarded the Neon Orient Express at 220 km/h. Try not to lose your hats out the windows."},
+			{"speaker": "AGENT CYAN", "accent": "#2CE6FF", "text": "Ooh, there's a big shiny Emergency Brake Lever! One of us distracts the drone while the other pulls it?"},
+			{"speaker": "MAGENTA RIVAL", "accent": "#FF2FA6", "text": "On three! Also, if I grab the espresso first, it's purely for 'tactical team morale.'"},
 		],
 		"outro_beats": [
-			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Clean Aero-Hook grab! The trail leads to an abandoned amusement park glowing like a disco ball."},
-			{"speaker": "MAGENTA RIVAL", "accent": "#FF2FA6", "text": "A carnival?! Dibs on the cotton candy AND the launch codes!"},
+			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Clean Aero-Hook grab! The manifest points to an abandoned amusement park glowing like a disco ball."},
+			{"speaker": "MAGENTA RIVAL", "accent": "#FF2FA6", "text": "A carnival?! Dibs on the bumper shortcuts AND the launch codes!"},
 		],
 		"lore_id": "lore_express_ticket",
 		"lore_title": "Golden Punch-Ticket #007",
@@ -142,7 +148,9 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "FUNHOUSE MIRAGE",
 		"venue": "Ridiculous Neon Spy Carnival",
 		"extraction_name": "Spy Hot-Air Balloon",
-		"summary": "Bounce off giant neon carnival bumpers beneath a spinning Ferris wheel! Outsmart the hovering drone, snatch the Intel, and float away in the Spy Hot-Air Balloon.",
+		"summary": "Bounce across neon carnival bumpers beneath a spinning Ferris wheel! Coordinate safe hacks, outsmart Ringmaster Clockwork's overdrive shockwaves, and float out on the Spy Hot-Air Balloon.",
+		"chapter_tip": "TIP: Bump into the Carnival Bumpers for +25 Style bounces and slick air shortcuts over traps!",
+		"boss_banter": "Step right up, twin toothpicks! Let's see how high you bounce when my shockwaves drop!",
 		"boss_name": "RINGMASTER CLOCKWORK",
 		"boss_hp": 290.0,
 		"default_mood": 0, # DAYLIGHT_STEALTH
@@ -156,13 +164,13 @@ const CHAPTERS: Array[Dictionary] = [
 			"accent": "#FF2FA6",
 		},
 		"intro_beats": [
-			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Welcome to Funhouse Mirage! Hit the glowing bumpers for high-flying shortcuts—zero damage, maximum dignity loss."},
-			{"speaker": "MAGENTA RIVAL", "accent": "#FF2FA6", "text": "Dignity was never in the budget, Q-Byte! Watch me bounce right over that guard!"},
-			{"speaker": "AGENT CYAN", "accent": "#2CE6FF", "text": "Is that Ferris wheel running on spy intel? Because I'm keeping the trophy."},
+			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Welcome to Funhouse Mirage! Hit the glowing bumpers for high-flying shortcuts—zero damage, maximum style."},
+			{"speaker": "MAGENTA RIVAL", "accent": "#FF2FA6", "text": "Two spies, one giant spinning carousel, zero chill. Don't forget we can punch Ringmaster Clockwork with Boxing Gloves too!"},
+			{"speaker": "AGENT CYAN", "accent": "#2CE6FF", "text": "And in Co-Op our gloves hit bosses for 60 damage without bopping each other. Team science!"},
 		],
 		"outro_beats": [
-			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Balloon is airborne! You have every clue needed to locate Aegis Sky-Vault HQ."},
-			{"speaker": "GENERAL CLOCKWORK", "accent": "#FF5E1A", "text": "Enough games! Come face my Mk.II Overlord chassis at the top of the sky!"},
+			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Balloon is airborne! You have every clue needed to storm Aegis Sky-Vault HQ for the grand finale."},
+			{"speaker": "GENERAL CLOCKWORK", "accent": "#FF5E1A", "text": "Enough games! Come face my golden Mk.II Overlord chassis at the top of the sky!"},
 		],
 		"lore_id": "lore_carnival_poster",
 		"lore_title": "Rigged Ring-Toss Receipt",
@@ -175,7 +183,9 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "AEGIS SKY-VAULT HQ",
 		"venue": "Secret Orbital Spy Headquarters",
 		"extraction_name": "Stealth Extraction Jet",
-		"summary": "The grand finale! Beneath the giant holographic spy globe, confront General Clockwork Mk.II in full Overlord armor, secure the Prism Dossier, and blast off in the Stealth Jet.",
+		"summary": "The grand finale! Beneath the giant holographic globe, jump the Orbital Laser Sweep, snag all Prism Intel, topple golden General Clockwork Mk.II, and blast off in the Stealth Extraction Jet.",
+		"chapter_tip": "TIP: Jump [Space/Enter] or Dash [X/;] over the rotating Orbital Laser Sweep! Tag-team both Overload Pads to crush Mk.II fast!",
+		"boss_banter": "Behold my golden Mk.II crown! Neither Cyan nor Magenta escapes my orbital sky-vault!",
 		"boss_name": "GENERAL CLOCKWORK MK.II",
 		"boss_hp": 320.0,
 		"default_mood": 2, # BLACKOUT_ALERT
@@ -189,13 +199,15 @@ const CHAPTERS: Array[Dictionary] = [
 			"accent": "#F5C542",
 		},
 		"intro_beats": [
-			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "This is it—Aegis Sky-Vault HQ! The entire Prism network hangs beneath that holographic globe."},
-			{"speaker": "GENERAL CLOCKWORK", "accent": "#FF5E1A", "text": "Behold my golden Mk.II crown! Neither Cyan nor Magenta leaves my sky-vault!"},
-			{"speaker": "AGENT CYAN", "accent": "#2CE6FF", "text": "Truce for the finale, Zara? Just kidding—last one to the Stealth Jet buys espresso!"},
+			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "This is it—Aegis Sky-Vault HQ! One last vault, one final boss, and one shiny Stealth Jet waiting on the mezzanine."},
+			{"speaker": "GENERAL CLOCKWORK", "accent": "#FF5E1A", "text": "Welcome to your dramatic conclusion, double agents! My Mk.II crown is forged from 100% pure smugness!"},
+			{"speaker": "AGENT CYAN", "accent": "#2CE6FF", "text": "Ready, Zara? Last one to the Stealth Jet buys real espresso after this mission!"},
+			{"speaker": "MAGENTA RIVAL", "accent": "#FF2FA6", "text": "Deal! Let's turn Baron Tick-Tock into a giant toaster!"},
 		],
 		"outro_beats": [
-			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Operation Prism Heist COMPLETE! You actually saved the agency—and only broke three priceless chandeliers."},
-			{"speaker": "MAGENTA RIVAL", "accent": "#FF2FA6", "text": "Rematch on the moon next Tuesday, Vex?"},
+			{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "OPERATION PRISM HEIST COMPLETE! You saved the agency—and somehow set a new record for chandelier insurance claims."},
+			{"speaker": "AGENT CYAN", "accent": "#2CE6FF", "text": "Not bad for a duo in matching neon trench coats. Same time next Tuesday, Zara?"},
+			{"speaker": "MAGENTA RIVAL", "accent": "#FF2FA6", "text": "Only if I get to pilot the Stealth Jet back! Check out your 30-Minute Campaign Scoreboard!"},
 		],
 		"lore_id": "lore_prism_manifesto",
 		"lore_title": "Final Prism Dossier",
@@ -206,7 +218,7 @@ const CHAPTERS: Array[Dictionary] = [
 
 const BANTER: Dictionary = {
 	"safe_loot": [
-		{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Nice crack! Now stash that intel in the [CASE] before your rival sees!"},
+		{"speaker": "Q-BYTE", "accent": "#FFD080", "text": "Nice crack! Share the load—grab all 4 safes + the [CASE] to start the showdown!"},
 		{"speaker": "AGENT CYAN", "accent": "#2CE6FF", "text": "Too smooth! They'll never suspect my tiny tuxedo."},
 	],
 	"safe_rig": [
@@ -226,6 +238,13 @@ const BANTER: Dictionary = {
 	],
 	"boss_phase2": [
 		{"speaker": "GENERAL CLOCKWORK", "accent": "#FF1E42", "text": "OVERDRIVE ENGAGED! Jump those shockwaves, toothpick-legs!"},
+	],
+	"boss_down": [
+		{"speaker": "Q-BYTE", "accent": "#2BFF88", "text": "Boss scrapped! Everybody sprint to the Mezzanine Extraction Pad!"},
+	],
+	"high_five": [
+		{"speaker": "Q-BYTE", "accent": "#2BFF88", "text": "Sync bonus! Even satellite HQ approves of that stilt-legged High-Five!"},
+		{"speaker": "MAGENTA RIVAL", "accent": "#FF2FA6", "text": "Teamwork! +20 HP and turbo espresso vibes!"},
 	],
 	"chopper_ready": [
 		{"speaker": "Q-BYTE", "accent": "#2BFF88", "text": "Extraction vehicle has landed on the Mezzanine Pad! GO GO GO!"},

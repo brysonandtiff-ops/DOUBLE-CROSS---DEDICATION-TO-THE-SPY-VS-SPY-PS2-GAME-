@@ -21,17 +21,22 @@ extends Control
 @onready var codex_close_btn: Button = $CodexModal/Pad/VBox/CodexCloseBtn
 
 const MODE_LABELS: Array[String] = [
-	"MODE: STORY CAMPAIGN",
-	"MODE: 2P SPY-VS-SPY",
-	"MODE: 2P LOCAL CO-OP",
-	"MODE: 1P VS AI RIVAL",
+	"MODE: 2P STORY CO-OP (30-MIN)",
+	"MODE: 2P STORY RIVALRY",
+	"MODE: 1P STORY VS AI",
+	"MODE: QUICK 2P VERSUS",
+	"MODE: QUICK 2P CO-OP",
 ]
-const ROUND_TIMES: Array[float] = [120.0, 180.0, 300.0]
+const ROUND_TIMES: Array[float] = [180.0, 300.0, 360.0]
 const SPLIT_NAMES: Array[String] = ["SPLIT: VERTICAL", "SPLIT: HORIZONTAL"]
 const GADGET_SHORT: Array[String] = ["Umbrella", "Boxing Glove", "Magnet Case", "Holo Clone", "Bounce Suit", "RC Decoy"]
 const DISGUISE_SHORT: Array[String] = ["Spy Coat", "Tiny Tux", "Bellhop", "Lamp Stealth"]
 
 var _menu_mode_idx: int = 0
+var _controller_bar: PanelContainer
+var _controller_lbl: Label
+var _swap_btn: Button
+var _swap_active: bool = false
 
 func _ready() -> void:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
@@ -49,7 +54,18 @@ func _ready() -> void:
 	codex_modal.add_theme_stylebox_override("panel", csb)
 	codex_modal.visible = false
 
-	_menu_mode_idx = 0 if GameSession.story_campaign_active else (clampi(GameSession.selected_mode, 0, 2) + 1)
+	_build_controller_setup_bar()
+	Input.joy_connection_changed.connect(func(_id: int, _conn: bool) -> void: _refresh_controller_bar())
+
+	if GameSession.story_campaign_active:
+		if GameSession.selected_mode == 1:
+			_menu_mode_idx = 0
+		elif GameSession.selected_mode == 0:
+			_menu_mode_idx = 1
+		else:
+			_menu_mode_idx = 2
+	else:
+		_menu_mode_idx = 4 if GameSession.selected_mode == 1 else 3
 
 	p1_portrait.player_id = 1
 	p1_portrait.accent_color = Color("#2CE6FF")
@@ -78,6 +94,9 @@ func _ready() -> void:
 	)
 	hotel_btn.pressed.connect(func() -> void:
 		_sync_mode_to_session()
+		GameSession.input_swap_requested = _swap_active
+		if GameSession.story_campaign_active and GameSession.selected_stage == 0:
+			GameSession.reset_campaign_run()
 		GameSession.launch_hotel_slice()
 	)
 	codex_btn.pressed.connect(_open_codex)
@@ -86,13 +105,80 @@ func _ready() -> void:
 	hotel_btn.grab_focus()
 	_refresh_labels()
 
-func _sync_mode_to_session() -> void:
-	if _menu_mode_idx == 0:
-		GameSession.story_campaign_active = true
-		GameSession.selected_mode = 2 # 1P vs AI Rival for Story Campaign default
+func _build_controller_setup_bar() -> void:
+	var vbox: VBoxContainer = $Center/MainCard/Pad/VBox as VBoxContainer
+	if vbox == null:
+		return
+	_controller_bar = PanelContainer.new()
+	var bsb: StyleBoxFlat = StyleBoxFlat.new()
+	bsb.bg_color = Color(0.05, 0.08, 0.14, 0.90)
+	bsb.border_color = Color(0.17, 0.90, 1.0, 0.45)
+	bsb.set_border_width_all(1)
+	bsb.set_corner_radius_all(6)
+	_controller_bar.add_theme_stylebox_override("panel", bsb)
+
+	var m: MarginContainer = MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 14)
+	m.add_theme_constant_override("margin_right", 14)
+	m.add_theme_constant_override("margin_top", 6)
+	m.add_theme_constant_override("margin_bottom", 6)
+	_controller_bar.add_child(m)
+
+	var hb: HBoxContainer = HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 12)
+	m.add_child(hb)
+
+	_controller_lbl = Label.new()
+	_controller_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_controller_lbl.add_theme_font_size_override("font_size", 12)
+	_controller_lbl.add_theme_color_override("font_color", Color("#CFE6FF"))
+	hb.add_child(_controller_lbl)
+
+	_swap_btn = Button.new()
+	_swap_btn.text = "SWAP P1/P2 INPUTS"
+	_swap_btn.custom_minimum_size = Vector2(165, 30)
+	_swap_btn.pressed.connect(func() -> void:
+		_swap_active = not _swap_active
+		_refresh_controller_bar()
+	)
+	hb.add_child(_swap_btn)
+
+	vbox.add_child(_controller_bar)
+	vbox.move_child(_controller_bar, 4)
+
+func _refresh_controller_bar() -> void:
+	if _controller_lbl == null:
+		return
+	var pads: Array[int] = Input.get_connected_joypads()
+	if pads.size() >= 2:
+		var s1: int = pads[1] if _swap_active else pads[0]
+		var s2: int = pads[0] if _swap_active else pads[1]
+		_controller_lbl.text = "🎮 %d GAMEPADS READY  •  P1 Vex: Pad %d   |   P2 Zara: Pad %d   (Stick Move, A Jump, RB Dash, X Gadget, Y Use, Start Pause)" % [pads.size(), s1, s2]
+	elif pads.size() == 1:
+		if _swap_active:
+			_controller_lbl.text = "🎮 HYBRID 2P READY  •  P1 Vex: Pad %d   |   P2 Zara: Keyboard (Arrows / Enter / ; / .)" % pads[0]
+		else:
+			_controller_lbl.text = "🎮 HYBRID 2P READY  •  P1 Vex: Keyboard (WASD / Space / X / F)   |   P2 Zara: Pad %d" % pads[0]
 	else:
-		GameSession.story_campaign_active = false
-		GameSession.selected_mode = _menu_mode_idx - 1
+		_controller_lbl.text = "⌨️ SHARED KEYBOARD 2P  •  P1 Vex: WASD + Space/X/F/E   |   P2 Zara: Arrows + Enter/;/.//   (Plug in controllers anytime!)"
+
+func _sync_mode_to_session() -> void:
+	match _menu_mode_idx:
+		0:
+			GameSession.story_campaign_active = true
+			GameSession.selected_mode = 1 # 2P Story Co-Op
+		1:
+			GameSession.story_campaign_active = true
+			GameSession.selected_mode = 0 # 2P Story Rivalry
+		2:
+			GameSession.story_campaign_active = true
+			GameSession.selected_mode = 2 # 1P Story vs AI
+		3:
+			GameSession.story_campaign_active = false
+			GameSession.selected_mode = 0 # Quick 2P Versus
+		_:
+			GameSession.story_campaign_active = false
+			GameSession.selected_mode = 1 # Quick 2P Co-Op
 
 func _on_cycle_mode() -> void:
 	_menu_mode_idx = (_menu_mode_idx + 1) % MODE_LABELS.size()
@@ -150,26 +236,29 @@ func _refresh_labels() -> void:
 	time_btn.text = "TIME: %d MIN" % int(round(GameSession.round_duration_seconds / 60.0))
 	split_btn.text = SPLIT_NAMES[clampi(GameSession.preferred_split_layout, 0, 1)]
 
-	p1_gadget_btn.text = "P1 Gadget: %s" % GADGET_SHORT[GameSession.p1_start_gadget]
-	p1_outfit_btn.text = "P1 Outfit: %s" % DISGUISE_SHORT[GameSession.p1_start_disguise]
+	p1_gadget_btn.text = "P1 Vex Gadget: %s" % GADGET_SHORT[GameSession.p1_start_gadget]
+	p1_outfit_btn.text = "P1 Vex Outfit: %s" % DISGUISE_SHORT[GameSession.p1_start_disguise]
 	p1_portrait.is_cloaked = (GameSession.p1_start_disguise == 3)
 	p1_portrait.expression_id = 3 if GameSession.p1_start_gadget == 1 else 0
 
-	p2_gadget_btn.text = "P2 Gadget: %s" % GADGET_SHORT[GameSession.p2_start_gadget]
-	p2_outfit_btn.text = "P2 Outfit: %s" % DISGUISE_SHORT[GameSession.p2_start_disguise]
+	p2_gadget_btn.text = "P2 Zara Gadget: %s" % GADGET_SHORT[GameSession.p2_start_gadget]
+	p2_outfit_btn.text = "P2 Zara Outfit: %s" % DISGUISE_SHORT[GameSession.p2_start_disguise]
 	p2_portrait.is_cloaked = (GameSession.p2_start_disguise == 3)
 	p2_portrait.expression_id = 3 if GameSession.p2_start_gadget == 1 else 0
 
-	hotel_btn.text = "DEPLOY: %s" % String(ch["title"])
+	hotel_btn.text = "DEPLOY %s: %s" % [String(ch["code"]), String(ch["title"])]
+	var tip: String = String(ch.get("chapter_tip", ""))
 	briefing_lbl.text = (
-		"%s — %s (%s):\n%s\n• Boss: %s (%.0f HP)   •   Extraction: %s   •   Controls: Dash [X/;], Sneak-Defuse/Reclaim [Shift+F/.], Music [N]"
+		"%s — %s (%s):\n%s\n%s   •   Boss: %s (%.0f HP)   •   Extraction: %s"
 		% [
 			String(ch["code"]),
 			String(ch["title"]),
 			String(ch["venue"]),
 			String(ch["summary"]),
+			tip,
 			String(ch["boss_name"]),
 			float(ch["boss_hp"]),
 			String(ch["extraction_name"]),
 		]
 	)
+	_refresh_controller_bar()

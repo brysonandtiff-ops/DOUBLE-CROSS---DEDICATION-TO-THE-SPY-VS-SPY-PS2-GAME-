@@ -123,16 +123,18 @@ func _fire_boxing_glove(user: Node3D) -> void:
 	tw.tween_property(glove_root, "global_position", punch_pos, 0.18)
 	tw.tween_callback(glove_root.queue_free)
 
-	for node: Node in get_tree().get_nodes_in_group("spies"):
-		var sp: Node3D = node as Node3D
-		if sp != null and sp != user and user.global_position.distance_to(sp.global_position) < 4.0:
-			var dir: Vector3 = (sp.global_position - user.global_position).normalized() + Vector3(0.0, 0.55, 0.0)
-			if sp.has_method("apply_trap_stun"):
-				sp.call("apply_trap_stun", 1.25, dir * 11.2, 25.0)
+	var is_coop: bool = (GameSession.selected_mode == 1)
+	if not is_coop:
+		for node: Node in get_tree().get_nodes_in_group("spies"):
+			var sp: Node3D = node as Node3D
+			if sp != null and sp != user and user.global_position.distance_to(sp.global_position) < 4.0:
+				var dir: Vector3 = (sp.global_position - user.global_position).normalized() + Vector3(0.0, 0.55, 0.0)
+				if sp.has_method("apply_trap_stun"):
+					sp.call("apply_trap_stun", 1.25, dir * 11.2, 25.0)
 	for boss: Node in get_tree().get_nodes_in_group("boss_enemies"):
 		var bn: Node3D = boss as Node3D
 		if bn != null and bn.visible and user.global_position.distance_to(bn.global_position) < 4.5 and bn.has_method("take_overload_hit"):
-			bn.call("take_overload_hit", 50.0)
+			bn.call("take_overload_hit", 60.0 if is_coop else 50.0)
 	for p: Node in get_tree().get_nodes_in_group("interactive_props"):
 		var pn: Node3D = p as Node3D
 		if pn != null and user.global_position.distance_to(pn.global_position) < 3.6 and pn.has_method("interact"):
@@ -157,18 +159,19 @@ func _fire_magnetic_pulse(user: Node3D) -> void:
 		if item != null and item.visible and user.global_position.distance_to(item.global_position) < 8.5:
 			item.global_position = item.global_position.lerp(user.global_position, 0.88)
 
-	# Magnet can yank one intel item or the Master Briefcase from a nearby rival!
-	for node: Node in get_tree().get_nodes_in_group("spies"):
-		var rival: Node3D = node as Node3D
-		if rival == null or rival == user or user.global_position.distance_to(rival.global_position) >= 4.8:
-			continue
-		if bool(rival.get("carrying_master_case")) and rival.has_method("set_carrying_master_case") and user.has_method("set_carrying_master_case"):
-			rival.call("set_carrying_master_case", false)
-			user.call("set_carrying_master_case", true)
-		elif rival.has_method("pop_one_intel_item") and user.has_method("give_intel_item"):
-			var stolen: String = String(rival.call("pop_one_intel_item"))
-			if stolen != "":
-				user.call("give_intel_item", stolen)
+	# In Versus/1P AI, Magnet can yank one intel item or the Master Briefcase from a nearby rival!
+	if GameSession.selected_mode != 1:
+		for node: Node in get_tree().get_nodes_in_group("spies"):
+			var rival: Node3D = node as Node3D
+			if rival == null or rival == user or user.global_position.distance_to(rival.global_position) >= 4.8:
+				continue
+			if bool(rival.get("carrying_master_case")) and rival.has_method("set_carrying_master_case") and user.has_method("set_carrying_master_case"):
+				rival.call("set_carrying_master_case", false)
+				user.call("set_carrying_master_case", true)
+			elif rival.has_method("pop_one_intel_item") and user.has_method("give_intel_item"):
+				var stolen: String = String(rival.call("pop_one_intel_item"))
+				if stolen != "":
+					user.call("give_intel_item", stolen)
 
 func _spawn_holo_decoy(user: Node3D) -> void:
 	var col: Color = user.get("accent_color") if user.get("accent_color") != null else Color("#2CE6FF")
